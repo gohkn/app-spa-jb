@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
@@ -164,7 +165,7 @@ class _MapScreenState extends State<MapScreen> {
               children: [
                 TileLayer(
                   urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                  userAgentPackageName: 'com.jbspa.jb_spa_finder',
+                  userAgentPackageName: 'com.oklahappstudio.jbspalah',
                   maxNativeZoom: 19,
                 ),
                 MarkerLayer(
@@ -304,6 +305,9 @@ class _MapScreenState extends State<MapScreen> {
                       child: _MapSpaPreviewCard(
                         spa: spa,
                         imageUrl: photoUrl,
+                        imageBytes: widget.controller.customPhotoBytesFor(
+                          spa.id,
+                        ),
                         isFavorite: isFavorite,
                         onToggleFavorite: () =>
                             widget.controller.toggleFavorite(spa.id),
@@ -420,6 +424,7 @@ class _MapSpaPreviewCard extends StatelessWidget {
     required this.onDirections,
     required this.onOpenDetails,
     this.imageUrl,
+    this.imageBytes,
   });
 
   final Spa spa;
@@ -428,11 +433,13 @@ class _MapSpaPreviewCard extends StatelessWidget {
   final VoidCallback onDirections;
   final VoidCallback onOpenDetails;
   final String? imageUrl;
+  final Uint8List? imageBytes;
 
   @override
   Widget build(BuildContext context) {
     final isOpen = spa.isOpenAt();
     final safeImageUrl = Spa.sanitizeHttpsUrl(imageUrl ?? spa.imageUrl);
+    final safeAssetPath = Spa.sanitizeAssetImagePath(spa.assetImage);
 
     return Material(
       elevation: 5,
@@ -459,9 +466,29 @@ class _MapSpaPreviewCard extends StatelessWidget {
                       width: 46,
                       height: 46,
                       color: spa.accentColor,
-                      child: safeImageUrl != null
+                      child: imageBytes != null
+                          ? Image.memory(
+                              imageBytes!,
+                              fit: BoxFit.cover,
+                              errorBuilder: (_, _, _) => const Icon(
+                                Icons.spa_rounded,
+                                color: Colors.white,
+                                size: 22,
+                              ),
+                            )
+                          : safeImageUrl != null
                           ? Image.network(
                               safeImageUrl,
+                              fit: BoxFit.cover,
+                              errorBuilder: (_, _, _) => const Icon(
+                                Icons.spa_rounded,
+                                color: Colors.white,
+                                size: 22,
+                              ),
+                            )
+                          : safeAssetPath != null
+                          ? Image.asset(
+                              safeAssetPath,
                               fit: BoxFit.cover,
                               errorBuilder: (_, _, _) => const Icon(
                                 Icons.spa_rounded,

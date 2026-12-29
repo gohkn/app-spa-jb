@@ -1,0 +1,665 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../models/crossing_status.dart';
+import '../state/crossing_status_controller.dart';
+import '../theme/app_theme.dart';
+import '../utils/external_links.dart';
+
+class CrossingScreen extends StatefulWidget {
+  const CrossingScreen({
+    super.key,
+    required this.crossingController,
+    required this.onSelectJbArea,
+  });
+
+  final CrossingStatusController crossingController;
+  final ValueChanged<String> onSelectJbArea;
+
+  @override
+  State<CrossingScreen> createState() => _CrossingScreenState();
+}
+
+class _CrossingScreenState extends State<CrossingScreen> {
+  static const List<String> _causewayAreas = [
+    'JB City Centre',
+    'Southkey & Pelangi',
+    'Taman Molek',
+    'Mount Austin',
+  ];
+
+  static const List<String> _tuasAreas = [
+    'Bukit Indah',
+    'Eco Botanic',
+    'Skudai & Sutera',
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        widget.crossingController.ensureLoaded();
+      }
+    });
+  }
+
+  String _formatMytClock(DateTime? timestamp) {
+    if (timestamp == null) return 'Not refreshed yet';
+    final myt = timestamp.toUtc().add(const Duration(hours: 8));
+    final hh = myt.hour.toString().padLeft(2, '0');
+    final mm = myt.minute.toString().padLeft(2, '0');
+    return '$hh:$mm MYT/SGT';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return ListenableBuilder(
+      listenable: widget.crossingController,
+      builder: (context, _) {
+        final controller = widget.crossingController;
+        final snapshot = controller.snapshot;
+        final selectedSide = controller.selectedSide;
+        final sideCameras = snapshot.camerasFor(selectedSide);
+        final suggestedAreas = selectedSide == CheckpointSide.causeway
+            ? _causewayAreas
+            : _tuasAreas;
+
+        return Scaffold(
+          body: SafeArea(
+            child: RefreshIndicator(
+              color: AppColors.emerald,
+              onRefresh: controller.refresh,
+              child: CustomScrollView(
+                slivers: [
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
+                      child: Container(
+                        padding: const EdgeInsets.all(18),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(24),
+                          gradient: const LinearGradient(
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                            colors: [
+                              AppColors.emeraldDark,
+                              AppColors.emerald,
+                              Color(0xFF285F4D),
+                            ],
+                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: AppColors.emerald.withValues(alpha: 0.22),
+                              blurRadius: 16,
+                              offset: const Offset(0, 6),
+                            ),
+                          ],
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Flexible(
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 10,
+                                      vertical: 5,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: Colors.white.withValues(
+                                        alpha: 0.16,
+                                      ),
+                                      borderRadius: BorderRadius.circular(999),
+                                    ),
+                                    child: const Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Icon(
+                                          Icons.directions_car_filled_outlined,
+                                          size: 14,
+                                          color: AppColors.goldWarm,
+                                        ),
+                                        SizedBox(width: 5),
+                                        Flexible(
+                                          child: Text(
+                                            'SG ↔ JB Checkpoints',
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: TextStyle(
+                                              fontSize: 12,
+                                              fontWeight: FontWeight.w700,
+                                              color: Colors.white,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                Material(
+                                  color: Colors.white.withValues(alpha: 0.18),
+                                  borderRadius: BorderRadius.circular(999),
+                                  child: InkWell(
+                                    borderRadius: BorderRadius.circular(999),
+                                    onTap: controller.isLoading
+                                        ? null
+                                        : controller.refresh,
+                                    child: Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 10,
+                                        vertical: 5,
+                                      ),
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          if (controller.isLoading)
+                                            const SizedBox(
+                                              width: 12,
+                                              height: 12,
+                                              child: CircularProgressIndicator(
+                                                strokeWidth: 2,
+                                                color: Colors.white,
+                                              ),
+                                            )
+                                          else
+                                            const Icon(
+                                              Icons.refresh_rounded,
+                                              size: 14,
+                                              color: Colors.white,
+                                            ),
+                                          const SizedBox(width: 4),
+                                          const Text(
+                                            'Refresh',
+                                            style: TextStyle(
+                                              fontSize: 11.5,
+                                              fontWeight: FontWeight.w700,
+                                              color: Colors.white,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 14),
+                            Text(
+                              'Causeway & Tuas Status',
+                              style: theme.textTheme.headlineSmall?.copyWith(
+                                fontWeight: FontWeight.w800,
+                                color: Colors.white,
+                                letterSpacing: -0.4,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              'Live Singapore LTA traffic snapshots (${_formatMytClock(snapshot.fetchedAt)}) plus matching JB spa areas.',
+                              style: TextStyle(
+                                fontSize: 12.5,
+                                color: Colors.white.withValues(alpha: 0.86),
+                                height: 1.4,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: _CheckpointSideCard(
+                              side: CheckpointSide.causeway,
+                              liveCount: snapshot.liveCountFor(
+                                CheckpointSide.causeway,
+                              ),
+                              totalCount: snapshot
+                                  .camerasFor(CheckpointSide.causeway)
+                                  .length,
+                              isSelected:
+                                  selectedSide == CheckpointSide.causeway,
+                              onTap: () => controller.selectSide(
+                                CheckpointSide.causeway,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: _CheckpointSideCard(
+                              side: CheckpointSide.tuas,
+                              liveCount: snapshot.liveCountFor(
+                                CheckpointSide.tuas,
+                              ),
+                              totalCount: snapshot
+                                  .camerasFor(CheckpointSide.tuas)
+                                  .length,
+                              isSelected: selectedSide == CheckpointSide.tuas,
+                              onTap: () =>
+                                  controller.selectSide(CheckpointSide.tuas),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  if (snapshot.notice != null)
+                    SliverToBoxAdapter(
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                        child: Container(
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: AppColors.terracottaSoft,
+                            borderRadius: BorderRadius.circular(14),
+                            border: Border.all(
+                              color: AppColors.terracotta.withValues(
+                                alpha: 0.35,
+                              ),
+                            ),
+                          ),
+                          child: Row(
+                            children: [
+                              const Icon(
+                                Icons.info_outline_rounded,
+                                size: 18,
+                                color: AppColors.terracotta,
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Text(
+                                  snapshot.notice!,
+                                  style: const TextStyle(
+                                    fontSize: 12.5,
+                                    color: AppColors.ink,
+                                    height: 1.35,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  SliverPadding(
+                    padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
+                    sliver: SliverList.separated(
+                      itemCount: sideCameras.length,
+                      separatorBuilder: (_, _) => const SizedBox(height: 12),
+                      itemBuilder: (context, index) {
+                        final camera = sideCameras[index];
+                        return _CheckpointCameraCard(
+                          camera: camera,
+                          timeLabel: _formatMytClock(camera.capturedAt),
+                        );
+                      },
+                    ),
+                  ),
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 6, 16, 14),
+                      child: Card(
+                        child: Padding(
+                          padding: const EdgeInsets.all(14),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                children: [
+                                  const Icon(
+                                    Icons.spa_outlined,
+                                    size: 18,
+                                    color: AppColors.emerald,
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                    child: Text(
+                                      selectedSide == CheckpointSide.causeway
+                                          ? 'Closest JB spa districts via Causeway'
+                                          : 'Closest JB spa districts via Tuas 2nd Link',
+                                      style: const TextStyle(
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w800,
+                                        color: AppColors.ink,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 10),
+                              Wrap(
+                                spacing: 8,
+                                runSpacing: 8,
+                                children: suggestedAreas
+                                    .map((area) {
+                                      return ActionChip(
+                                        avatar: const Icon(
+                                          Icons.arrow_forward_rounded,
+                                          size: 15,
+                                          color: AppColors.emerald,
+                                        ),
+                                        backgroundColor: AppColors.emeraldSoft,
+                                        side: BorderSide.none,
+                                        label: Text(
+                                          area,
+                                          style: const TextStyle(
+                                            fontSize: 12.5,
+                                            fontWeight: FontWeight.w700,
+                                            color: AppColors.emerald,
+                                          ),
+                                        ),
+                                        onPressed: () =>
+                                            widget.onSelectJbArea(area),
+                                      );
+                                    })
+                                    .toList(growable: false),
+                              ),
+                              const SizedBox(height: 14),
+                              const Divider(height: 1, color: AppColors.border),
+                              const SizedBox(height: 12),
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: OutlinedButton.icon(
+                                      onPressed: () => ExternalLinks.openUrl(
+                                        context,
+                                        'https://onemotoring.lta.gov.sg/content/onemotoring/home/driving/traffic_information/traffic-cameras.html',
+                                      ),
+                                      icon: const Icon(
+                                        Icons.videocam_outlined,
+                                        size: 17,
+                                      ),
+                                      label: const Text(
+                                        'OneMotoring',
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                    child: OutlinedButton.icon(
+                                      onPressed: () => ExternalLinks.openUrl(
+                                        context,
+                                        selectedSide == CheckpointSide.causeway
+                                            ? 'https://www.google.com/maps/@1.4455,103.7689,14z/data=!5m1!1e1'
+                                            : 'https://www.google.com/maps/@1.3490,103.6350,14z/data=!5m1!1e1',
+                                      ),
+                                      icon: const Icon(
+                                        Icons.traffic_outlined,
+                                        size: 17,
+                                      ),
+                                      label: const Text(
+                                        'Live Map',
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                      child: Text(
+                        'Live snapshots via Land Transport Authority (LTA) / data.gov.sg under Singapore Open Data Licence v1.0.',
+                        textAlign: TextAlign.center,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: AppColors.muted,
+                          height: 1.35,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _CheckpointSideCard extends StatelessWidget {
+  const _CheckpointSideCard({
+    required this.side,
+    required this.liveCount,
+    required this.totalCount,
+    required this.isSelected,
+    required this.onTap,
+  });
+
+  final CheckpointSide side;
+  final int liveCount;
+  final int totalCount;
+  final bool isSelected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: isSelected ? AppColors.emeraldSoft : AppColors.surfaceCard,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(18),
+        side: BorderSide(
+          color: isSelected ? AppColors.emerald : AppColors.border,
+          width: isSelected ? 1.6 : 1,
+        ),
+      ),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(18),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Expanded(
+                    child: Text(
+                      side == CheckpointSide.causeway
+                          ? 'Causeway'
+                          : 'Tuas 2nd Link',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w800,
+                        color: isSelected ? AppColors.emerald : AppColors.ink,
+                      ),
+                    ),
+                  ),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 7,
+                      vertical: 2,
+                    ),
+                    decoration: BoxDecoration(
+                      color: liveCount > 0
+                          ? AppColors.openGreenSoft
+                          : AppColors.closedSlateSoft,
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: Text(
+                      '$liveCount/$totalCount live',
+                      style: TextStyle(
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.w700,
+                        color: liveCount > 0
+                            ? AppColors.openGreen
+                            : AppColors.closedSlate,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 4),
+              Text(
+                side.subtitle,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontSize: 11.5, color: AppColors.muted),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _CheckpointCameraCard extends StatelessWidget {
+  const _CheckpointCameraCard({required this.camera, required this.timeLabel});
+
+  final CheckpointCamera camera;
+  final String timeLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final isLive = camera.isLive && camera.imageUrl != null;
+
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          AspectRatio(
+            aspectRatio: 16 / 9,
+            child: Container(
+              color: const Color(0xFFE7EDE9),
+              child: isLive
+                  ? Image.network(
+                      camera.imageUrl!,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, _, _) => const _CameraPausedView(
+                        message: 'Unable to load camera snapshot image.',
+                      ),
+                      loadingBuilder: (context, child, loadingProgress) {
+                        if (loadingProgress == null) return child;
+                        return const Center(
+                          child: CircularProgressIndicator(
+                            color: AppColors.emerald,
+                            strokeWidth: 2.2,
+                          ),
+                        );
+                      },
+                    )
+                  : const _CameraPausedView(
+                      message: 'Feed temporarily paused by LTA.',
+                    ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '${camera.label} • Cam ${camera.cameraId}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 14.5,
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.ink,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        isLive
+                            ? '${camera.direction} • $timeLabel'
+                            : camera.direction,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: AppColors.muted,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 9,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: isLive
+                        ? AppColors.openGreenSoft
+                        : AppColors.closedSlateSoft,
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: Text(
+                    isLive ? 'LIVE' : 'Paused',
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      color: isLive
+                          ? AppColors.openGreen
+                          : AppColors.closedSlate,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _CameraPausedView extends StatelessWidget {
+  const _CameraPausedView({required this.message});
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(
+              Icons.videocam_off_outlined,
+              size: 32,
+              color: AppColors.muted,
+            ),
+            const SizedBox(height: 6),
+            Text(
+              message,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontSize: 12.5,
+                color: AppColors.muted,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

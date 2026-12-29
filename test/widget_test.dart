@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -7,9 +8,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:jb_spa_finder/app.dart';
+import 'package:jb_spa_finder/models/crossing_status.dart';
 import 'package:jb_spa_finder/models/spa.dart';
+import 'package:jb_spa_finder/repositories/crossing_repository.dart';
 import 'package:jb_spa_finder/repositories/google_places_spa_repository.dart';
 import 'package:jb_spa_finder/repositories/spa_repository.dart';
+import 'package:jb_spa_finder/screens/spa_detail_screen.dart';
+import 'package:jb_spa_finder/state/crossing_status_controller.dart';
 import 'package:jb_spa_finder/state/spa_directory_controller.dart';
 
 class _InMemorySpaRepository implements SpaRepository {
@@ -442,6 +447,243 @@ void main() {
       },
     );
   });
+
+  group('Custom photo support', () {
+    test('validates bundled asset image paths safely', () {
+      expect(
+        Spa.sanitizeAssetImagePath('assets/images/mount-austin.jpg'),
+        'assets/images/mount-austin.jpg',
+      );
+      expect(Spa.sanitizeAssetImagePath('../secret.jpg'), isNull);
+      expect(Spa.sanitizeAssetImagePath('assets/images/../x.png'), isNull);
+      expect(Spa.sanitizeAssetImagePath('assets/data/jb_spas.json'), isNull);
+      expect(Spa.sanitizeAssetImagePath('assets/images/bad.svg'), isNull);
+    });
+
+    test('persists custom photo bytes and HTTPS URLs cleanly', () async {
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+      final controller = SpaDirectoryController(
+        repository: _InMemorySpaRepository(loadedAssetSpas),
+        preferences: prefs,
+      );
+      await controller.loadSpas();
+
+      final pngBytes = Uint8List.fromList(
+        base64Decode(
+          'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+        ),
+      );
+      final savedBytes = await controller.setCustomPhotoBytes(
+        loadedAssetSpas.first.id,
+        pngBytes,
+      );
+      expect(savedBytes, isTrue);
+      expect(controller.hasCustomPhoto(loadedAssetSpas.first.id), isTrue);
+
+      final reloadedController = SpaDirectoryController(
+        repository: _InMemorySpaRepository(loadedAssetSpas),
+        preferences: prefs,
+      );
+      expect(
+        reloadedController.customPhotoBytesFor(loadedAssetSpas.first.id),
+        pngBytes,
+      );
+
+      final rejectedHttp = await reloadedController.setCustomPhotoUrl(
+        loadedAssetSpas.first.id,
+        'http://insecure.example.com/spa.jpg',
+      );
+      expect(rejectedHttp, isFalse);
+
+      final savedUrl = await reloadedController.setCustomPhotoUrl(
+        loadedAssetSpas.first.id,
+        'https://cdn.example.com/spa-custom.jpg',
+      );
+      expect(savedUrl, isTrue);
+      expect(
+        reloadedController.resolvedPhotoUrlFor(loadedAssetSpas.first),
+        'https://cdn.example.com/spa-custom.jpg',
+      );
+      expect(
+        reloadedController.customPhotoBytesFor(loadedAssetSpas.first.id),
+        isNull,
+      );
+
+      await reloadedController.clearCustomPhoto(loadedAssetSpas.first.id);
+      expect(
+        reloadedController.hasCustomPhoto(loadedAssetSpas.first.id),
+        isFalse,
+      );
+    });
+
+    testWidgets('adds a custom gallery photo on SpaDetailScreen', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(412, 915);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+      final controller = SpaDirectoryController(
+        repository: _InMemorySpaRepository(loadedAssetSpas),
+        preferences: prefs,
+      );
+      await controller.loadSpas();
+
+      final samplePng = Uint8List.fromList(
+        base64Decode(
+          'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+        ),
+      );
+      final spa = loadedAssetSpas.first;
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: SpaDetailScreen(
+            spa: spa,
+            controller: controller,
+            pickCustomPhotoBytes: () async => samplePng,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.scrollUntilVisible(
+        find.text('Add Custom Photo'),
+        200,
+        scrollable: find.byType(Scrollable).last,
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Add Custom Photo'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Choose from Gallery'), findsOneWidget);
+      await tester.tap(find.text('Choose from Gallery'));
+      await tester.pumpAndSettle();
+
+      expect(controller.customPhotoBytesFor(spa.id), samplePng);
+      expect(find.text('Custom'), findsOneWidget);
+      expect(find.text('Edit Photo'), findsOneWidget);
+    });
+  });
+
+  group('Causeway & Tuas checkpoint status', () {
+    test('parses LTA traffic-images cameras and falls back cleanly', () async {
+      final client = MockClient((request) async {
+        expect(
+          request.url.toString(),
+          'https://api.data.gov.sg/v1/transport/traffic-images',
+        );
+        return http.Response(
+          jsonEncode({
+            'items': [
+              {
+                'timestamp': '2026-12-29T12:47:43+08:00',
+                'cameras': [
+                  {
+                    'camera_id': '2701',
+                    'timestamp': '2026-12-29T12:46:03+08:00',
+                    'image': 'https://images.data.gov.sg/api/traffic-images/2701.jpg',
+                  },
+                  {
+                    'camera_id': '4703',
+                    'timestamp': '2026-12-29T12:46:03+08:00',
+                    'image': 'https://images.data.gov.sg/api/traffic-images/4703.jpg',
+                  },
+                ],
+              },
+            ],
+          }),
+          200,
+        );
+      });
+
+      final repo = LtaCrossingRepository(client: client);
+      final snapshot = await repo.fetchCheckpointCameras();
+
+      expect(snapshot.isFromLiveFeed, isTrue);
+      expect(snapshot.liveCountFor(CheckpointSide.causeway), 1);
+      expect(snapshot.liveCountFor(CheckpointSide.tuas), 1);
+      expect(
+        snapshot.camerasFor(CheckpointSide.causeway).first.imageUrl,
+        'https://images.data.gov.sg/api/traffic-images/2701.jpg',
+      );
+
+      final offlineRepo = LtaCrossingRepository(
+        client: MockClient((_) async => http.Response('error', 503)),
+      );
+      final offline = await offlineRepo.fetchCheckpointCameras();
+      expect(offline.isFromLiveFeed, isFalse);
+      expect(offline.notice, contains('HTTP 503'));
+    });
+
+    testWidgets(
+      'navigates to Crossing tab, switches to Tuas, and filters Explore area',
+      (tester) async {
+        tester.view.physicalSize = const Size(412, 915);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
+        SharedPreferences.setMockInitialValues({});
+        final prefs = await SharedPreferences.getInstance();
+        final spaController = SpaDirectoryController(
+          repository: _InMemorySpaRepository(loadedAssetSpas),
+          preferences: prefs,
+        );
+        await spaController.loadSpas();
+
+        final crossingController = CrossingStatusController(
+          repository: _FakeCrossingRepository(),
+        );
+
+        await tester.pumpWidget(
+          JbSpaApp(
+            controller: spaController,
+            crossingController: crossingController,
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('Causeway & Tuas Live Cams'), findsOneWidget);
+        await tester.tap(find.text('Crossing'));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Causeway & Tuas Status'), findsOneWidget);
+        expect(find.text('Tuas 2nd Link'), findsOneWidget);
+
+        await tester.tap(find.text('Tuas 2nd Link'));
+        await tester.pumpAndSettle();
+
+        await tester.scrollUntilVisible(
+          find.text('Bukit Indah'),
+          200,
+          scrollable: find.byType(Scrollable).first,
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Bukit Indah'));
+        await tester.pumpAndSettle();
+
+        expect(spaController.currentTabIndex, 0);
+        expect(spaController.selectedArea, 'Bukit Indah');
+      },
+    );
+  });
+}
+
+class _FakeCrossingRepository implements CrossingRepository {
+  @override
+  Future<CrossingSnapshot> fetchCheckpointCameras() async {
+    return CrossingSnapshot(
+      cameras: LtaCrossingRepository.defaultCameraCatalog,
+      fetchedAt: DateTime.utc(2026, 12, 29, 4, 45),
+      isFromLiveFeed: false,
+      notice: 'Test preview snapshot',
+    );
+  }
 }
 
 class _StaticSpaRepository implements SpaRepository {

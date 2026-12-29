@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../models/spa.dart';
@@ -10,6 +11,7 @@ class SpaArtworkBanner extends StatelessWidget {
     super.key,
     required this.spa,
     this.imageUrl,
+    this.imageBytes,
     this.height = 152,
     this.borderRadius = const BorderRadius.vertical(top: Radius.circular(22)),
     this.topTrailing,
@@ -19,6 +21,7 @@ class SpaArtworkBanner extends StatelessWidget {
 
   final Spa spa;
   final String? imageUrl;
+  final Uint8List? imageBytes;
   final double height;
   final BorderRadius borderRadius;
   final Widget? topTrailing;
@@ -32,6 +35,7 @@ class SpaArtworkBanner extends StatelessWidget {
     final warmGlow =
         Color.lerp(baseColor, AppColors.goldWarm, 0.42) ?? baseColor;
     final safeImageUrl = Spa.sanitizeHttpsUrl(imageUrl ?? spa.imageUrl);
+    final safeAssetPath = Spa.sanitizeAssetImagePath(spa.assetImage);
 
     return ClipRRect(
       borderRadius: borderRadius,
@@ -70,7 +74,13 @@ class SpaArtworkBanner extends StatelessWidget {
                 seed: spa.id.hashCode,
               ),
             ),
-            if (safeImageUrl != null)
+            if (imageBytes != null)
+              Image.memory(
+                imageBytes!,
+                fit: BoxFit.cover,
+                errorBuilder: (_, _, _) => const SizedBox.shrink(),
+              )
+            else if (safeImageUrl != null)
               Image.network(
                 safeImageUrl,
                 fit: BoxFit.cover,
@@ -83,6 +93,12 @@ class SpaArtworkBanner extends StatelessWidget {
                     child: child,
                   );
                 },
+              )
+            else if (safeAssetPath != null)
+              Image.asset(
+                safeAssetPath,
+                fit: BoxFit.cover,
+                errorBuilder: (_, _, _) => const SizedBox.shrink(),
               ),
             // Bottom legibility scrim
             DecoratedBox(

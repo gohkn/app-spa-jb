@@ -1,4 +1,4 @@
-package com.jbspa.jb_spa_finder
+package com.oklahappstudio.jbspalah
 
 import io.flutter.embedding.android.FlutterActivity
 

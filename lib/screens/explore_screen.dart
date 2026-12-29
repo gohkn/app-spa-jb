@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../models/spa.dart';
@@ -8,9 +9,14 @@ import '../widgets/spa_card.dart';
 import 'spa_detail_screen.dart';
 
 class ExploreScreen extends StatefulWidget {
-  const ExploreScreen({super.key, required this.controller});
+  const ExploreScreen({
+    super.key,
+    required this.controller,
+    this.onOpenCrossings,
+  });
 
   final SpaDirectoryController controller;
+  final VoidCallback? onOpenCrossings;
 
   @override
   State<ExploreScreen> createState() => _ExploreScreenState();
@@ -353,6 +359,90 @@ class _ExploreScreenState extends State<ExploreScreen> {
                               : null,
                         ),
                       ),
+                      if (widget.onOpenCrossings != null) ...[
+                        const SizedBox(height: 12),
+                        Material(
+                          color: AppColors.surfaceCard,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(16),
+                            side: const BorderSide(color: AppColors.border),
+                          ),
+                          child: InkWell(
+                            borderRadius: BorderRadius.circular(16),
+                            onTap: widget.onOpenCrossings,
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 14,
+                                vertical: 11,
+                              ),
+                              child: Row(
+                                children: [
+                                  Container(
+                                    padding: const EdgeInsets.all(8),
+                                    decoration: BoxDecoration(
+                                      color: AppColors.emeraldSoft,
+                                      borderRadius: BorderRadius.circular(10),
+                                    ),
+                                    child: const Icon(
+                                      Icons.traffic_outlined,
+                                      size: 18,
+                                      color: AppColors.emerald,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 11),
+                                  const Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          'Causeway & Tuas Live Cams',
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: TextStyle(
+                                            fontSize: 13.5,
+                                            fontWeight: FontWeight.w800,
+                                            color: AppColors.ink,
+                                          ),
+                                        ),
+                                        SizedBox(height: 1),
+                                        Text(
+                                          'Check SG ↔ JB border before heading to your spa',
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: TextStyle(
+                                            fontSize: 11.5,
+                                            color: AppColors.muted,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 10,
+                                      vertical: 5,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: AppColors.emeraldSoft,
+                                      borderRadius: BorderRadius.circular(999),
+                                    ),
+                                    child: const Text(
+                                      'Check',
+                                      style: TextStyle(
+                                        fontSize: 11.5,
+                                        fontWeight: FontWeight.w700,
+                                        color: AppColors.emerald,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
                     ],
                   ),
                 ),
@@ -509,6 +599,9 @@ class _ExploreScreenState extends State<ExploreScreen> {
                             return _SpotlightSpaCard(
                               spa: spa,
                               imageUrl: photoUrl,
+                              imageBytes: controller.customPhotoBytesFor(
+                                spa.id,
+                              ),
                               onTap: () => _openSpaDetail(spa),
                             );
                           },
@@ -601,7 +694,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                 )
               else if (useGrid)
                 SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                   sliver: SliverList.separated(
                     itemCount: (spas.length / 2).ceil(),
                     separatorBuilder: (_, _) => const SizedBox(height: 14),
@@ -634,6 +727,9 @@ class _ExploreScreenState extends State<ExploreScreen> {
                             child: SpaCard(
                               spa: left,
                               imageUrl: leftPhoto,
+                              imageBytes: controller.customPhotoBytesFor(
+                                left.id,
+                              ),
                               isFavorite: controller.isFavorite(left.id),
                               onTap: () => _openSpaDetail(left),
                               onToggleFavorite: () =>
@@ -649,6 +745,9 @@ class _ExploreScreenState extends State<ExploreScreen> {
                                 : SpaCard(
                                     spa: right,
                                     imageUrl: rightPhoto,
+                                    imageBytes: controller.customPhotoBytesFor(
+                                      right.id,
+                                    ),
                                     isFavorite: controller.isFavorite(right.id),
                                     onTap: () => _openSpaDetail(right),
                                     onToggleFavorite: () =>
@@ -664,7 +763,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                 )
               else
                 SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                   sliver: SliverList.separated(
                     itemCount: spas.length,
                     separatorBuilder: (_, _) => const SizedBox(height: 14),
@@ -679,6 +778,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                       return SpaCard(
                         spa: spa,
                         imageUrl: photoUrl,
+                        imageBytes: controller.customPhotoBytesFor(spa.id),
                         isFavorite: controller.isFavorite(spa.id),
                         onTap: () => _openSpaDetail(spa),
                         onToggleFavorite: () =>
@@ -688,6 +788,20 @@ class _ExploreScreenState extends State<ExploreScreen> {
                     },
                   ),
                 ),
+              const SliverToBoxAdapter(
+                child: Padding(
+                  padding: EdgeInsets.fromLTRB(16, 4, 16, 24),
+                  child: Text(
+                    'JB SPALAH • OK Lah App Studio',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.muted,
+                    ),
+                  ),
+                ),
+              ),
             ],
           ),
         );
@@ -701,11 +815,13 @@ class _SpotlightSpaCard extends StatelessWidget {
     required this.spa,
     required this.onTap,
     this.imageUrl,
+    this.imageBytes,
   });
 
   final Spa spa;
   final VoidCallback onTap;
   final String? imageUrl;
+  final Uint8List? imageBytes;
 
   @override
   Widget build(BuildContext context) {
@@ -721,6 +837,7 @@ class _SpotlightSpaCard extends StatelessWidget {
               SpaArtworkBanner(
                 spa: spa,
                 imageUrl: imageUrl,
+                imageBytes: imageBytes,
                 height: 118,
                 showFeaturedRibbon: true,
               ),

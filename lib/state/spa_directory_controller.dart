@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -22,9 +24,15 @@ class SpaDirectoryController extends ChangeNotifier {
   }) : _clock = clock ?? DateTime.now {
     final saved = _preferences.getStringList(_favoritesStorageKey) ?? const [];
     _favoriteIds.addAll(saved);
+    _loadCustomPhotos();
   }
 
   static const String _favoritesStorageKey = 'jb_spa_favorite_ids';
+  static const String _customPhotoBytesStorageKey =
+      'jb_spa_custom_photo_bytes_v1';
+  static const String _customPhotoUrlsStorageKey =
+      'jb_spa_custom_photo_urls_v1';
+  static const int maxCustomPhotoBytes = 1500 * 1024;
   static const String allAreasLabel = 'All Areas';
   static const String allCategoriesLabel = 'All Styles';
 
@@ -47,6 +55,8 @@ class SpaDirectoryController extends ChangeNotifier {
   final Set<String> _favoriteIds = <String>{};
   final Map<String, String> _sessionPhotoUrls = <String, String>{};
   final Set<String> _inFlightPhotoKeys = <String>{};
+  final Map<String, Uint8List> _customPhotoBytesBySpa = <String, Uint8List>{};
+  final Map<String, String> _customPhotoUrlsBySpa = <String, String>{};
 
   bool _isLoading = true;
   String? _errorMessage;
@@ -65,7 +75,17 @@ class SpaDirectoryController extends ChangeNotifier {
   String? get errorMessage => _errorMessage;
   List<Spa> get allSpas => _allSpas;
 
+  Uint8List? customPhotoBytesFor(String spaId) => _customPhotoBytesBySpa[spaId];
+
+  String? customPhotoUrlFor(String spaId) => _customPhotoUrlsBySpa[spaId];
+
+  bool hasCustomPhoto(String spaId) =>
+      _customPhotoBytesBySpa.containsKey(spaId) ||
+      _customPhotoUrlsBySpa.containsKey(spaId);
+
   String? resolvedPhotoUrlFor(Spa spa) {
+    final customUrl = _customPhotoUrlsBySpa[spa.id];
+    if (customUrl != null) return customUrl;
     if (spa.imageUrl != null) return spa.imageUrl;
     final resource = spa.photoResourceName;
     if (resource == null) return null;
@@ -101,6 +121,88 @@ class SpaDirectoryController extends ChangeNotifier {
         .catchError((_) {
           _inFlightPhotoKeys.remove(photoResourceName);
         });
+  }
+
+  void _loadCustomPhotos() {
+    final rawBytesJson = _preferences.getString(_customPhotoBytesStorageKey);
+    if (rawBytesJson != null && rawBytesJson.isNotEmpty) {
+      try {
+        final decoded = jsonDecode(rawBytesJson);
+        if (decoded is Map<String, dynamic>) {
+          decoded.forEach((spaId, encoded) {
+            if (encoded is String && encoded.isNotEmpty) {
+              try {
+                final bytes = base64Decode(encoded);
+                if (bytes.isNotEmpty && bytes.length <= maxCustomPhotoBytes) {
+                  _customPhotoBytesBySpa[spaId] = bytes;
+                }
+              } catch (_) {}
+            }
+          });
+        }
+      } catch (_) {}
+    }
+
+    final rawUrlsJson = _preferences.getString(_customPhotoUrlsStorageKey);
+    if (rawUrlsJson != null && rawUrlsJson.isNotEmpty) {
+      try {
+        final decoded = jsonDecode(rawUrlsJson);
+        if (decoded is Map<String, dynamic>) {
+          decoded.forEach((spaId, url) {
+            if (url is String) {
+              final sanitized = Spa.sanitizeHttpsUrl(url);
+              if (sanitized != null) {
+                _customPhotoUrlsBySpa[spaId] = sanitized;
+              }
+            }
+          });
+        }
+      } catch (_) {}
+    }
+  }
+
+  Future<bool> setCustomPhotoBytes(String spaId, Uint8List bytes) async {
+    if (bytes.isEmpty || bytes.length > maxCustomPhotoBytes) {
+      return false;
+    }
+    _customPhotoBytesBySpa[spaId] = bytes;
+    _customPhotoUrlsBySpa.remove(spaId);
+    notifyListeners();
+    await _persistCustomPhotos();
+    return true;
+  }
+
+  Future<bool> setCustomPhotoUrl(String spaId, String rawUrl) async {
+    final sanitized = Spa.sanitizeHttpsUrl(rawUrl);
+    if (sanitized == null) return false;
+    _customPhotoUrlsBySpa[spaId] = sanitized;
+    _customPhotoBytesBySpa.remove(spaId);
+    notifyListeners();
+    await _persistCustomPhotos();
+    return true;
+  }
+
+  Future<void> clearCustomPhoto(String spaId) async {
+    final removedBytes = _customPhotoBytesBySpa.remove(spaId) != null;
+    final removedUrl = _customPhotoUrlsBySpa.remove(spaId) != null;
+    if (!removedBytes && !removedUrl) return;
+    notifyListeners();
+    await _persistCustomPhotos();
+  }
+
+  Future<void> _persistCustomPhotos() async {
+    final encodedBytesMap = <String, String>{
+      for (final entry in _customPhotoBytesBySpa.entries)
+        entry.key: base64Encode(entry.value),
+    };
+    await _preferences.setString(
+      _customPhotoBytesStorageKey,
+      jsonEncode(encodedBytesMap),
+    );
+    await _preferences.setString(
+      _customPhotoUrlsStorageKey,
+      jsonEncode(_customPhotoUrlsBySpa),
+    );
   }
 
   String get searchQuery => _searchQuery;

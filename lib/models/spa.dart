@@ -58,6 +58,8 @@ class Spa {
     required this.accentHex,
     required this.services,
     this.imageUrl,
+    this.assetImage,
+    this.assetImages = const [],
     this.photoResourceName,
     this.photoResourceNames = const [],
     this.photoAttribution,
@@ -88,6 +90,8 @@ class Spa {
   final String accentHex;
   final List<SpaServiceItem> services;
   final String? imageUrl;
+  final String? assetImage;
+  final List<String> assetImages;
   final String? photoResourceName;
   final List<String> photoResourceNames;
   final String? photoAttribution;
@@ -96,6 +100,10 @@ class Spa {
   final bool isFromGooglePlaces;
 
   static final RegExp _hexColorPattern = RegExp(r'^#?[0-9A-Fa-f]{6}$');
+  static final RegExp _safeAssetPattern = RegExp(
+    r'^assets/images/[A-Za-z0-9._/-]+\.(png|jpg|jpeg|webp)$',
+    caseSensitive: false,
+  );
 
   static String? sanitizeHttpsUrl(String? raw) {
     if (raw == null || raw.trim().isEmpty) return null;
@@ -105,6 +113,41 @@ class Spa {
     }
     return parsed.toString();
   }
+
+  static String? sanitizeAssetImagePath(String? raw) {
+    if (raw == null) return null;
+    final trimmed = raw.trim();
+    if (trimmed.isEmpty || trimmed.contains('..') || trimmed.contains('\\')) {
+      return null;
+    }
+    if (!_safeAssetPattern.hasMatch(trimmed)) return null;
+    return trimmed;
+  }
+
+  List<String> get allBundledAssetImages {
+    final result = <String>[];
+    final primary = sanitizeAssetImagePath(assetImage);
+    if (primary != null) result.add(primary);
+    for (final item in assetImages) {
+      final cleaned = sanitizeAssetImagePath(item);
+      if (cleaned != null && !result.contains(cleaned)) {
+        result.add(cleaned);
+      }
+    }
+    return List.unmodifiable(result);
+  }
+
+  /// True for west JB / Iskandar Puteri districts closer to Tuas Second Link.
+  bool get prefersTuasCrossing {
+    final lower = area.toLowerCase();
+    return lower.contains('bukit indah') ||
+        lower.contains('eco botanic') ||
+        lower.contains('skudai') ||
+        longitude < 103.69;
+  }
+
+  String get recommendedCrossingLabel =>
+      prefersTuasCrossing ? 'Via Tuas 2nd Link' : 'Via Woodlands Causeway';
 
   Color get accentColor {
     if (!_hexColorPattern.hasMatch(accentHex)) {
@@ -218,6 +261,12 @@ class Spa {
       accentHex: _hexColorPattern.hasMatch(rawHex) ? rawHex : '#17493B',
       services: rawServices,
       imageUrl: sanitizeHttpsUrl(json['imageUrl'] as String?),
+      assetImage: sanitizeAssetImagePath(json['assetImage'] as String?),
+      assetImages: (json['assetImages'] as List<dynamic>? ?? [])
+          .whereType<String>()
+          .map(sanitizeAssetImagePath)
+          .whereType<String>()
+          .toList(growable: false),
       photoAttribution: json['photoAttribution'] as String?,
       googleMapsUri: sanitizeHttpsUrl(json['googleMapsUri'] as String?),
     );

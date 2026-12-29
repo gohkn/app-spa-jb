@@ -182,6 +182,7 @@ class FavoritesScreen extends StatelessWidget {
                     return SpaCard(
                       spa: spa,
                       imageUrl: photoUrl,
+                      imageBytes: controller.customPhotoBytesFor(spa.id),
                       isFavorite: true,
                       onTap: () => _openDetail(context, spa),
                       onToggleFavorite: () => _removeWithUndo(context, spa),

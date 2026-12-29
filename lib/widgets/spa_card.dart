@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../models/spa.dart';
@@ -13,6 +14,7 @@ class SpaCard extends StatelessWidget {
     required this.onToggleFavorite,
     required this.onLocateOnMap,
     this.imageUrl,
+    this.imageBytes,
   });
 
   final Spa spa;
@@ -21,6 +23,7 @@ class SpaCard extends StatelessWidget {
   final VoidCallback onToggleFavorite;
   final VoidCallback onLocateOnMap;
   final String? imageUrl;
+  final Uint8List? imageBytes;
 
   @override
   Widget build(BuildContext context) {
@@ -37,6 +40,7 @@ class SpaCard extends StatelessWidget {
             SpaArtworkBanner(
               spa: spa,
               imageUrl: imageUrl,
+              imageBytes: imageBytes,
               height: 142,
               showFeaturedRibbon: true,
               topTrailing: _FavoritePillButton(

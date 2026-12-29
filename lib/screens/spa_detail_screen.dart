@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../models/spa.dart';
@@ -11,10 +13,12 @@ class SpaDetailScreen extends StatefulWidget {
     super.key,
     required this.spa,
     required this.controller,
+    this.pickCustomPhotoBytes,
   });
 
   final Spa spa;
   final SpaDirectoryController controller;
+  final Future<Uint8List?> Function()? pickCustomPhotoBytes;
 
   @override
   State<SpaDetailScreen> createState() => _SpaDetailScreenState();
@@ -22,6 +26,7 @@ class SpaDetailScreen extends StatefulWidget {
 
 class _SpaDetailScreenState extends State<SpaDetailScreen> {
   final Set<int> _selectedServiceIndices = <int>{};
+  final ImagePicker _imagePicker = ImagePicker();
 
   Spa get spa => widget.spa;
 
@@ -46,6 +51,187 @@ class _SpaDetailScreenState extends State<SpaDetailScreen> {
     });
   }
 
+  Future<Uint8List?> _defaultPickGalleryPhotoBytes() async {
+    final picked = await _imagePicker.pickImage(
+      source: ImageSource.gallery,
+      maxWidth: 1200,
+      maxHeight: 1200,
+      imageQuality: 78,
+    );
+    if (picked == null) return null;
+    return picked.readAsBytes();
+  }
+
+  Future<void> _pickAndSaveGalleryPhoto() async {
+    try {
+      final bytes = widget.pickCustomPhotoBytes != null
+          ? await widget.pickCustomPhotoBytes!()
+          : await _defaultPickGalleryPhotoBytes();
+      if (bytes == null || !mounted) return;
+      final saved = await widget.controller.setCustomPhotoBytes(spa.id, bytes);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(
+              saved
+                  ? 'Custom photo saved for ${spa.name}.'
+                  : 'Image is empty or exceeds 1.5 MB limit.',
+            ),
+          ),
+        );
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          const SnackBar(
+            content: Text('Could not access photo gallery on this device.'),
+          ),
+        );
+    }
+  }
+
+  Future<void> _promptCustomPhotoUrl() async {
+    final urlController = TextEditingController(
+      text: widget.controller.customPhotoUrlFor(spa.id) ?? '',
+    );
+    final submittedUrl = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          title: const Text('Custom Photo URL'),
+          content: TextField(
+            controller: urlController,
+            keyboardType: TextInputType.url,
+            autofocus: true,
+            decoration: const InputDecoration(
+              hintText: 'https://example.com/spa-photo.jpg',
+              labelText: 'HTTPS image link',
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () =>
+                  Navigator.of(dialogContext).pop(urlController.text.trim()),
+              child: const Text('Save'),
+            ),
+          ],
+        );
+      },
+    );
+    urlController.dispose();
+
+    if (submittedUrl == null || !mounted) return;
+    final ok = await widget.controller.setCustomPhotoUrl(spa.id, submittedUrl);
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            ok
+                ? 'Custom photo URL saved for ${spa.name}.'
+                : 'Please enter a valid https:// image URL.',
+          ),
+        ),
+      );
+  }
+
+  Future<void> _openCustomPhotoSheet() async {
+    final hasCustom = widget.controller.hasCustomPhoto(spa.id);
+    await showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      backgroundColor: AppColors.surfaceCard,
+      builder: (sheetContext) {
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Custom Spa Photo',
+                  style: Theme.of(sheetContext).textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.ink,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'Saved on this device alongside Google Places photos for ${spa.name}.',
+                  style: const TextStyle(
+                    fontSize: 12.5,
+                    color: AppColors.muted,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(
+                    Icons.photo_library_outlined,
+                    color: AppColors.emerald,
+                  ),
+                  title: const Text(
+                    'Choose from Gallery',
+                    style: TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                  subtitle: const Text('Pick a custom photo from your device'),
+                  onTap: () async {
+                    Navigator.of(sheetContext).pop();
+                    await _pickAndSaveGalleryPhoto();
+                  },
+                ),
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(
+                    Icons.link_rounded,
+                    color: AppColors.emerald,
+                  ),
+                  title: const Text(
+                    'Paste HTTPS Photo URL',
+                    style: TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                  subtitle: const Text('Link a hosted https:// spa photo'),
+                  onTap: () async {
+                    Navigator.of(sheetContext).pop();
+                    await _promptCustomPhotoUrl();
+                  },
+                ),
+                if (hasCustom)
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: const Icon(
+                      Icons.delete_outline_rounded,
+                      color: AppColors.terracotta,
+                    ),
+                    title: const Text(
+                      'Remove Custom Photo',
+                      style: TextStyle(
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.terracotta,
+                      ),
+                    ),
+                    onTap: () async {
+                      Navigator.of(sheetContext).pop();
+                      await widget.controller.clearCustomPhoto(spa.id);
+                    },
+                  ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -56,7 +242,10 @@ class _SpaDetailScreenState extends State<SpaDetailScreen> {
         final isFavorite = widget.controller.isFavorite(spa.id);
         final isOpen = spa.isOpenAt();
         final heroPhotoUrl = widget.controller.resolvedPhotoUrlFor(spa);
-        if (spa.photoResourceName != null && heroPhotoUrl == null) {
+        final heroPhotoBytes = widget.controller.customPhotoBytesFor(spa.id);
+        if (heroPhotoBytes == null &&
+            heroPhotoUrl == null &&
+            spa.photoResourceName != null) {
           WidgetsBinding.instance.addPostFrameCallback((_) {
             widget.controller.ensurePhotoLoaded(spa);
           });
@@ -110,6 +299,7 @@ class _SpaDetailScreenState extends State<SpaDetailScreen> {
                   background: SpaArtworkBanner(
                     spa: spa,
                     imageUrl: heroPhotoUrl,
+                    imageBytes: heroPhotoBytes,
                     height: 240,
                     borderRadius: BorderRadius.zero,
                     showAreaBadge: true,
@@ -293,6 +483,25 @@ class _SpaDetailScreenState extends State<SpaDetailScreen> {
                                       height: 1.35,
                                     ),
                                   ),
+                                  const SizedBox(height: 8),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 9,
+                                      vertical: 4,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: AppColors.emeraldSoft,
+                                      borderRadius: BorderRadius.circular(999),
+                                    ),
+                                    child: Text(
+                                      spa.recommendedCrossingLabel,
+                                      style: const TextStyle(
+                                        fontSize: 11.5,
+                                        fontWeight: FontWeight.w700,
+                                        color: AppColors.emerald,
+                                      ),
+                                    ),
+                                  ),
                                 ],
                               ),
                             ),
@@ -394,24 +603,106 @@ class _SpaDetailScreenState extends State<SpaDetailScreen> {
                         ),
                       ),
                     ],
-                    if (spa.photoResourceNames.isNotEmpty) ...[
-                      const SizedBox(height: 20),
-                      Text(
-                        'Photos from Google',
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.ink,
+                    const SizedBox(height: 20),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Expanded(
+                          child: Text(
+                            spa.photoResourceNames.isNotEmpty
+                                ? 'Photos & Google Gallery'
+                                : 'Photos',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.ink,
+                            ),
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 10),
-                      SizedBox(
-                        height: 92,
-                        child: ListView.separated(
-                          scrollDirection: Axis.horizontal,
-                          itemCount: spa.photoResourceNames.length,
-                          separatorBuilder: (_, _) => const SizedBox(width: 10),
-                          itemBuilder: (context, index) {
-                            final resourceName = spa.photoResourceNames[index];
+                        TextButton.icon(
+                          onPressed: _openCustomPhotoSheet,
+                          icon: Icon(
+                            widget.controller.hasCustomPhoto(spa.id)
+                                ? Icons.edit_outlined
+                                : Icons.add_a_photo_outlined,
+                            size: 17,
+                          ),
+                          label: Text(
+                            widget.controller.hasCustomPhoto(spa.id)
+                                ? 'Edit Photo'
+                                : 'Add Custom Photo',
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    Builder(
+                      builder: (context) {
+                        final customBytes = widget.controller
+                            .customPhotoBytesFor(spa.id);
+                        final customUrl = widget.controller.customPhotoUrlFor(
+                          spa.id,
+                        );
+                        final assetPaths = spa.allBundledAssetImages;
+                        final googleNames = spa.photoResourceNames;
+
+                        final tiles = <Widget>[
+                          if (customBytes != null)
+                            _PhotoTile(
+                              badge: 'Custom',
+                              accentColor: spa.accentColor,
+                              onTap: _openCustomPhotoSheet,
+                              child: Image.memory(
+                                customBytes,
+                                width: 132,
+                                height: 92,
+                                fit: BoxFit.cover,
+                                errorBuilder: (_, _, _) => Center(
+                                  child: Icon(
+                                    Icons.broken_image_outlined,
+                                    color: spa.accentColor,
+                                  ),
+                                ),
+                              ),
+                            )
+                          else if (customUrl != null)
+                            _PhotoTile(
+                              badge: 'Custom',
+                              accentColor: spa.accentColor,
+                              onTap: _openCustomPhotoSheet,
+                              child: Image.network(
+                                customUrl,
+                                width: 132,
+                                height: 92,
+                                fit: BoxFit.cover,
+                                errorBuilder: (_, _, _) => Center(
+                                  child: Icon(
+                                    Icons.broken_image_outlined,
+                                    color: spa.accentColor,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ...assetPaths.map(
+                            (assetPath) => _PhotoTile(
+                              badge: 'Local',
+                              accentColor: spa.accentColor,
+                              child: Image.asset(
+                                assetPath,
+                                width: 132,
+                                height: 92,
+                                fit: BoxFit.cover,
+                                errorBuilder: (_, _, _) => Center(
+                                  child: Icon(
+                                    Icons.broken_image_outlined,
+                                    color: spa.accentColor,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                          ...googleNames.map((resourceName) {
                             final url = widget.controller
                                 .resolvedPhotoUrlForResource(resourceName);
                             if (url == null) {
@@ -421,37 +712,108 @@ class _SpaDetailScreenState extends State<SpaDetailScreen> {
                                 );
                               });
                             }
-                            return ClipRRect(
-                              borderRadius: BorderRadius.circular(14),
-                              child: Container(
-                                width: 132,
-                                height: 92,
-                                color: spa.accentColor.withValues(alpha: 0.14),
-                                child: url != null
-                                    ? Image.network(
-                                        url,
-                                        width: 132,
-                                        height: 92,
-                                        fit: BoxFit.cover,
-                                        errorBuilder: (_, _, _) => Center(
-                                          child: Icon(
-                                            Icons.broken_image_outlined,
-                                            color: spa.accentColor,
-                                          ),
-                                        ),
-                                      )
-                                    : Center(
+                            return _PhotoTile(
+                              badge: 'Google',
+                              accentColor: spa.accentColor,
+                              child: url != null
+                                  ? Image.network(
+                                      url,
+                                      width: 132,
+                                      height: 92,
+                                      fit: BoxFit.cover,
+                                      errorBuilder: (_, _, _) => Center(
                                         child: Icon(
-                                          Icons.photo_outlined,
+                                          Icons.broken_image_outlined,
                                           color: spa.accentColor,
                                         ),
                                       ),
-                              ),
+                                    )
+                                  : Center(
+                                      child: Icon(
+                                        Icons.photo_outlined,
+                                        color: spa.accentColor,
+                                      ),
+                                    ),
                             );
-                          },
-                        ),
-                      ),
-                    ],
+                          }),
+                        ];
+
+                        if (tiles.isEmpty) {
+                          return InkWell(
+                            borderRadius: BorderRadius.circular(14),
+                            onTap: _openCustomPhotoSheet,
+                            child: Container(
+                              height: 82,
+                              width: double.infinity,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 14,
+                              ),
+                              decoration: BoxDecoration(
+                                color: AppColors.surfaceCard,
+                                borderRadius: BorderRadius.circular(14),
+                                border: Border.all(color: AppColors.border),
+                              ),
+                              child: Row(
+                                children: [
+                                  Container(
+                                    padding: const EdgeInsets.all(10),
+                                    decoration: BoxDecoration(
+                                      color: AppColors.emeraldSoft,
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
+                                    child: const Icon(
+                                      Icons.add_photo_alternate_outlined,
+                                      color: AppColors.emerald,
+                                      size: 22,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 12),
+                                  const Expanded(
+                                    child: Column(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          'Add a custom spa photo',
+                                          style: TextStyle(
+                                            fontSize: 13.5,
+                                            fontWeight: FontWeight.w700,
+                                            color: AppColors.ink,
+                                          ),
+                                        ),
+                                        SizedBox(height: 2),
+                                        Text(
+                                          'Upload from phone gallery or paste HTTPS link',
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: TextStyle(
+                                            fontSize: 12,
+                                            color: AppColors.muted,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          );
+                        }
+
+                        return SizedBox(
+                          height: 92,
+                          child: ListView.separated(
+                            scrollDirection: Axis.horizontal,
+                            itemCount: tiles.length,
+                            separatorBuilder: (_, _) =>
+                                const SizedBox(width: 10),
+                            itemBuilder: (_, index) => tiles[index],
+                          ),
+                        );
+                      },
+                    ),
                     const SizedBox(height: 22),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -628,6 +990,14 @@ class _SpaDetailScreenState extends State<SpaDetailScreen> {
                                   color: AppColors.emerald,
                                 ),
                               ),
+                              Text(
+                                '≈ SGD ${(_estimatedPriceRm / 3.30).toStringAsFixed(0)} (est. @ ~3.30)',
+                                style: const TextStyle(
+                                  fontSize: 11,
+                                  color: AppColors.muted,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
                             ],
                           ),
                         ),
@@ -756,6 +1126,63 @@ class _QuickActionButton extends StatelessWidget {
                   fontSize: 11.5,
                   fontWeight: FontWeight.w700,
                   color: AppColors.ink,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _PhotoTile extends StatelessWidget {
+  const _PhotoTile({
+    required this.badge,
+    required this.accentColor,
+    required this.child,
+    this.onTap,
+  });
+
+  final String badge;
+  final Color accentColor;
+  final Widget child;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(14),
+        child: Container(
+          width: 132,
+          height: 92,
+          color: accentColor.withValues(alpha: 0.14),
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              child,
+              Positioned(
+                left: 6,
+                bottom: 6,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 7,
+                    vertical: 2,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Colors.black.withValues(alpha: 0.58),
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: Text(
+                    badge,
+                    style: const TextStyle(
+                      fontSize: 10,
+                      fontWeight: FontWeight.w700,
+                      color: Colors.white,
+                    ),
+                  ),
                 ),
               ),
             ],
