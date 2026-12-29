@@ -1,0 +1,566 @@
+[
+  {
+    "id": "jb-01",
+    "name": "Austin Botanical Thai Sanctuary",
+    "area": "Mount Austin",
+    "neighborhood": "Jalan Austin Heights 8/2",
+    "address": "No. 28, Jalan Austin Heights 8/2, Taman Mount Austin, 81100 Johor Bahru, Johor",
+    "latitude": 1.5634,
+    "longitude": 103.7785,
+    "rating": 4.9,
+    "reviewCount": 428,
+    "priceTier": "$$",
+    "minPriceRm": 98,
+    "maxPriceRm": 268,
+    "openTime": "11:00",
+    "closeTime": "00:00",
+    "category": "Thai & Herbal",
+    "highlights": [
+      "Couples Suite",
+      "Herbal Compress",
+      "Late Night",
+      "Free Parking"
+    ],
+    "description": "A serene two-storey Thai wellness retreat in the heart of Mount Austin featuring private timber treatment rooms, lemongrass steam, and warm herbal poultice therapy.",
+    "phone": "+60 7-555 0101",
+    "whatsapp": "60125550101",
+    "accentHex": "#1B4D3E",
+    "services": [
+      {
+        "name": "Traditional Royal Thai Massage",
+        "durationMinutes": 90,
+        "priceRm": 128,
+        "description": "Acupressure and assisted stretching in breathable cotton spa wear."
+      },
+      {
+        "name": "Warm Herbal Compress & Oil",
+        "durationMinutes": 120,
+        "priceRm": 198,
+        "description": "Steamed lemongrass and turmeric poultice followed by slow aromatherapy strokes."
+      },
+      {
+        "name": "Foot & Shoulder De-Stress",
+        "durationMinutes": 60,
+        "priceRm": 98,
+        "description": "Targeted reflexology paired with a warm ginger neck wrap."
+      }
+    ]
+  },
+  {
+    "id": "jb-02",
+    "name": "Kurogane Onsen & Bathhouse",
+    "area": "Southkey & Pelangi",
+    "neighborhood": "Near Mid Valley Southkey",
+    "address": "Lot G-14, Persiaran Southkey 1, Kota Southkey, 80150 Johor Bahru, Johor",
+    "latitude": 1.5005,
+    "longitude": 103.7768,
+    "rating": 4.8,
+    "reviewCount": 315,
+    "priceTier": "$$$",
+    "minPriceRm": 158,
+    "maxPriceRm": 380,
+    "openTime": "10:00",
+    "closeTime": "23:00",
+    "category": "Onsen & Hydrotherapy",
+    "highlights": [
+      "Private Onsen Tub",
+      "Hinoki Sauna",
+      "Tea Lounge",
+      "Couples Suite"
+    ],
+    "description": "Japanese-inspired mineral bathhouse near Mid Valley Southkey offering private cedar soaking tubs, cold plunge pools, and restorative shiatsu bodywork.",
+    "phone": "+60 7-555 0102",
+    "whatsapp": "60125550102",
+    "accentHex": "#2A5C6A",
+    "services": [
+      {
+        "name": "Private Mineral Onsen Soak",
+        "durationMinutes": 45,
+        "priceRm": 158,
+        "description": "Mineral-infused warm soak with complimentary matcha and yukata rental."
+      },
+      {
+        "name": "Onsen + Signature Shiatsu Ritual",
+        "durationMinutes": 105,
+        "priceRm": 288,
+        "description": "45-minute mineral bath followed by a 60-minute deep meridian massage."
+      },
+      {
+        "name": "Couples Hinoki Retreat",
+        "durationMinutes": 120,
+        "priceRm": 380,
+        "description": "Private soaking suite for two with yuzu bath salts and aromatic oil massage."
+      }
+    ]
+  },
+  {
+    "id": "jb-03",
+    "name": "Serambi Heritage Malay Urut",
+    "area": "JB City Centre",
+    "neighborhood": "Jalan Trus Heritage Quarter",
+    "address": "No. 42, Jalan Trus, Bandar Johor Bahru, 80000 Johor Bahru, Johor",
+    "latitude": 1.4596,
+    "longitude": 103.7634,
+    "rating": 4.8,
+    "reviewCount": 264,
+    "priceTier": "$$",
+    "minPriceRm": 88,
+    "maxPriceRm": 230,
+    "openTime": "10:00",
+    "closeTime": "22:00",
+    "category": "Traditional Urut",
+    "highlights": [
+      "Muslimah-Friendly",
+      "Boreh Body Scrub",
+      "Heritage Shophouse",
+      "Ginger Tea"
+    ],
+    "description": "Housed in a restored heritage shophouse near JB Sentral, specializing in traditional Johor-style urut melayu, warm tungku stone therapy, and spice scrubs.",
+    "phone": "+60 7-555 0103",
+    "whatsapp": "60125550103",
+    "accentHex": "#6B4E3D",
+    "services": [
+      {
+        "name": "Traditional Urut Melayu",
+        "durationMinutes": 60,
+        "priceRm": 88,
+        "description": "Deep rhythmic palm and thumb strokes using warm serai wangi herbal oil."
+      },
+      {
+        "name": "Tungku Herbal Stone & Scrub",
+        "durationMinutes": 120,
+        "priceRm": 230,
+        "description": "Full-body rempah scrub followed by heated river stone compress and urut."
+      },
+      {
+        "name": "Post-Walk Foot & Calf Urut",
+        "durationMinutes": 45,
+        "priceRm": 68,
+        "description": "Relieves tired legs after exploring JB Old Town or crossing the Causeway."
+      }
+    ]
+  },
+  {
+    "id": "jb-04",
+    "name": "Indah Grove Balinese Spa",
+    "area": "Bukit Indah",
+    "neighborhood": "Jalan Indah 15/3",
+    "address": "No. 15, Jalan Indah 15/3, Taman Bukit Indah, 79100 Iskandar Puteri, Johor",
+    "latitude": 1.4811,
+    "longitude": 103.6554,
+    "rating": 4.7,
+    "reviewCount": 389,
+    "priceTier": "$$",
+    "minPriceRm": 108,
+    "maxPriceRm": 295,
+    "openTime": "10:30",
+    "closeTime": "23:30",
+    "category": "Balinese Sanctuary",
+    "highlights": [
+      "Floral Milk Bath",
+      "Couples Suite",
+      "Lulur Scrub",
+      "Near AEON"
+    ],
+    "description": "Warm teakwood interiors and frangipani oil rituals minutes from AEON Bukit Indah. Ideal for weekend couples escapes and full-body lulur exfoliation.",
+    "phone": "+60 7-555 0104",
+    "whatsapp": "60125550104",
+    "accentHex": "#8C5A3C",
+    "services": [
+      {
+        "name": "Balinese Boreh Oil Massage",
+        "durationMinutes": 90,
+        "priceRm": 148,
+        "description": "Long flowing forearm strokes and gentle skin rolling with frangipani oil."
+      },
+      {
+        "name": "Javanese Lulur & Flower Bath",
+        "durationMinutes": 135,
+        "priceRm": 295,
+        "description": "Turmeric-rice body polish, warm milk soak, and 60-minute Balinese massage."
+      },
+      {
+        "name": "Scalp & Neck Cream Bath",
+        "durationMinutes": 60,
+        "priceRm": 108,
+        "description": "Nourishing avocado hair mask with slow cranial and trapezius acupressure."
+      }
+    ]
+  },
+  {
+    "id": "jb-05",
+    "name": "Siam Bamboo Foot & Body Lounge",
+    "area": "Southkey & Pelangi",
+    "neighborhood": "Taman Pelangi / Near KSL",
+    "address": "No. 84, Jalan Serampang, Taman Pelangi, 80400 Johor Bahru, Johor",
+    "latitude": 1.4832,
+    "longitude": 103.7641,
+    "rating": 4.6,
+    "reviewCount": 512,
+    "priceTier": "$",
+    "minPriceRm": 68,
+    "maxPriceRm": 185,
+    "openTime": "11:00",
+    "closeTime": "02:00",
+    "category": "Reflexology & Lounge",
+    "highlights": [
+      "Open Until 2 AM",
+      "Recliner Cinema",
+      "Walk-In Friendly",
+      "Value Pricing"
+    ],
+    "description": "Popular late-night wellness lounge along Jalan Serampang with plush zero-gravity foot reflexology chairs, herbal foot soaks, and seasoned therapists.",
+    "phone": "+60 7-555 0105",
+    "whatsapp": "60125550105",
+    "accentHex": "#3D6B52",
+    "services": [
+      {
+        "name": "Kaffir Lime Foot Reflexology",
+        "durationMinutes": 60,
+        "priceRm": 68,
+        "description": "Herbal sea-salt foot soak followed by pressure-point sole and calf therapy."
+      },
+      {
+        "name": "Combo Foot + Upper Back Massage",
+        "durationMinutes": 90,
+        "priceRm": 115,
+        "description": "60-minute reflexology paired with 30-minute seated neck and shoulder work."
+      },
+      {
+        "name": "Late-Night Full Body Thai",
+        "durationMinutes": 120,
+        "priceRm": 185,
+        "description": "Complete head-to-toe stretching and deep tissue release."
+      }
+    ]
+  },
+  {
+    "id": "jb-06",
+    "name": "Eco Dew Garden Wellness",
+    "area": "Eco Botanic",
+    "neighborhood": "Eco Galleria, Iskandar Puteri",
+    "address": "No. 18-01, Jalan Eko Botani 3/6, Taman Eko Botani, 79100 Iskandar Puteri, Johor",
+    "latitude": 1.4388,
+    "longitude": 103.6199,
+    "rating": 4.9,
+    "reviewCount": 194,
+    "priceTier": "$$$",
+    "minPriceRm": 145,
+    "maxPriceRm": 340,
+    "openTime": "10:00",
+    "closeTime": "21:30",
+    "category": "Aromatherapy",
+    "highlights": [
+      "Organic Essential Oils",
+      "Lymphatic Facial",
+      "Quiet Garden",
+      "Private Shower"
+    ],
+    "description": "Sunlit botanical sanctuary in Eco Botanic offering cold-pressed essential oil blends, sculpting facials, and calm acoustic suites away from city traffic.",
+    "phone": "+60 7-555 0106",
+    "whatsapp": "60125550106",
+    "accentHex": "#2D5A47",
+    "services": [
+      {
+        "name": "Custom Botanical Aromatherapy",
+        "durationMinutes": 75,
+        "priceRm": 145,
+        "description": "Choose bergamot, eucalyptus, or sandalwood blends for gentle nervous-system calm."
+      },
+      {
+        "name": "Gua Sha & Lymphatic Glow",
+        "durationMinutes": 90,
+        "priceRm": 225,
+        "description": "Facial contour drainage paired with a rosehip oil decollete massage."
+      },
+      {
+        "name": "Signature Eco Dew Journey",
+        "durationMinutes": 150,
+        "priceRm": 340,
+        "description": "Dry body brushing, organic oil massage, and hydrating chamomile facial."
+      }
+    ]
+  },
+  {
+    "id": "jb-07",
+    "name": "Sutera Zen Reflexology House",
+    "area": "Skudai & Sutera",
+    "neighborhood": "Taman Sutera Utama",
+    "address": "No. 62, Jalan Sutera Tanjung 8/3, Taman Sutera Utama, 81300 Skudai, Johor",
+    "latitude": 1.5159,
+    "longitude": 103.6688,
+    "rating": 4.7,
+    "reviewCount": 276,
+    "priceTier": "$",
+    "minPriceRm": 72,
+    "maxPriceRm": 195,
+    "openTime": "11:00",
+    "closeTime": "01:00",
+    "category": "Reflexology & Lounge",
+    "highlights": [
+      "Cupping & Guasha",
+      "Late Night",
+      "Sports Recovery",
+      "Free Herbal Tea"
+    ],
+    "description": "Clean, bright recovery-focused spa near Sutera Mall known for firm deep-tissue work, traditional guasha back scraping, and restful reflexology.",
+    "phone": "+60 7-555 0107",
+    "whatsapp": "60125550107",
+    "accentHex": "#4A675A",
+    "services": [
+      {
+        "name": "Deep Meridian Foot Therapy",
+        "durationMinutes": 60,
+        "priceRm": 72,
+        "description": "Firm acupressure on feet and lower legs with warm mugwort oil."
+      },
+      {
+        "name": "Deep Tissue + Warm Cupping",
+        "durationMinutes": 90,
+        "priceRm": 148,
+        "description": "Targets stubborn upper-back knots and desk-posture stiffness."
+      },
+      {
+        "name": "Full Recovery Package",
+        "durationMinutes": 120,
+        "priceRm": 195,
+        "description": "60-minute body massage, 30-minute foot reflexology, and ear candling."
+      }
+    ]
+  },
+  {
+    "id": "jb-08",
+    "name": "Molek Aroma & Hot Stone Studio",
+    "area": "Taman Molek",
+    "neighborhood": "Jalan Molek 1/29",
+    "address": "No. 33, Jalan Molek 1/29, Taman Molek, 81100 Johor Bahru, Johor",
+    "latitude": 1.5315,
+    "longitude": 103.7894,
+    "rating": 4.8,
+    "reviewCount": 182,
+    "priceTier": "$$",
+    "minPriceRm": 118,
+    "maxPriceRm": 278,
+    "openTime": "10:00",
+    "closeTime": "22:30",
+    "category": "Aromatherapy",
+    "highlights": [
+      "Volcanic Basalt Stones",
+      "Couple Rooms",
+      "Easy Street Parking",
+      "Shower Ensuite"
+    ],
+    "description": "Boutique wellness studio in Taman Molek specializing in heated basalt stone therapy and slow rhythmic Swedish-aromatherapy blends.",
+    "phone": "+60 7-555 0108",
+    "whatsapp": "60125550108",
+    "accentHex": "#5B5349",
+    "services": [
+      {
+        "name": "Volcanic Hot Stone Therapy",
+        "durationMinutes": 90,
+        "priceRm": 168,
+        "description": "Smooth heated basalt stones placed along the spine to melt deep muscle tension."
+      },
+      {
+        "name": "Swedish Lavender Unwind",
+        "durationMinutes": 60,
+        "priceRm": 118,
+        "description": "Gentle circulation-boosting massage designed for deep sleep."
+      },
+      {
+        "name": "Molek Sea Salt Scrub & Stone",
+        "durationMinutes": 120,
+        "priceRm": 278,
+        "description": "Mineral salt exfoliation followed by warm stone full-body massage."
+      }
+    ]
+  },
+  {
+    "id": "jb-09",
+    "name": "Sentral Express Recharge Spa",
+    "area": "JB City Centre",
+    "neighborhood": "5 mins from JB Sentral CIQ",
+    "address": "Level 3, Jalan Wong Ah Fook, Bandar Johor Bahru, 80000 Johor Bahru, Johor",
+    "latitude": 1.4629,
+    "longitude": 103.7646,
+    "rating": 4.5,
+    "reviewCount": 610,
+    "priceTier": "$",
+    "minPriceRm": 58,
+    "maxPriceRm": 158,
+    "openTime": "09:30",
+    "closeTime": "23:00",
+    "category": "Reflexology & Lounge",
+    "highlights": [
+      "Walkable from CIQ",
+      "30-Min Express",
+      "Luggage Storage",
+      "Card & eWallet"
+    ],
+    "description": "Convenient city-centre spa steps from JB Sentral and City Square with complimentary luggage storage for day-trippers and quick express sessions.",
+    "phone": "+60 7-555 0109",
+    "whatsapp": "60125550109",
+    "accentHex": "#3A5A6B",
+    "services": [
+      {
+        "name": "Express Head, Neck & Shoulder",
+        "durationMinutes": 30,
+        "priceRm": 58,
+        "description": "Quick seated tension relief before heading back across the Causeway."
+      },
+      {
+        "name": "Causeway Traveler Foot & Back",
+        "durationMinutes": 75,
+        "priceRm": 108,
+        "description": "45-minute reflexology and 30-minute deep back acupressure."
+      },
+      {
+        "name": "Full Body Essential Oil",
+        "durationMinutes": 90,
+        "priceRm": 158,
+        "description": "Private cabin massage with peppermint and eucalyptus balm."
+      }
+    ]
+  },
+  {
+    "id": "jb-10",
+    "name": "Laman Lavender Muslimah Spa",
+    "area": "Mount Austin",
+    "neighborhood": "Taman Austin Perdana",
+    "address": "No. 19, Jalan Austin Perdana 2/23, Taman Austin Perdana, 81100 Johor Bahru, Johor",
+    "latitude": 1.5536,
+    "longitude": 103.7848,
+    "rating": 4.9,
+    "reviewCount": 241,
+    "priceTier": "$$",
+    "minPriceRm": 95,
+    "maxPriceRm": 260,
+    "openTime": "10:00",
+    "closeTime": "21:00",
+    "category": "Traditional Urut",
+    "highlights": [
+      "Women-Only Sanctuary",
+      "Herbal Sauna Tent",
+      "Bridal Packages",
+      "Private Prayer Room"
+    ],
+    "description": "Dedicated women-only and Muslimah-friendly spa in Austin Perdana offering female therapists, private herbal steam tents, and bridal pampering.",
+    "phone": "+60 7-555 0110",
+    "whatsapp": "60125550110",
+    "accentHex": "#6E5075",
+    "services": [
+      {
+        "name": "Aura Tangas Herbal Sauna",
+        "durationMinutes": 45,
+        "priceRm": 95,
+        "description": "Traditional aromatic steam canopy with pandan, serai, and rose petals."
+      },
+      {
+        "name": "Seri Wajah & Body Urut",
+        "durationMinutes": 105,
+        "priceRm": 195,
+        "description": "Restorative Malay body massage paired with a brightening herbal facial."
+      },
+      {
+        "name": "Ratu Sehari Full Ritual",
+        "durationMinutes": 150,
+        "priceRm": 260,
+        "description": "Coffee body scrub, milk flower bath, herbal steam, and 60-min urut."
+      }
+    ]
+  },
+  {
+    "id": "jb-11",
+    "name": "Horizon Cedar Sauna & Scrub",
+    "area": "Bukit Indah",
+    "neighborhood": "Near Horizon Hills",
+    "address": "No. 45, Jalan Bestari 12/2, Taman Nusa Bestari, 79150 Iskandar Puteri, Johor",
+    "latitude": 1.4735,
+    "longitude": 103.6490,
+    "rating": 4.7,
+    "reviewCount": 167,
+    "priceTier": "$$",
+    "minPriceRm": 110,
+    "maxPriceRm": 255,
+    "openTime": "11:00",
+    "closeTime": "23:00",
+    "category": "Onsen & Hydrotherapy",
+    "highlights": [
+      "Cedar Infrared Sauna",
+      "Himalayan Salt Scrub",
+      "Couples Suite",
+      "Free Parking"
+    ],
+    "description": "Modern Nordic-meets-Asian thermal studio in Nusa Bestari featuring dry cedar saunas, mineral body polishes, and slow myofascial release.",
+    "phone": "+60 7-555 0111",
+    "whatsapp": "60125550111",
+    "accentHex": "#3E6B63",
+    "services": [
+      {
+        "name": "Cedar Sauna + Salt Polish",
+        "durationMinutes": 75,
+        "priceRm": 135,
+        "description": "30-minute cedar heat session followed by warm Himalayan salt exfoliation."
+      },
+      {
+        "name": "Deep Myofascial Release",
+        "durationMinutes": 90,
+        "priceRm": 175,
+        "description": "Slow sustained pressure targeting hips, lower back, and shoulders."
+      },
+      {
+        "name": "Thermal Reset for Two",
+        "durationMinutes": 120,
+        "priceRm": 255,
+        "description": "Private sauna suite and dual 75-minute aromatherapy sessions."
+      }
+    ]
+  },
+  {
+    "id": "jb-12",
+    "name": "Straits Breeze Couples Retreat",
+    "area": "JB City Centre",
+    "neighborhood": "Danga Bay Waterfront",
+    "address": "Unit 1-08, Persiaran Danga Perdana, Danga Bay, 80200 Johor Bahru, Johor",
+    "latitude": 1.4714,
+    "longitude": 103.7229,
+    "rating": 4.8,
+    "reviewCount": 209,
+    "priceTier": "$$$",
+    "minPriceRm": 165,
+    "maxPriceRm": 420,
+    "openTime": "11:00",
+    "closeTime": "22:30",
+    "category": "Balinese Sanctuary",
+    "highlights": [
+      "Sea-View Lounge",
+      "Jacuzzi Suite",
+      "Couples Packages",
+      "Complimentary Mocktails"
+    ],
+    "description": "Intimate waterfront wellness sanctuary at Danga Bay crafted for sunset couples rituals, warm sea-kelp wraps, and private jacuzzi suites.",
+    "phone": "+60 7-555 0112",
+    "whatsapp": "60125550112",
+    "accentHex": "#1F5D6B",
+    "services": [
+      {
+        "name": "Ocean Breeze Oil Massage",
+        "durationMinutes": 90,
+        "priceRm": 165,
+        "description": "Slow wave-like strokes with warm coconut and neroli oil."
+      },
+      {
+        "name": "Sea-Kelp Wrap & Facial",
+        "durationMinutes": 120,
+        "priceRm": 285,
+        "description": "Mineral-rich body wrap with hydrating marine mist facial."
+      },
+      {
+        "name": "Danga Sunset Couples Jacuzzi",
+        "durationMinutes": 150,
+        "priceRm": 420,
+        "description": "Private bay-facing jacuzzi soak, rose petal scrub, and 90-min couples massage."
+      }
+    ]
+  }
+]

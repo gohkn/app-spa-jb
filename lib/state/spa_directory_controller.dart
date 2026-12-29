@@ -1,0 +1,245 @@
+import 'package:flutter/foundation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../models/spa.dart';
+import '../repositories/spa_repository.dart';
+
+enum SpaSortOption {
+  topRated('Top Rated'),
+  lowestPrice('Lowest Price'),
+  mostReviewed('Most Reviewed'),
+  alphabetical('Name (A–Z)');
+
+  const SpaSortOption(this.label);
+  final String label;
+}
+
+class SpaDirectoryController extends ChangeNotifier {
+  SpaDirectoryController({
+    required this._repository,
+    required this._preferences,
+    DateTime Function()? clock,
+  }) : _clock = clock ?? DateTime.now {
+    final saved = _preferences.getStringList(_favoritesStorageKey) ?? const [];
+    _favoriteIds.addAll(saved);
+  }
+
+  static const String _favoritesStorageKey = 'jb_spa_favorite_ids';
+  static const String allAreasLabel = 'All Areas';
+  static const String allCategoriesLabel = 'All Styles';
+
+  static const List<String> preferredAreaOrder = [
+    allAreasLabel,
+    'Mount Austin',
+    'JB City Centre',
+    'Southkey & Pelangi',
+    'Bukit Indah',
+    'Skudai & Sutera',
+    'Eco Botanic',
+    'Taman Molek',
+  ];
+
+  final SpaRepository _repository;
+  final SharedPreferences _preferences;
+  final DateTime Function() _clock;
+
+  List<Spa> _allSpas = const [];
+  final Set<String> _favoriteIds = <String>{};
+
+  bool _isLoading = true;
+  String? _errorMessage;
+
+  String _searchQuery = '';
+  String _selectedArea = allAreasLabel;
+  String _selectedCategory = allCategoriesLabel;
+  bool _openNowOnly = false;
+  SpaSortOption _sortOption = SpaSortOption.topRated;
+
+  int _currentTabIndex = 0;
+  String? _selectedMapSpaId;
+  int _mapFocusVersion = 0;
+
+  bool get isLoading => _isLoading;
+  String? get errorMessage => _errorMessage;
+  List<Spa> get allSpas => _allSpas;
+
+  String get searchQuery => _searchQuery;
+  String get selectedArea => _selectedArea;
+  String get selectedCategory => _selectedCategory;
+  bool get openNowOnly => _openNowOnly;
+  SpaSortOption get sortOption => _sortOption;
+
+  int get currentTabIndex => _currentTabIndex;
+  String? get selectedMapSpaId => _selectedMapSpaId;
+  int get mapFocusVersion => _mapFocusVersion;
+
+  Set<String> get favoriteIds => Set.unmodifiable(_favoriteIds);
+  int get favoriteCount => _favoriteIds.length;
+
+  bool get hasActiveFilters =>
+      _searchQuery.trim().isNotEmpty ||
+      _selectedArea != allAreasLabel ||
+      _selectedCategory != allCategoriesLabel ||
+      _openNowOnly;
+
+  List<String> get availableAreas {
+    final present = _allSpas.map((s) => s.area).toSet();
+    final ordered = <String>[allAreasLabel];
+    for (final area in preferredAreaOrder.skip(1)) {
+      if (present.contains(area)) ordered.add(area);
+    }
+    for (final area in present) {
+      if (!ordered.contains(area)) ordered.add(area);
+    }
+    return ordered;
+  }
+
+  List<String> get availableCategories {
+    final categories = _allSpas.map((s) => s.category).toSet().toList()..sort();
+    return [allCategoriesLabel, ...categories];
+  }
+
+  List<Spa> get filteredSpas {
+    final now = _clock();
+    final matches = _allSpas.where((spa) {
+      if (_selectedArea != allAreasLabel && spa.area != _selectedArea) {
+        return false;
+      }
+      if (_selectedCategory != allCategoriesLabel &&
+          spa.category != _selectedCategory) {
+        return false;
+      }
+      if (_openNowOnly && !spa.isOpenAt(now)) {
+        return false;
+      }
+      if (!spa.matchesSearch(_searchQuery)) {
+        return false;
+      }
+      return true;
+    }).toList();
+
+    switch (_sortOption) {
+      case SpaSortOption.topRated:
+        matches.sort((a, b) {
+          final ratingCmp = b.rating.compareTo(a.rating);
+          if (ratingCmp != 0) return ratingCmp;
+          return b.reviewCount.compareTo(a.reviewCount);
+        });
+      case SpaSortOption.lowestPrice:
+        matches.sort((a, b) => a.minPriceRm.compareTo(b.minPriceRm));
+      case SpaSortOption.mostReviewed:
+        matches.sort((a, b) => b.reviewCount.compareTo(a.reviewCount));
+      case SpaSortOption.alphabetical:
+        matches.sort((a, b) => a.name.compareTo(b.name));
+    }
+    return matches;
+  }
+
+  List<Spa> get favoriteSpas {
+    return _allSpas
+        .where((spa) => _favoriteIds.contains(spa.id))
+        .toList(growable: false);
+  }
+
+  Spa? get selectedMapSpa {
+    if (_allSpas.isEmpty) return null;
+    if (_selectedMapSpaId != null) {
+      for (final spa in _allSpas) {
+        if (spa.id == _selectedMapSpaId) return spa;
+      }
+    }
+    return _allSpas.first;
+  }
+
+  Future<void> loadSpas() async {
+    _isLoading = true;
+    _errorMessage = null;
+    notifyListeners();
+
+    try {
+      final loaded = await _repository.fetchSpas();
+      _allSpas = loaded;
+      if (_allSpas.isNotEmpty && _selectedMapSpaId == null) {
+        _selectedMapSpaId = _allSpas.first.id;
+      }
+    } catch (error) {
+      _errorMessage = 'Unable to load Johor Bahru spa listings: $error';
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+
+  bool isFavorite(String spaId) => _favoriteIds.contains(spaId);
+
+  Future<bool> toggleFavorite(String spaId) async {
+    final added = !_favoriteIds.contains(spaId);
+    if (added) {
+      _favoriteIds.add(spaId);
+    } else {
+      _favoriteIds.remove(spaId);
+    }
+    notifyListeners();
+    await _preferences.setStringList(
+      _favoritesStorageKey,
+      _favoriteIds.toList(growable: false),
+    );
+    return added;
+  }
+
+  void setSearchQuery(String value) {
+    if (_searchQuery == value) return;
+    _searchQuery = value;
+    notifyListeners();
+  }
+
+  void selectArea(String area) {
+    if (_selectedArea == area) return;
+    _selectedArea = area;
+    notifyListeners();
+  }
+
+  void selectCategory(String category) {
+    if (_selectedCategory == category) return;
+    _selectedCategory = category;
+    notifyListeners();
+  }
+
+  void toggleOpenNowOnly() {
+    _openNowOnly = !_openNowOnly;
+    notifyListeners();
+  }
+
+  void setSortOption(SpaSortOption option) {
+    if (_sortOption == option) return;
+    _sortOption = option;
+    notifyListeners();
+  }
+
+  void resetFilters() {
+    _searchQuery = '';
+    _selectedArea = allAreasLabel;
+    _selectedCategory = allCategoriesLabel;
+    _openNowOnly = false;
+    notifyListeners();
+  }
+
+  void setTabIndex(int index) {
+    if (_currentTabIndex == index) return;
+    _currentTabIndex = index;
+    notifyListeners();
+  }
+
+  void selectMapSpa(String spaId) {
+    if (_selectedMapSpaId == spaId) return;
+    _selectedMapSpaId = spaId;
+    notifyListeners();
+  }
+
+  void focusSpaOnMap(Spa spa) {
+    _selectedMapSpaId = spa.id;
+    _currentTabIndex = 1;
+    _mapFocusVersion++;
+    notifyListeners();
+  }
+}

@@ -1,0 +1,167 @@
+import 'package:material_ui/material_ui.dart';
+
+class SpaServiceItem {
+  const SpaServiceItem({
+    required this.name,
+    required this.durationMinutes,
+    required this.priceRm,
+    required this.description,
+  });
+
+  final String name;
+  final int durationMinutes;
+  final int priceRm;
+  final String description;
+
+  factory SpaServiceItem.fromJson(Map<String, dynamic> json) {
+    return SpaServiceItem(
+      name: json['name'] as String,
+      durationMinutes: (json['durationMinutes'] as num).toInt(),
+      priceRm: (json['priceRm'] as num).toInt(),
+      description: json['description'] as String,
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'name': name,
+      'durationMinutes': durationMinutes,
+      'priceRm': priceRm,
+      'description': description,
+    };
+  }
+}
+
+class Spa {
+  const Spa({
+    required this.id,
+    required this.name,
+    required this.area,
+    required this.neighborhood,
+    required this.address,
+    required this.latitude,
+    required this.longitude,
+    required this.rating,
+    required this.reviewCount,
+    required this.priceTier,
+    required this.minPriceRm,
+    required this.maxPriceRm,
+    required this.openTime,
+    required this.closeTime,
+    required this.category,
+    required this.highlights,
+    required this.description,
+    required this.phone,
+    required this.whatsapp,
+    required this.accentHex,
+    required this.services,
+  });
+
+  final String id;
+  final String name;
+  final String area;
+  final String neighborhood;
+  final String address;
+  final double latitude;
+  final double longitude;
+  final double rating;
+  final int reviewCount;
+  final String priceTier;
+  final int minPriceRm;
+  final int maxPriceRm;
+  final String openTime;
+  final String closeTime;
+  final String category;
+  final List<String> highlights;
+  final String description;
+  final String phone;
+  final String whatsapp;
+  final String accentHex;
+  final List<SpaServiceItem> services;
+
+  Color get accentColor {
+    final cleaned = accentHex.replaceFirst('#', '');
+    final value = int.tryParse(cleaned, radix: 16);
+    if (value == null) return const Color(0xFF1B4D3E);
+    return Color(0xFF000000 | value);
+  }
+
+  String get priceRangeLabel => 'RM $minPriceRm – RM $maxPriceRm';
+
+  String get hoursLabel => '$openTime – ${_displayCloseTime(closeTime)}';
+
+  static String _displayCloseTime(String close) {
+    if (close == '00:00') return '12:00 AM';
+    return close;
+  }
+
+  /// Checks whether the spa is open at [now] (defaults to local time).
+  /// Supports overnight closing times like "00:00", "01:00", or "02:00".
+  bool isOpenAt([DateTime? now]) {
+    final current = now ?? DateTime.now();
+    final openMinutes = _parseMinutes(openTime);
+    final closeMinutes = _parseMinutes(closeTime);
+    if (openMinutes == null || closeMinutes == null) return true;
+
+    final nowMinutes = current.hour * 60 + current.minute;
+    if (closeMinutes <= openMinutes) {
+      // Overnight schedule (e.g., 11:00 to 00:00 or 02:00)
+      return nowMinutes >= openMinutes || nowMinutes < closeMinutes;
+    }
+    return nowMinutes >= openMinutes && nowMinutes < closeMinutes;
+  }
+
+  static int? _parseMinutes(String hhmm) {
+    final parts = hhmm.split(':');
+    if (parts.length != 2) return null;
+    final h = int.tryParse(parts[0]);
+    final m = int.tryParse(parts[1]);
+    if (h == null || m == null) return null;
+    return h * 60 + m;
+  }
+
+  bool matchesSearch(String query) {
+    final q = query.trim().toLowerCase();
+    if (q.isEmpty) return true;
+    if (name.toLowerCase().contains(q)) return true;
+    if (area.toLowerCase().contains(q)) return true;
+    if (neighborhood.toLowerCase().contains(q)) return true;
+    if (category.toLowerCase().contains(q)) return true;
+    if (description.toLowerCase().contains(q)) return true;
+    if (highlights.any((h) => h.toLowerCase().contains(q))) return true;
+    if (services.any((s) => s.name.toLowerCase().contains(q))) return true;
+    return false;
+  }
+
+  factory Spa.fromJson(Map<String, dynamic> json) {
+    final rawServices = (json['services'] as List<dynamic>? ?? [])
+        .map((e) => SpaServiceItem.fromJson(e as Map<String, dynamic>))
+        .toList();
+
+    return Spa(
+      id: json['id'] as String,
+      name: json['name'] as String,
+      area: json['area'] as String,
+      neighborhood: json['neighborhood'] as String,
+      address: json['address'] as String,
+      latitude: (json['latitude'] as num).toDouble(),
+      longitude: (json['longitude'] as num).toDouble(),
+      rating: (json['rating'] as num).toDouble(),
+      reviewCount: (json['reviewCount'] as num).toInt(),
+      priceTier: json['priceTier'] as String,
+      minPriceRm: (json['minPriceRm'] as num).toInt(),
+      maxPriceRm: (json['maxPriceRm'] as num).toInt(),
+      openTime: json['openTime'] as String,
+      closeTime: json['closeTime'] as String,
+      category: json['category'] as String,
+      highlights: (json['highlights'] as List<dynamic>? ?? [])
+          .map((e) => e as String)
+          .toList(),
+      description: json['description'] as String,
+      phone: json['phone'] as String,
+      whatsapp: json['whatsapp'] as String,
+      accentHex: json['accentHex'] as String? ?? '#1B4D3E',
+      services: rawServices,
+    );
+  }
+}
