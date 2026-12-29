@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -30,8 +31,17 @@ class SpaDetailScreen extends StatefulWidget {
 }
 
 class _SpaDetailScreenState extends State<SpaDetailScreen> {
+  static const List<String> _timingOptions = [
+    'Flexible',
+    'Today',
+    'Evening',
+    'Weekend',
+  ];
+
   final Set<int> _selectedServiceIndices = <int>{};
   final ImagePicker _imagePicker = ImagePicker();
+  int _pax = 1;
+  String _preferredTiming = 'Flexible';
 
   Spa get spa => widget.spa;
 
@@ -40,11 +50,21 @@ class _SpaDetailScreenState extends State<SpaDetailScreen> {
     return indices.map((i) => spa.services[i]).toList(growable: false);
   }
 
+  int get _perGuestPriceRm =>
+      _selectedServices.fold(0, (sum, item) => sum + item.priceRm);
+
   int get _estimatedMinutes =>
       _selectedServices.fold(0, (sum, item) => sum + item.durationMinutes);
 
-  int get _estimatedPriceRm =>
-      _selectedServices.fold(0, (sum, item) => sum + item.priceRm);
+  int get _estimatedPriceRm => _perGuestPriceRm * _pax;
+
+  void _setPax(int value) {
+    final next = value.clamp(1, 4);
+    if (_pax == next) return;
+    setState(() {
+      _pax = next;
+    });
+  }
 
   void _toggleService(int index) {
     setState(() {
@@ -577,12 +597,14 @@ class _SpaDetailScreenState extends State<SpaDetailScreen> {
                                 color: AppColors.emerald,
                               ),
                               const SizedBox(width: 6),
-                              Text(
-                                highlight,
-                                style: const TextStyle(
-                                  fontSize: 12.5,
-                                  fontWeight: FontWeight.w600,
-                                  color: AppColors.emerald,
+                              Flexible(
+                                child: Text(
+                                  highlight,
+                                  style: const TextStyle(
+                                    fontSize: 12.5,
+                                    fontWeight: FontWeight.w600,
+                                    color: AppColors.emerald,
+                                  ),
                                 ),
                               ),
                             ],
@@ -633,37 +655,39 @@ class _SpaDetailScreenState extends State<SpaDetailScreen> {
                       ),
                     ],
                     const SizedBox(height: 20),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Expanded(
-                          child: Text(
+                    SizedBox(
+                      width: double.infinity,
+                      child: Wrap(
+                        alignment: WrapAlignment.spaceBetween,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        spacing: 8,
+                        runSpacing: 4,
+                        children: [
+                          Text(
                             spa.photoResourceNames.isNotEmpty
                                 ? 'Photos & Google Gallery'
                                 : 'Photos',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
                             style: theme.textTheme.titleMedium?.copyWith(
                               fontWeight: FontWeight.w700,
                               color: AppColors.ink,
                             ),
                           ),
-                        ),
-                        TextButton.icon(
-                          onPressed: _openCustomPhotoSheet,
-                          icon: Icon(
-                            widget.controller.hasCustomPhoto(spa.id)
-                                ? Icons.edit_outlined
-                                : Icons.add_a_photo_outlined,
-                            size: 17,
+                          TextButton.icon(
+                            onPressed: _openCustomPhotoSheet,
+                            icon: Icon(
+                              widget.controller.hasCustomPhoto(spa.id)
+                                  ? Icons.edit_outlined
+                                  : Icons.add_a_photo_outlined,
+                              size: 17,
+                            ),
+                            label: Text(
+                              widget.controller.hasCustomPhoto(spa.id)
+                                  ? 'Edit Photo'
+                                  : 'Add Custom Photo',
+                            ),
                           ),
-                          label: Text(
-                            widget.controller.hasCustomPhoto(spa.id)
-                                ? 'Edit Photo'
-                                : 'Add Custom Photo',
-                          ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                     const SizedBox(height: 8),
                     Builder(
@@ -844,17 +868,19 @@ class _SpaDetailScreenState extends State<SpaDetailScreen> {
                       },
                     ),
                     const SizedBox(height: 22),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Expanded(
-                          child: Column(
+                    SizedBox(
+                      width: double.infinity,
+                      child: Wrap(
+                        alignment: WrapAlignment.spaceBetween,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        spacing: 8,
+                        runSpacing: 6,
+                        children: [
+                          Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
                                 'Treatment Menu',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
                                 style: theme.textTheme.titleMedium?.copyWith(
                                   fontWeight: FontWeight.w800,
                                   color: AppColors.ink,
@@ -862,8 +888,6 @@ class _SpaDetailScreenState extends State<SpaDetailScreen> {
                               ),
                               const Text(
                                 'Indicative menu guide — confirm final rates with outlet',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
                                   fontSize: 11.5,
                                   color: AppColors.muted,
@@ -871,29 +895,127 @@ class _SpaDetailScreenState extends State<SpaDetailScreen> {
                               ),
                             ],
                           ),
-                        ),
-                        const SizedBox(width: 8),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 9,
-                            vertical: 4,
-                          ),
-                          decoration: BoxDecoration(
-                            color: AppColors.terracottaSoft,
-                            borderRadius: BorderRadius.circular(999),
-                          ),
-                          child: const Text(
-                            'Tap to estimate visit',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 11.5,
-                              color: AppColors.terracottaInk,
-                              fontWeight: FontWeight.w600,
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 9,
+                              vertical: 4,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppColors.terracottaSoft,
+                              borderRadius: BorderRadius.circular(999),
+                            ),
+                            child: const Text(
+                              'Tap to estimate visit',
+                              style: TextStyle(
+                                fontSize: 11.5,
+                                color: AppColors.terracottaInk,
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: AppColors.sageMist,
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(color: AppColors.border),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              const Icon(
+                                Icons.group_outlined,
+                                size: 16,
+                                color: AppColors.emerald,
+                              ),
+                              const SizedBox(width: 6),
+                              const Expanded(
+                                child: Text(
+                                  'Party size & preferred time',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: 12.5,
+                                    fontWeight: FontWeight.w800,
+                                    color: AppColors.ink,
+                                  ),
+                                ),
+                              ),
+                              Text(
+                                _pax == 1 ? '1 guest' : '$_pax guests',
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.emerald,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 8),
+                          Wrap(
+                            spacing: 6,
+                            runSpacing: 6,
+                            children: [1, 2, 3, 4]
+                                .map((count) {
+                                  final selected = _pax == count;
+                                  return ChoiceChip(
+                                    label: Text('$count pax'),
+                                    selected: selected,
+                                    showCheckmark: false,
+                                    visualDensity: VisualDensity.compact,
+                                    labelStyle: TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w700,
+                                      color: selected
+                                          ? Colors.white
+                                          : AppColors.ink,
+                                    ),
+                                    selectedColor: AppColors.emerald,
+                                    backgroundColor: AppColors.surfaceCard,
+                                    onSelected: (_) => _setPax(count),
+                                  );
+                                })
+                                .toList(growable: false),
+                          ),
+                          const SizedBox(height: 8),
+                          Wrap(
+                            spacing: 6,
+                            runSpacing: 6,
+                            children: _timingOptions
+                                .map((timing) {
+                                  final selected = _preferredTiming == timing;
+                                  return ChoiceChip(
+                                    label: Text(timing),
+                                    selected: selected,
+                                    showCheckmark: false,
+                                    visualDensity: VisualDensity.compact,
+                                    labelStyle: TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w600,
+                                      color: selected
+                                          ? Colors.white
+                                          : AppColors.ink,
+                                    ),
+                                    selectedColor: AppColors.terracottaInk,
+                                    backgroundColor: AppColors.surfaceCard,
+                                    onSelected: (_) {
+                                      setState(() {
+                                        _preferredTiming = timing;
+                                      });
+                                    },
+                                  );
+                                })
+                                .toList(growable: false),
+                          ),
+                        ],
+                      ),
                     ),
                     const SizedBox(height: 10),
                     ...List.generate(spa.services.length, (index) {
@@ -1016,30 +1138,38 @@ class _SpaDetailScreenState extends State<SpaDetailScreen> {
               ? null
               : SafeArea(
                   child: Container(
-                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+                    width: double.infinity,
+                    padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
                     decoration: const BoxDecoration(
                       color: AppColors.surfaceCard,
                       border: Border(top: BorderSide(color: AppColors.border)),
                     ),
-                    child: Row(
+                    child: Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: 10,
+                      runSpacing: 8,
                       children: [
-                        Expanded(
-                          child: InkWell(
-                            borderRadius: BorderRadius.circular(10),
-                            onTap: widget.exchangeController != null
-                                ? () => showExchangeRateConverterSheet(
-                                    context,
-                                    widget.exchangeController!,
-                                    initialAmount: _estimatedPriceRm.toDouble(),
-                                    startMyrToSgd: true,
-                                  )
-                                : null,
+                        InkWell(
+                          borderRadius: BorderRadius.circular(10),
+                          onTap: widget.exchangeController != null
+                              ? () => showExchangeRateConverterSheet(
+                                  context,
+                                  widget.exchangeController!,
+                                  initialAmount: _estimatedPriceRm.toDouble(),
+                                  startMyrToSgd: true,
+                                )
+                              : null,
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 230),
                             child: Column(
                               mainAxisSize: MainAxisSize.min,
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  '${_selectedServiceIndices.length} selected • $_estimatedMinutes min',
+                                  '${_selectedServiceIndices.length} selected • $_estimatedMinutes min${_pax > 1 ? ' • $_pax pax' : ''}${_preferredTiming == 'Flexible' ? '' : ' • $_preferredTiming'}',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
                                   style: const TextStyle(
                                     fontSize: 12,
                                     color: AppColors.muted,
@@ -1055,7 +1185,9 @@ class _SpaDetailScreenState extends State<SpaDetailScreen> {
                                   ),
                                 ),
                                 Text(
-                                  '≈ S\$ ${fx.formatSgdFromMyr(_estimatedPriceRm)} (1 SGD = RM ${fx.sgdToMyr.toStringAsFixed(2)})',
+                                  _pax > 1
+                                      ? '≈ S\$ ${fx.formatSgdFromMyr(_estimatedPriceRm)} (RM $_perGuestPriceRm/pax)'
+                                      : '≈ S\$ ${fx.formatSgdFromMyr(_estimatedPriceRm)} (1 SGD = RM ${fx.sgdToMyr.toStringAsFixed(2)})',
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: const TextStyle(
@@ -1068,52 +1200,101 @@ class _SpaDetailScreenState extends State<SpaDetailScreen> {
                             ),
                           ),
                         ),
-                        TextButton(
-                          onPressed: () {
-                            setState(() {
-                              _selectedServiceIndices.clear();
-                            });
-                          },
-                          child: const Text('Clear'),
-                        ),
-                        const SizedBox(width: 6),
-                        FilledButton.icon(
-                          onPressed: () => ExternalLinks.inquireOrContact(
-                            context,
-                            spa,
-                            selectedServices: _selectedServices,
-                          ),
-                          style: FilledButton.styleFrom(
-                            backgroundColor: AppColors.emerald,
-                            foregroundColor: Colors.white,
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 16,
-                              vertical: 12,
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            IconButton(
+                              tooltip: 'Copy booking inquiry',
+                              visualDensity: VisualDensity.compact,
+                              onPressed: () async {
+                                final msg = ExternalLinks.buildInquiryMessage(
+                                  spa,
+                                  selectedServices: _selectedServices,
+                                  pax: _pax,
+                                  preferredTiming: _preferredTiming,
+                                  estimatedTotalRm: _estimatedPriceRm,
+                                  exchangeRate: fx,
+                                );
+                                await Clipboard.setData(
+                                  ClipboardData(text: msg),
+                                );
+                                if (!context.mounted) return;
+                                ScaffoldMessenger.of(context)
+                                  ..hideCurrentSnackBar()
+                                  ..showSnackBar(
+                                    const SnackBar(
+                                      content: Text(
+                                        'Booking inquiry copied to clipboard.',
+                                      ),
+                                    ),
+                                  );
+                              },
+                              icon: const Icon(
+                                Icons.content_copy_rounded,
+                                size: 18,
+                                color: AppColors.emerald,
+                              ),
                             ),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(14),
+                            TextButton(
+                              style: TextButton.styleFrom(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                ),
+                                minimumSize: const Size(0, 36),
+                              ),
+                              onPressed: () {
+                                setState(() {
+                                  _selectedServiceIndices.clear();
+                                });
+                              },
+                              child: const Text('Clear'),
                             ),
-                          ),
-                          icon: Icon(
-                            spa.hasWhatsApp
-                                ? Icons.chat_rounded
-                                : spa.hasWebsite
-                                ? Icons.language_rounded
-                                : spa.hasPhone
-                                ? Icons.call_rounded
-                                : Icons.directions_rounded,
-                            size: 18,
-                          ),
-                          label: Text(
-                            spa.hasWhatsApp
-                                ? 'Inquire'
-                                : spa.hasWebsite
-                                ? 'Book Online'
-                                : spa.hasPhone
-                                ? 'Call'
-                                : 'Maps',
-                            style: const TextStyle(fontWeight: FontWeight.w700),
-                          ),
+                            const SizedBox(width: 4),
+                            FilledButton.icon(
+                              onPressed: () => ExternalLinks.inquireOrContact(
+                                context,
+                                spa,
+                                selectedServices: _selectedServices,
+                                pax: _pax,
+                                preferredTiming: _preferredTiming,
+                                estimatedTotalRm: _estimatedPriceRm,
+                                exchangeRate: fx,
+                              ),
+                              style: FilledButton.styleFrom(
+                                backgroundColor: AppColors.emerald,
+                                foregroundColor: Colors.white,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 13,
+                                  vertical: 11,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(14),
+                                ),
+                              ),
+                              icon: Icon(
+                                spa.hasWhatsApp
+                                    ? Icons.chat_rounded
+                                    : spa.hasWebsite
+                                    ? Icons.language_rounded
+                                    : spa.hasPhone
+                                    ? Icons.call_rounded
+                                    : Icons.directions_rounded,
+                                size: 17,
+                              ),
+                              label: Text(
+                                spa.hasWhatsApp
+                                    ? 'Inquire'
+                                    : spa.hasWebsite
+                                    ? 'Book Online'
+                                    : spa.hasPhone
+                                    ? 'Call'
+                                    : 'Maps',
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ],
                     ),

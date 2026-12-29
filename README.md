@@ -116,3 +116,7 @@ flutter build appbundle --release
 1. **Add Play Store Signing & Phone Screenshots**: Configure your upload keystore (`android/key.properties` or GitHub Secrets) and capture 2–4 phone screenshots alongside [`docs/play-store/`](docs/play-store/) graphics.
 2. **Host Privacy Policy & Start Closed Testing**: Publish `docs/privacy-policy.html` (e.g. via GitHub Pages) and upload your signed `.aab` to Google Play **Closed testing** for 12+ testers over 14 consecutive days (for new personal Play Console accounts).
 3. **Configure Google Places API Key (Optional)**: Pass `--dart-define=GOOGLE_PLACES_API_KEY=...` (or add GitHub secret `GOOGLE_PLACES_API_KEY`) for live Google photos & hours across JB.
+
+## BMAD Workflow
+
+This repo uses BMad Method v7. Skills live in `.agents/skills/` (agents: `bmad`, `bmad-agent-dev`, `bmad-agent-po`, ...), config in `_bmad/`, planning output in `_bmad-output/<epic>/`. Context: `AGENTS.md`, `docs/DESIGN.md`. Track work with `python3 _bmad/method/scripts/tickets.py status|trace <epic>`.

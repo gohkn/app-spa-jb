@@ -2,6 +2,15 @@
 
 All notable changes to **JB SPALAH** (`app-spa-jb`) will be documented in this file.
 
+## [0.3.0] - 2026-12-29
+
+### Added
+- Adopted **BMad Method v7** (`_bmad/`, `_bmad-output/`, `.agents/skills/`, `AGENTS.md`, `docs/DESIGN.md`); first round delivered as epic `epic-cross-border-booking`.
+- Explore filters: Causeway/Tuas route, budget cap (RM150/RM220) and Open Late chips.
+- "Via Causeway"/"Via Tuas" badges on spa cards and a "Browse spas" shortcut from the Crossing tab.
+- 1–4 pax estimator with timing chips, RM + S$ totals, and pre-filled WhatsApp / copy-to-clipboard inquiry.
+- 5 new widget tests (24 total) and narrow-screen overflow fixes.
+
 ## [0.2.0] - 2026-12-29
 
 ### Added & Improved

@@ -16,6 +16,15 @@ enum SpaSortOption {
   final String label;
 }
 
+enum SpaCrossingFilter {
+  all('All Routes'),
+  causeway('Causeway Side'),
+  tuas('Tuas Side');
+
+  const SpaCrossingFilter(this.label);
+  final String label;
+}
+
 class SpaDirectoryController extends ChangeNotifier {
   SpaDirectoryController({
     required this._repository,
@@ -35,6 +44,7 @@ class SpaDirectoryController extends ChangeNotifier {
   static const int maxCustomPhotoBytes = 1500 * 1024;
   static const String allAreasLabel = 'All Areas';
   static const String allCategoriesLabel = 'All Styles';
+  static const List<int> budgetCapOptions = [150, 220];
 
   static const List<String> preferredAreaOrder = [
     allAreasLabel,
@@ -65,6 +75,9 @@ class SpaDirectoryController extends ChangeNotifier {
   String _selectedArea = allAreasLabel;
   String _selectedCategory = allCategoriesLabel;
   bool _openNowOnly = false;
+  bool _openLateOnly = false;
+  int? _maxBudgetRm;
+  SpaCrossingFilter _crossingFilter = SpaCrossingFilter.all;
   SpaSortOption _sortOption = SpaSortOption.topRated;
 
   int _currentTabIndex = 0;
@@ -209,6 +222,9 @@ class SpaDirectoryController extends ChangeNotifier {
   String get selectedArea => _selectedArea;
   String get selectedCategory => _selectedCategory;
   bool get openNowOnly => _openNowOnly;
+  bool get openLateOnly => _openLateOnly;
+  int? get maxBudgetRm => _maxBudgetRm;
+  SpaCrossingFilter get crossingFilter => _crossingFilter;
   SpaSortOption get sortOption => _sortOption;
 
   int get currentTabIndex => _currentTabIndex;
@@ -222,7 +238,10 @@ class SpaDirectoryController extends ChangeNotifier {
       _searchQuery.trim().isNotEmpty ||
       _selectedArea != allAreasLabel ||
       _selectedCategory != allCategoriesLabel ||
-      _openNowOnly;
+      _openNowOnly ||
+      _openLateOnly ||
+      _maxBudgetRm != null ||
+      _crossingFilter != SpaCrossingFilter.all;
 
   List<String> get availableAreas {
     final present = _allSpas.map((s) => s.area).toSet();
@@ -251,7 +270,21 @@ class SpaDirectoryController extends ChangeNotifier {
           spa.category != _selectedCategory) {
         return false;
       }
+      if (_crossingFilter == SpaCrossingFilter.causeway &&
+          spa.prefersTuasCrossing) {
+        return false;
+      }
+      if (_crossingFilter == SpaCrossingFilter.tuas &&
+          !spa.prefersTuasCrossing) {
+        return false;
+      }
+      if (_maxBudgetRm != null && spa.minPriceRm > _maxBudgetRm!) {
+        return false;
+      }
       if (_openNowOnly && !spa.isOpenAt(now)) {
+        return false;
+      }
+      if (_openLateOnly && !spa.isOpenLate) {
         return false;
       }
       if (!spa.matchesSearch(_searchQuery)) {
@@ -347,8 +380,32 @@ class SpaDirectoryController extends ChangeNotifier {
     notifyListeners();
   }
 
+  void setCrossingFilter(SpaCrossingFilter filter) {
+    if (_crossingFilter == filter) return;
+    _crossingFilter = filter;
+    notifyListeners();
+  }
+
+  void applyCrossingPreset(SpaCrossingFilter filter) {
+    _selectedArea = allAreasLabel;
+    _crossingFilter = filter;
+    _currentTabIndex = 0;
+    notifyListeners();
+  }
+
+  void setMaxBudgetRm(int? maxPriceRm) {
+    if (_maxBudgetRm == maxPriceRm) return;
+    _maxBudgetRm = maxPriceRm;
+    notifyListeners();
+  }
+
   void toggleOpenNowOnly() {
     _openNowOnly = !_openNowOnly;
+    notifyListeners();
+  }
+
+  void toggleOpenLateOnly() {
+    _openLateOnly = !_openLateOnly;
     notifyListeners();
   }
 
@@ -363,6 +420,9 @@ class SpaDirectoryController extends ChangeNotifier {
     _selectedArea = allAreasLabel;
     _selectedCategory = allCategoriesLabel;
     _openNowOnly = false;
+    _openLateOnly = false;
+    _maxBudgetRm = null;
+    _crossingFilter = SpaCrossingFilter.all;
     notifyListeners();
   }
 

@@ -13,11 +13,13 @@ class CrossingScreen extends StatefulWidget {
     required this.crossingController,
     required this.onSelectJbArea,
     this.exchangeController,
+    this.onBrowseCrossingSpas,
   });
 
   final CrossingStatusController crossingController;
   final ValueChanged<String> onSelectJbArea;
   final ExchangeRateController? exchangeController;
+  final ValueChanged<CheckpointSide>? onBrowseCrossingSpas;
 
   @override
   State<CrossingScreen> createState() => _CrossingScreenState();
@@ -384,6 +386,41 @@ class _CrossingScreenState extends State<CrossingScreen> {
                                     })
                                     .toList(growable: false),
                               ),
+                              if (widget.onBrowseCrossingSpas != null) ...[
+                                const SizedBox(height: 12),
+                                SizedBox(
+                                  width: double.infinity,
+                                  child: FilledButton.icon(
+                                    onPressed: () =>
+                                        widget.onBrowseCrossingSpas!(
+                                          selectedSide,
+                                        ),
+                                    style: FilledButton.styleFrom(
+                                      backgroundColor: AppColors.emerald,
+                                      foregroundColor: Colors.white,
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 14,
+                                        vertical: 11,
+                                      ),
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(14),
+                                      ),
+                                    ),
+                                    icon: const Icon(
+                                      Icons.directions_car_outlined,
+                                      size: 18,
+                                    ),
+                                    label: Text(
+                                      selectedSide == CheckpointSide.causeway
+                                          ? 'Browse All Causeway Spas'
+                                          : 'Browse All Tuas Spas',
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
                               const SizedBox(height: 14),
                               const Divider(height: 1, color: AppColors.border),
                               const SizedBox(height: 12),

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../models/exchange_rate.dart';
 import '../models/spa.dart';
 
 class ExternalLinks {
@@ -40,21 +41,60 @@ class ExternalLinks {
     );
   }
 
+  static String buildInquiryMessage(
+    Spa spa, {
+    List<SpaServiceItem> selectedServices = const [],
+    int pax = 1,
+    String? preferredTiming,
+    int? estimatedTotalRm,
+    ExchangeRateSnapshot? exchangeRate,
+  }) {
+    final clampedPax = pax.clamp(1, 4);
+    final guestLabel = clampedPax == 1 ? '1 guest' : '$clampedPax guests';
+    final timingNote =
+        preferredTiming != null &&
+            preferredTiming.trim().isNotEmpty &&
+            preferredTiming != 'Flexible'
+        ? ' (${preferredTiming.trim()})'
+        : '';
+    final serviceNote = selectedServices.isEmpty
+        ? 'a spa session'
+        : selectedServices.map((s) => s.name).join(', ');
+    final computedTotalRm =
+        estimatedTotalRm ??
+        selectedServices.fold<int>(0, (sum, s) => sum + s.priceRm) * clampedPax;
+
+    final estimateSuffix = computedTotalRm > 0
+        ? exchangeRate != null
+              ? ' Est. RM $computedTotalRm (≈ S\$ ${exchangeRate.formatSgdFromMyr(computedTotalRm)}).'
+              : ' Est. RM $computedTotalRm.'
+        : '';
+
+    return 'Hi ${spa.name}, I found you on JB SPALAH and would like to check availability for $guestLabel$timingNote for: $serviceNote.$estimateSuffix';
+  }
+
   static Future<void> openWhatsApp(
     BuildContext context,
     Spa spa, {
     List<SpaServiceItem> selectedServices = const [],
+    int pax = 1,
+    String? preferredTiming,
+    int? estimatedTotalRm,
+    ExchangeRateSnapshot? exchangeRate,
   }) async {
     final cleanedWhatsapp = spa.whatsapp.replaceAll(RegExp(r'[^0-9]'), '');
     if (cleanedWhatsapp.isEmpty) {
       _showFailure(context, 'No valid WhatsApp number available.');
       return;
     }
-    final serviceNote = selectedServices.isEmpty
-        ? 'a spa session'
-        : selectedServices.map((s) => s.name).join(', ');
-    final message =
-        'Hi ${spa.name}, I found you on JB SPALAH and would like to inquire about availability for $serviceNote.';
+    final message = buildInquiryMessage(
+      spa,
+      selectedServices: selectedServices,
+      pax: pax,
+      preferredTiming: preferredTiming,
+      estimatedTotalRm: estimatedTotalRm,
+      exchangeRate: exchangeRate,
+    );
     final waUri = Uri.https('wa.me', '/$cleanedWhatsapp', {'text': message});
     await _launchOrNotify(
       context,
@@ -76,9 +116,21 @@ class ExternalLinks {
     BuildContext context,
     Spa spa, {
     List<SpaServiceItem> selectedServices = const [],
+    int pax = 1,
+    String? preferredTiming,
+    int? estimatedTotalRm,
+    ExchangeRateSnapshot? exchangeRate,
   }) async {
     if (spa.hasWhatsApp) {
-      await openWhatsApp(context, spa, selectedServices: selectedServices);
+      await openWhatsApp(
+        context,
+        spa,
+        selectedServices: selectedServices,
+        pax: pax,
+        preferredTiming: preferredTiming,
+        estimatedTotalRm: estimatedTotalRm,
+        exchangeRate: exchangeRate,
+      );
       return;
     }
     if (spa.hasWebsite) {

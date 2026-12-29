@@ -152,37 +152,74 @@ class SpaCard extends StatelessWidget {
                   Wrap(
                     spacing: 6,
                     runSpacing: 6,
-                    children: spa.highlights.take(3).map((tag) {
-                      final isWarmTag =
-                          tag.contains('Couples') ||
-                          tag.contains('Onsen') ||
-                          tag.contains('Women') ||
-                          tag.contains('Late') ||
-                          tag.contains('24h') ||
-                          tag.contains('5 AM');
-                      return Container(
+                    children: [
+                      Container(
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
+                          horizontal: 9,
                           vertical: 5,
                         ),
                         decoration: BoxDecoration(
-                          color: isWarmTag
+                          color: spa.prefersTuasCrossing
                               ? AppColors.terracottaSoft
                               : AppColors.emeraldSoft,
                           borderRadius: BorderRadius.circular(999),
                         ),
-                        child: Text(
-                          tag,
-                          style: TextStyle(
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w600,
-                            color: isWarmTag
-                                ? AppColors.terracottaInk
-                                : AppColors.emerald,
-                          ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.directions_car_outlined,
+                              size: 12.5,
+                              color: spa.prefersTuasCrossing
+                                  ? AppColors.terracottaInk
+                                  : AppColors.emerald,
+                            ),
+                            const SizedBox(width: 4),
+                            Text(
+                              spa.shortCrossingLabel,
+                              style: TextStyle(
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w700,
+                                color: spa.prefersTuasCrossing
+                                    ? AppColors.terracottaInk
+                                    : AppColors.emerald,
+                              ),
+                            ),
+                          ],
                         ),
-                      );
-                    }).toList(),
+                      ),
+                      ...spa.highlights.take(2).map((tag) {
+                        final isWarmTag =
+                            tag.contains('Couples') ||
+                            tag.contains('Onsen') ||
+                            tag.contains('Women') ||
+                            tag.contains('Late') ||
+                            tag.contains('24h') ||
+                            tag.contains('5 AM');
+                        return Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 5,
+                          ),
+                          decoration: BoxDecoration(
+                            color: isWarmTag
+                                ? AppColors.terracottaSoft
+                                : AppColors.sageMist,
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                          child: Text(
+                            tag,
+                            style: TextStyle(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w600,
+                              color: isWarmTag
+                                  ? AppColors.terracottaInk
+                                  : AppColors.emerald,
+                            ),
+                          ),
+                        );
+                      }),
+                    ],
                   ),
                   const SizedBox(height: 14),
                   const Divider(height: 1, color: AppColors.border),

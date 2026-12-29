@@ -1,0 +1,49 @@
+# Vertical stories for BMAD Round 1 Enhancement — Cross-Border Discovery & Multi-Pax Booking
+
+[[entry]]
+id = 1
+type = "story"
+title = "Filter spas by border crossing, budget cap, and late-night hours"
+description = "Users filter Johor Bahru spas on Explore by Causeway vs Tuas route, MYR budget ceiling, and Open Late closing hours with single-tap reset."
+verify = "In Explore, toggle Causeway Side, select Under RM 150, toggle Open Late, confirm filtered outlets update accurately, then tap Reset filters."
+covers = ["E01-REQ-01", "E01-REQ-02"]
+okrs = ["OKR-1"]
+invariants = ["INV-1"]
+context = ["docs/DESIGN.md", "AGENTS.md"]
+after = []
+hitl = false
+risk = "low"
+references = ["design — docs/DESIGN.md", "agent-context — AGENTS.md"]
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "Surface crossing badges on SpaCards and jump from Crossing tab"
+description = "Every SpaCard clearly shows Via Causeway or Via Tuas, and CrossingScreen adds a direct checkpoint CTA that switches to Explore pre-filtered for that side."
+verify = "Open Crossing tab, switch to Tuas 2nd Link, tap Browse Tuas Spas, and confirm Explore shows Tuas-side spas with Via Tuas card pills."
+covers = ["E01-REQ-03"]
+okrs = ["OKR-1"]
+invariants = ["INV-1", "INV-2"]
+context = ["docs/DESIGN.md"]
+after = [1]
+hitl = false
+risk = "low"
+references = ["design — docs/DESIGN.md"]
+refine = true
+
+[[entry]]
+id = 3
+type = "story"
+title = "Support 1-4 pax estimator and pre-filled WhatsApp or clipboard inquiry"
+description = "SpaDetailScreen scales treatment estimates across 1 to 4 guests with optional session timing, builds rich WhatsApp booking links, adds one-tap clipboard copy, and verifies everything in tests."
+verify = "Open any spa detail screen, pick a treatment, switch to 2 pax + Evening, confirm MYR and S$ totals double cleanly, tap Copy Booking Text, and run flutter test."
+covers = ["E01-REQ-04", "E01-REQ-05", "E01-REQ-06"]
+okrs = ["OKR-2"]
+invariants = ["INV-1", "INV-2"]
+context = ["docs/DESIGN.md", "AGENTS.md"]
+after = [2]
+hitl = false
+risk = "low"
+references = ["design — docs/DESIGN.md", "agent-context — AGENTS.md"]
+refine = true

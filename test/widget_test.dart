@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -19,6 +20,7 @@ import 'package:jb_spa_finder/screens/spa_detail_screen.dart';
 import 'package:jb_spa_finder/state/crossing_status_controller.dart';
 import 'package:jb_spa_finder/state/exchange_rate_controller.dart';
 import 'package:jb_spa_finder/state/spa_directory_controller.dart';
+import 'package:jb_spa_finder/utils/external_links.dart';
 
 class _InMemorySpaRepository implements SpaRepository {
   const _InMemorySpaRepository(this._spas);
@@ -917,6 +919,254 @@ void main() {
 
         expect(spaController.currentTabIndex, 0);
         expect(spaController.selectedArea, 'Bukit Indah');
+      },
+    );
+  });
+
+  group('BMAD Round 1: Cross-border discovery & multi-pax booking', () {
+    test('Spa.isOpenLate and shortCrossingLabel classify curated outlets', () {
+      final lateNight = loadedAssetSpas.where((s) => s.isOpenLate).toList();
+      final tuasSide = loadedAssetSpas
+          .where((s) => s.prefersTuasCrossing)
+          .toList();
+
+      expect(lateNight.any((s) => s.name.contains('Bangkok Spa')), isTrue);
+      expect(lateNight.any((s) => s.name.contains('SPA Manja')), isTrue);
+      expect(
+        lateNight.any((s) => s.name.contains('Breeze Spa at Amari')),
+        isFalse,
+      );
+      expect(tuasSide.every((s) => s.shortCrossingLabel == 'Via Tuas'), isTrue);
+      expect(
+        loadedAssetSpas
+            .where((s) => !s.prefersTuasCrossing)
+            .every((s) => s.shortCrossingLabel == 'Via Causeway'),
+        isTrue,
+      );
+    });
+
+    test(
+      'SpaDirectoryController filters by route, budget cap, and Open Late',
+      () async {
+        SharedPreferences.setMockInitialValues({});
+        final prefs = await SharedPreferences.getInstance();
+        final controller = SpaDirectoryController(
+          repository: _InMemorySpaRepository(loadedAssetSpas),
+          preferences: prefs,
+        );
+        await controller.loadSpas();
+
+        controller.setCrossingFilter(SpaCrossingFilter.tuas);
+        expect(controller.hasActiveFilters, isTrue);
+        expect(
+          controller.filteredSpas.every((s) => s.prefersTuasCrossing),
+          isTrue,
+        );
+
+        controller.setCrossingFilter(SpaCrossingFilter.causeway);
+        controller.setMaxBudgetRm(150);
+        controller.toggleOpenLateOnly();
+
+        final subset = controller.filteredSpas;
+        expect(subset, isNotEmpty);
+        expect(
+          subset.every(
+            (s) =>
+                !s.prefersTuasCrossing && s.minPriceRm <= 150 && s.isOpenLate,
+          ),
+          isTrue,
+        );
+
+        controller.resetFilters();
+        expect(controller.hasActiveFilters, isFalse);
+        expect(controller.crossingFilter, SpaCrossingFilter.all);
+        expect(controller.maxBudgetRm, isNull);
+        expect(controller.openLateOnly, isFalse);
+        expect(controller.filteredSpas.length, 12);
+      },
+    );
+
+    test('ExternalLinks.buildInquiryMessage formats pax, timing, and dual currency', () {
+      final spa = loadedAssetSpas.first;
+      final fx = const ExchangeRateSnapshot(sgdToMyr: 3.20);
+      final msg = ExternalLinks.buildInquiryMessage(
+        spa,
+        selectedServices: [spa.services.first],
+        pax: 2,
+        preferredTiming: 'Evening',
+        estimatedTotalRm: spa.services.first.priceRm * 2,
+        exchangeRate: fx,
+      );
+
+      expect(msg, contains(spa.name));
+      expect(msg, contains('2 guests (Evening)'));
+      expect(msg, contains(spa.services.first.name));
+      expect(msg, contains('Est. RM ${spa.services.first.priceRm * 2}'));
+      expect(msg, contains('S\$'));
+    });
+
+    testWidgets(
+      'Explore filters by Open Late, Budget & Crossing, and Crossing tab jumps to Tuas spas',
+      (tester) async {
+        tester.view.physicalSize = const Size(412, 915);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
+        SharedPreferences.setMockInitialValues({});
+        final prefs = await SharedPreferences.getInstance();
+        final controller = SpaDirectoryController(
+          repository: _InMemorySpaRepository(loadedAssetSpas),
+          preferences: prefs,
+        );
+        await controller.loadSpas();
+
+        final fxController = ExchangeRateController(
+          repository: const _FakeExchangeRateRepository(rate: 3.2030),
+          preferences: prefs,
+        );
+        await fxController.refresh();
+
+        await tester.pumpWidget(
+          JbSpaApp(
+            controller: controller,
+            crossingController: CrossingStatusController(
+              repository: _FakeCrossingRepository(),
+            ),
+            exchangeController: fxController,
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        // Switch to Crossing -> Tuas 2nd Link -> Browse All Tuas Spas
+        await tester.tap(find.text('Crossing'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Tuas 2nd Link'));
+        await tester.pumpAndSettle();
+        await tester.scrollUntilVisible(
+          find.text('Browse All Tuas Spas'),
+          200,
+          scrollable: find.byType(Scrollable).first,
+        );
+        await tester.ensureVisible(find.text('Browse All Tuas Spas'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Browse All Tuas Spas'));
+        await tester.pumpAndSettle();
+
+        expect(controller.currentTabIndex, 0);
+        expect(controller.crossingFilter, SpaCrossingFilter.tuas);
+        expect(find.text('Tuas Side'), findsOneWidget);
+        expect(find.text('Via Tuas'), findsWidgets);
+
+        // Intersect with Open Late chip
+        await tester.ensureVisible(find.text('Open Late'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Open Late'));
+        await tester.pumpAndSettle();
+        expect(controller.openLateOnly, isTrue);
+        expect(
+          controller.filteredSpas.every(
+            (s) => s.prefersTuasCrossing && s.isOpenLate,
+          ),
+          isTrue,
+        );
+      },
+    );
+
+    testWidgets(
+      'SpaDetailScreen scales 1-4 pax estimate cleanly and copies inquiry on narrow viewport',
+      (tester) async {
+        tester.view.physicalSize = const Size(340, 740);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
+        String? copiedClipboard;
+        tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          (methodCall) async {
+            if (methodCall.method == 'Clipboard.setData') {
+              final args = methodCall.arguments as Map<dynamic, dynamic>;
+              copiedClipboard = args['text'] as String?;
+            }
+            return null;
+          },
+        );
+        addTearDown(
+          () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+            SystemChannels.platform,
+            null,
+          ),
+        );
+
+        SharedPreferences.setMockInitialValues({});
+        final prefs = await SharedPreferences.getInstance();
+        final controller = SpaDirectoryController(
+          repository: _InMemorySpaRepository(loadedAssetSpas),
+          preferences: prefs,
+        );
+        await controller.loadSpas();
+
+        final fxController = ExchangeRateController(
+          repository: const _FakeExchangeRateRepository(rate: 3.2000),
+          preferences: prefs,
+        );
+        await fxController.refresh();
+
+        final onsenSpa = loadedAssetSpas.first;
+
+        await tester.pumpWidget(
+          MediaQuery(
+            data: const MediaQueryData(textScaler: TextScaler.linear(1.25)),
+            child: MaterialApp(
+              home: SpaDetailScreen(
+                spa: onsenSpa,
+                controller: controller,
+                exchangeController: fxController,
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        await tester.scrollUntilVisible(
+          find.text('Party size & preferred time'),
+          200,
+          scrollable: find.byType(Scrollable).last,
+        );
+        await tester.ensureVisible(find.text('2 pax'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('2 pax'));
+        await tester.ensureVisible(find.text('Evening'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Evening'));
+
+        await tester.scrollUntilVisible(
+          find.text('Private Mineral Onsen Soak'),
+          200,
+          scrollable: find.byType(Scrollable).last,
+        );
+        await tester.ensureVisible(find.text('Private Mineral Onsen Soak'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Private Mineral Onsen Soak'));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Est. RM 256'), findsOneWidget);
+        expect(find.textContaining('2 pax • Evening'), findsOneWidget);
+        expect(find.textContaining('RM 128/pax'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+
+        await tester.tap(find.byTooltip('Copy booking inquiry'));
+        await tester.pumpAndSettle();
+
+        expect(
+          find.text('Booking inquiry copied to clipboard.'),
+          findsOneWidget,
+        );
+        expect(copiedClipboard, isNotNull);
+        expect(copiedClipboard, contains('2 guests (Evening)'));
+        expect(copiedClipboard, contains('Est. RM 256'));
+        expect(tester.takeException(), isNull);
       },
     );
   });

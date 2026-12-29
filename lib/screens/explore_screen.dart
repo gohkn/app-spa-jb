@@ -172,6 +172,129 @@ class _ExploreScreenState extends State<ExploreScreen> {
     );
   }
 
+  Future<void> _showCrossingRouteSheet() async {
+    await showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      backgroundColor: AppColors.surfaceCard,
+      builder: (sheetContext) {
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Filter by SG ↔ JB checkpoint route',
+                  style: Theme.of(sheetContext).textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.ink,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                ...SpaCrossingFilter.values.map((route) {
+                  final selected = widget.controller.crossingFilter == route;
+                  return ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: Icon(
+                      selected
+                          ? Icons.radio_button_checked_rounded
+                          : Icons.radio_button_off_rounded,
+                      color: selected ? AppColors.emerald : AppColors.muted,
+                    ),
+                    title: Text(
+                      route.label,
+                      style: TextStyle(
+                        fontWeight: selected
+                            ? FontWeight.w700
+                            : FontWeight.w500,
+                        color: AppColors.ink,
+                      ),
+                    ),
+                    subtitle: Text(
+                      switch (route) {
+                        SpaCrossingFilter.all => 'All 7 Johor Bahru districts',
+                        SpaCrossingFilter.causeway =>
+                          'JB City Centre, Southkey, Molek & Mount Austin',
+                        SpaCrossingFilter.tuas =>
+                          'Bukit Indah, Eco Botanic & Skudai / Sutera',
+                      },
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: AppColors.muted,
+                      ),
+                    ),
+                    onTap: () {
+                      widget.controller.setCrossingFilter(route);
+                      Navigator.of(sheetContext).pop();
+                    },
+                  );
+                }),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Future<void> _showBudgetSheet() async {
+    final options = <int?>[null, ...SpaDirectoryController.budgetCapOptions];
+    await showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      backgroundColor: AppColors.surfaceCard,
+      builder: (sheetContext) {
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Filter by starting price budget',
+                  style: Theme.of(sheetContext).textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.ink,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                ...options.map((cap) {
+                  final selected = widget.controller.maxBudgetRm == cap;
+                  final label = cap == null ? 'Any Budget' : 'Under RM $cap';
+                  return ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: Icon(
+                      selected
+                          ? Icons.radio_button_checked_rounded
+                          : Icons.radio_button_off_rounded,
+                      color: selected ? AppColors.emerald : AppColors.muted,
+                    ),
+                    title: Text(
+                      label,
+                      style: TextStyle(
+                        fontWeight: selected
+                            ? FontWeight.w700
+                            : FontWeight.w500,
+                        color: AppColors.ink,
+                      ),
+                    ),
+                    onTap: () {
+                      widget.controller.setMaxBudgetRm(cap);
+                      Navigator.of(sheetContext).pop();
+                    },
+                  );
+                }),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final Listenable listenable = widget.exchangeController != null
@@ -697,6 +820,71 @@ class _ExploreScreenState extends State<ExploreScreen> {
                         ),
                         selectedColor: AppColors.emerald,
                         onSelected: (_) => controller.toggleOpenNowOnly(),
+                      ),
+                      FilterChip(
+                        label: const Text('Open Late'),
+                        selected: controller.openLateOnly,
+                        showCheckmark: false,
+                        avatar: Icon(
+                          Icons.nightlight_round,
+                          size: 15,
+                          color: controller.openLateOnly
+                              ? Colors.white
+                              : AppColors.terracottaInk,
+                        ),
+                        labelStyle: TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w600,
+                          color: controller.openLateOnly
+                              ? Colors.white
+                              : AppColors.ink,
+                        ),
+                        selectedColor: AppColors.terracottaInk,
+                        onSelected: (_) => controller.toggleOpenLateOnly(),
+                      ),
+                      ActionChip(
+                        avatar: Icon(
+                          Icons.directions_car_outlined,
+                          size: 16,
+                          color:
+                              controller.crossingFilter == SpaCrossingFilter.all
+                              ? AppColors.emerald
+                              : AppColors.emeraldDark,
+                        ),
+                        label: Text(
+                          controller.crossingFilter.label,
+                          style: const TextStyle(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.ink,
+                          ),
+                        ),
+                        backgroundColor:
+                            controller.crossingFilter == SpaCrossingFilter.all
+                            ? AppColors.surfaceCard
+                            : AppColors.emeraldSoft,
+                        onPressed: _showCrossingRouteSheet,
+                      ),
+                      ActionChip(
+                        avatar: const Icon(
+                          Icons.payments_outlined,
+                          size: 16,
+                          color: AppColors.emerald,
+                        ),
+                        label: Text(
+                          controller.maxBudgetRm == null
+                              ? 'Any Budget'
+                              : 'Under RM ${controller.maxBudgetRm}',
+                          style: const TextStyle(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.ink,
+                          ),
+                        ),
+                        backgroundColor: controller.maxBudgetRm == null
+                            ? AppColors.surfaceCard
+                            : AppColors.terracottaSoft,
+                        onPressed: _showBudgetSheet,
                       ),
                       ActionChip(
                         avatar: const Icon(

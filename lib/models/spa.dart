@@ -155,6 +155,9 @@ class Spa {
   String get recommendedCrossingLabel =>
       prefersTuasCrossing ? 'Via Tuas 2nd Link' : 'Via Woodlands Causeway';
 
+  String get shortCrossingLabel =>
+      prefersTuasCrossing ? 'Via Tuas' : 'Via Causeway';
+
   Color get accentColor {
     if (!_hexColorPattern.hasMatch(accentHex)) {
       return const Color(0xFF0B7A68);
@@ -182,6 +185,19 @@ class Spa {
   static String _displayCloseTime(String close) {
     if (close == '00:00') return '12:00 AM';
     return close;
+  }
+
+  /// True when the spa stays open late (closes at/after 23:00 or past midnight up to 06:00).
+  bool get isOpenLate {
+    final openMinutes = _parseMinutes(openTime);
+    final closeMinutes = _parseMinutes(closeTime);
+    if (openMinutes == null || closeMinutes == null) {
+      return false;
+    }
+    if (closeMinutes <= openMinutes || closeMinutes <= 6 * 60) {
+      return true;
+    }
+    return closeMinutes >= 23 * 60;
   }
 
   /// Checks whether the spa is open at [now] (defaults to local time).

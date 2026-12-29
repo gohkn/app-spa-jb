@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'models/crossing_status.dart';
 import 'repositories/crossing_repository.dart';
 import 'repositories/exchange_rate_repository.dart';
 import 'state/crossing_status_controller.dart';
@@ -105,6 +106,13 @@ class _MainNavigationShell extends StatelessWidget {
               onSelectJbArea: (area) {
                 controller.selectArea(area);
                 controller.setTabIndex(0);
+              },
+              onBrowseCrossingSpas: (side) {
+                controller.applyCrossingPreset(
+                  side == CheckpointSide.causeway
+                      ? SpaCrossingFilter.causeway
+                      : SpaCrossingFilter.tuas,
+                );
               },
             );
           case 3:
