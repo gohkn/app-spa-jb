@@ -151,7 +151,7 @@ void main() {
       await tester.pumpWidget(JbSpaApp(controller: controller));
       await tester.pumpAndSettle();
 
-      expect(find.text('JB Spa Guide'), findsOneWidget);
+      expect(find.text('JB SPALAH'), findsOneWidget);
       await tester.scrollUntilVisible(
         find.text('12 spas found'),
         150,

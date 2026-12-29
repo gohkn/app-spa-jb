@@ -1,6 +1,6 @@
-# Contributing to JB Spa Guide
+# Contributing to JB SPALAH
 
-Thanks for contributing to **JB Spa Guide** (`app-spa-jb`)!
+Thanks for contributing to **JB SPALAH** (`app-spa-jb`)!
 
 ## Development Setup
 

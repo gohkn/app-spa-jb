@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to **JB Spa Guide** (`app-spa-jb`) will be documented in this file.
+All notable changes to **JB SPALAH** (`app-spa-jb`) will be documented in this file.
 
 ## [0.1.0] - 2026-12-28
 

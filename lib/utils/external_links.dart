@@ -54,7 +54,7 @@ class ExternalLinks {
         ? 'a spa session'
         : selectedServices.map((s) => s.name).join(', ');
     final message =
-        'Hi ${spa.name}, I found you on JB Spa Guide and would like to inquire about availability for $serviceNote.';
+        'Hi ${spa.name}, I found you on JB SPALAH and would like to inquire about availability for $serviceNote.';
     final waUri = Uri.https('wa.me', '/$cleanedWhatsapp', {'text': message});
     await _launchOrNotify(
       context,

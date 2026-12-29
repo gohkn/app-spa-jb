@@ -1,6 +1,6 @@
 ---
 name: Bug report
-about: Report a UI, map, or data issue in JB Spa Guide
+about: Report a UI, map, or data issue in JB SPALAH
 title: '[Bug] '
 labels: bug
 ---

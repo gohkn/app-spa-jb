@@ -14,7 +14,7 @@ class JbSpaApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'JB Spa Guide',
+      title: 'JB SPALAH',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.build(),
       home: _MainNavigationShell(controller: controller),

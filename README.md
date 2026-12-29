@@ -1,4 +1,4 @@
-# JB Spa Guide (`app-spa-jb`)
+# JB SPALAH (`app-spa-jb`)
 
 A Flutter Android app for discovering massage studios, onsens, reflexology lounges, and wellness sanctuaries across **Johor Bahru, Malaysia**.
 
@@ -48,7 +48,7 @@ flutter run --dart-define=GOOGLE_PLACES_API_KEY=YOUR_KEY
 ### Google Places API Key Setup & Security
 
 1. In Google Cloud Console, enable **Places API (New)** on your project.
-2. Create an API key restricted to **Places API (New)** and restricted to your **Android app** (package name `com.example.jb_spa_finder` — update when finalizing your studio package ID — plus your debug/release SHA-1 certificate fingerprint).
+2. Create an API key restricted to **Places API (New)** and restricted to your **Android app** (package name `com.jbspa.jb_spa_finder` — update when finalizing your studio package ID — plus your debug/release SHA-1 certificate fingerprint).
 3. Never commit API keys to Git or paste them into source files. Always supply the key at build/run time via `--dart-define=GOOGLE_PLACES_API_KEY=...` (or `--dart-define-from-file` with an ignored local JSON file):
    ```bash
    flutter build apk --release --dart-define=GOOGLE_PLACES_API_KEY=YOUR_KEY

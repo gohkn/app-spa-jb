@@ -305,7 +305,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                             ),
                             const SizedBox(height: 14),
                             Text(
-                              'JB Spa Guide',
+                              'JB SPALAH',
                               style: Theme.of(context).textTheme.headlineMedium
                                   ?.copyWith(
                                     fontWeight: FontWeight.w800,
