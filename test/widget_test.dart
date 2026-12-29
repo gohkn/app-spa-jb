@@ -62,6 +62,49 @@ void main() {
       expect(lateNightSpa.isOpenAt(DateTime(2026, 12, 28, 0, 45)), isTrue);
       expect(lateNightSpa.isOpenAt(DateTime(2026, 12, 28, 9, 30)), isFalse);
     });
+
+    test('clamps invalid coordinates, ratings, prices, and hex colors', () {
+      final sanitized = Spa.fromJson({
+        'id': 'bad-1',
+        'name': 'Test Spa',
+        'area': 'Mount Austin',
+        'neighborhood': 'Austin',
+        'address': 'JB',
+        'latitude': 999.0,
+        'longitude': -500.0,
+        'rating': 8.2,
+        'reviewCount': -15,
+        'priceTier': '\$',
+        'minPriceRm': -50,
+        'maxPriceRm': -10,
+        'openTime': '10:00',
+        'closeTime': '22:00',
+        'category': 'Thai & Herbal',
+        'highlights': ['Free Parking'],
+        'description': 'Test description',
+        'phone': '+60 7-555 0100',
+        'whatsapp': '60125550100',
+        'accentHex': 'not-a-color',
+        'services': [
+          {
+            'name': 'Sample Massage',
+            'durationMinutes': -30,
+            'priceRm': -12,
+            'description': 'Desc',
+          },
+        ],
+      });
+
+      expect(sanitized.latitude, 90.0);
+      expect(sanitized.longitude, -180.0);
+      expect(sanitized.rating, 5.0);
+      expect(sanitized.reviewCount, 0);
+      expect(sanitized.minPriceRm, 0);
+      expect(sanitized.maxPriceRm, 0);
+      expect(sanitized.accentHex, '#17493B');
+      expect(sanitized.services.first.durationMinutes, 0);
+      expect(sanitized.services.first.priceRm, 0);
+    });
   });
 
   group('SpaDirectoryController & UI flows', () {

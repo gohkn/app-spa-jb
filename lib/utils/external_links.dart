@@ -7,10 +7,10 @@ class ExternalLinks {
   ExternalLinks._();
 
   static Future<void> openDirections(BuildContext context, Spa spa) async {
-    final encodedQuery = Uri.encodeComponent('${spa.name}, ${spa.address}');
-    final mapsUri = Uri.parse(
-      'https://www.google.com/maps/search/?api=1&query=${spa.latitude},${spa.longitude}&query_place_id=$encodedQuery',
-    );
+    final mapsUri = Uri.https('www.google.com', '/maps/search/', {
+      'api': '1',
+      'query': '${spa.latitude},${spa.longitude}',
+    });
     await _launchOrNotify(
       context,
       mapsUri,
@@ -20,6 +20,10 @@ class ExternalLinks {
 
   static Future<void> callSpa(BuildContext context, Spa spa) async {
     final cleanedPhone = spa.phone.replaceAll(RegExp(r'[^0-9+]'), '');
+    if (cleanedPhone.isEmpty) {
+      _showFailure(context, 'No valid phone number available.');
+      return;
+    }
     final telUri = Uri(scheme: 'tel', path: cleanedPhone);
     await _launchOrNotify(
       context,
@@ -33,14 +37,17 @@ class ExternalLinks {
     Spa spa, {
     List<SpaServiceItem> selectedServices = const [],
   }) async {
+    final cleanedWhatsapp = spa.whatsapp.replaceAll(RegExp(r'[^0-9]'), '');
+    if (cleanedWhatsapp.isEmpty) {
+      _showFailure(context, 'No valid WhatsApp number available.');
+      return;
+    }
     final serviceNote = selectedServices.isEmpty
         ? 'a spa session'
         : selectedServices.map((s) => s.name).join(', ');
     final message =
         'Hi ${spa.name}, I found you on JB Spa Guide and would like to inquire about availability for $serviceNote.';
-    final waUri = Uri.parse(
-      'https://wa.me/${spa.whatsapp}?text=${Uri.encodeComponent(message)}',
-    );
+    final waUri = Uri.https('wa.me', '/$cleanedWhatsapp', {'text': message});
     await _launchOrNotify(
       context,
       waUri,
@@ -49,9 +56,14 @@ class ExternalLinks {
   }
 
   static Future<void> openUrl(BuildContext context, String url) async {
+    final parsed = Uri.tryParse(url);
+    if (parsed == null || parsed.scheme != 'https' || parsed.host.isEmpty) {
+      _showFailure(context, 'Blocked unsafe or invalid link.');
+      return;
+    }
     await _launchOrNotify(
       context,
-      Uri.parse(url),
+      parsed,
       failureMessage: 'Unable to open link.',
     );
   }
@@ -61,20 +73,28 @@ class ExternalLinks {
     Uri uri, {
     required String failureMessage,
   }) async {
+    if (uri.scheme != 'https' && uri.scheme != 'tel') {
+      _showFailure(context, 'Unsupported link scheme.');
+      return;
+    }
     try {
       final launched = await launchUrl(
         uri,
         mode: LaunchMode.externalApplication,
       );
       if (!launched && context.mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(failureMessage)));
+        _showFailure(context, failureMessage);
       }
     } catch (_) {
       if (context.mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(failureMessage)));
+        _showFailure(context, failureMessage);
       }
     }
+  }
+
+  static void _showFailure(BuildContext context, String message) {
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
   }
 }

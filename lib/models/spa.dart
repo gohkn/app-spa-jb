@@ -14,10 +14,12 @@ class SpaServiceItem {
   final String description;
 
   factory SpaServiceItem.fromJson(Map<String, dynamic> json) {
+    final duration = (json['durationMinutes'] as num).toInt();
+    final price = (json['priceRm'] as num).toInt();
     return SpaServiceItem(
       name: json['name'] as String,
-      durationMinutes: (json['durationMinutes'] as num).toInt(),
-      priceRm: (json['priceRm'] as num).toInt(),
+      durationMinutes: duration < 0 ? 0 : duration,
+      priceRm: price < 0 ? 0 : price,
       description: json['description'] as String,
     );
   }
@@ -79,10 +81,15 @@ class Spa {
   final String accentHex;
   final List<SpaServiceItem> services;
 
+  static final RegExp _hexColorPattern = RegExp(r'^#?[0-9A-Fa-f]{6}$');
+
   Color get accentColor {
+    if (!_hexColorPattern.hasMatch(accentHex)) {
+      return const Color(0xFF17493B);
+    }
     final cleaned = accentHex.replaceFirst('#', '');
     final value = int.tryParse(cleaned, radix: 16);
-    if (value == null) return const Color(0xFF1B4D3E);
+    if (value == null) return const Color(0xFF17493B);
     return Color(0xFF000000 | value);
   }
 
@@ -138,19 +145,29 @@ class Spa {
         .map((e) => SpaServiceItem.fromJson(e as Map<String, dynamic>))
         .toList();
 
+    final rawLat = (json['latitude'] as num).toDouble();
+    final rawLng = (json['longitude'] as num).toDouble();
+    final rawRating = (json['rating'] as num).toDouble();
+    final rawReviews = (json['reviewCount'] as num).toInt();
+    final rawMinPrice = (json['minPriceRm'] as num).toInt();
+    final rawMaxPrice = (json['maxPriceRm'] as num).toInt();
+    final minPrice = rawMinPrice < 0 ? 0 : rawMinPrice;
+    final maxPrice = rawMaxPrice < minPrice ? minPrice : rawMaxPrice;
+    final rawHex = json['accentHex'] as String? ?? '#17493B';
+
     return Spa(
       id: json['id'] as String,
       name: json['name'] as String,
       area: json['area'] as String,
       neighborhood: json['neighborhood'] as String,
       address: json['address'] as String,
-      latitude: (json['latitude'] as num).toDouble(),
-      longitude: (json['longitude'] as num).toDouble(),
-      rating: (json['rating'] as num).toDouble(),
-      reviewCount: (json['reviewCount'] as num).toInt(),
+      latitude: rawLat.clamp(-90.0, 90.0),
+      longitude: rawLng.clamp(-180.0, 180.0),
+      rating: rawRating.clamp(0.0, 5.0),
+      reviewCount: rawReviews < 0 ? 0 : rawReviews,
       priceTier: json['priceTier'] as String,
-      minPriceRm: (json['minPriceRm'] as num).toInt(),
-      maxPriceRm: (json['maxPriceRm'] as num).toInt(),
+      minPriceRm: minPrice,
+      maxPriceRm: maxPrice,
       openTime: json['openTime'] as String,
       closeTime: json['closeTime'] as String,
       category: json['category'] as String,
@@ -160,7 +177,7 @@ class Spa {
       description: json['description'] as String,
       phone: json['phone'] as String,
       whatsapp: json['whatsapp'] as String,
-      accentHex: json['accentHex'] as String? ?? '#1B4D3E',
+      accentHex: _hexColorPattern.hasMatch(rawHex) ? rawHex : '#17493B',
       services: rawServices,
     );
   }
