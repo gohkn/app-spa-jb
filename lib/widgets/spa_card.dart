@@ -34,14 +34,15 @@ class SpaCard extends StatelessWidget {
           children: [
             SpaArtworkBanner(
               spa: spa,
-              height: 136,
+              height: 142,
+              showFeaturedRibbon: true,
               topTrailing: _FavoritePillButton(
                 isFavorite: isFavorite,
                 onTap: onToggleFavorite,
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+              padding: const EdgeInsets.fromLTRB(16, 14, 16, 15),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -52,7 +53,7 @@ class SpaCard extends StatelessWidget {
                         child: Text(
                           spa.name,
                           style: theme.textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w700,
+                            fontWeight: FontWeight.w800,
                             color: AppColors.ink,
                             height: 1.25,
                           ),
@@ -61,37 +62,65 @@ class SpaCard extends StatelessWidget {
                       const SizedBox(width: 8),
                       Container(
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
+                          horizontal: 9,
                           vertical: 4,
                         ),
                         decoration: BoxDecoration(
                           color: isOpen
                               ? AppColors.openGreenSoft
                               : AppColors.closedSlateSoft,
-                          borderRadius: BorderRadius.circular(8),
+                          borderRadius: BorderRadius.circular(999),
                         ),
-                        child: Text(
-                          isOpen ? 'Open' : 'Closed',
-                          style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w700,
-                            color: isOpen
-                                ? AppColors.openGreen
-                                : AppColors.closedSlate,
-                          ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Container(
+                              width: 6,
+                              height: 6,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: isOpen
+                                    ? AppColors.openGreen
+                                    : AppColors.closedSlate,
+                              ),
+                            ),
+                            const SizedBox(width: 5),
+                            Text(
+                              isOpen ? 'Open' : 'Closed',
+                              style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                                color: isOpen
+                                    ? AppColors.openGreen
+                                    : AppColors.closedSlate,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ],
                   ),
                   const SizedBox(height: 6),
-                  Text(
-                    '${spa.neighborhood} • ${spa.hoursLabel}',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: AppColors.muted,
-                      fontWeight: FontWeight.w500,
-                    ),
+                  Row(
+                    children: [
+                      const Icon(
+                        Icons.schedule_rounded,
+                        size: 13.5,
+                        color: AppColors.muted,
+                      ),
+                      const SizedBox(width: 5),
+                      Expanded(
+                        child: Text(
+                          '${spa.neighborhood} • ${spa.hoursLabel}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: AppColors.muted,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                   const SizedBox(height: 10),
                   Text(
@@ -100,7 +129,7 @@ class SpaCard extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: AppColors.ink.withValues(alpha: 0.82),
-                      height: 1.4,
+                      height: 1.42,
                     ),
                   ),
                   const SizedBox(height: 12),
@@ -108,21 +137,29 @@ class SpaCard extends StatelessWidget {
                     spacing: 6,
                     runSpacing: 6,
                     children: spa.highlights.take(3).map((tag) {
+                      final isWarmTag =
+                          tag.contains('Couples') ||
+                          tag.contains('Onsen') ||
+                          tag.contains('Women');
                       return Container(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 10,
                           vertical: 5,
                         ),
                         decoration: BoxDecoration(
-                          color: AppColors.emeraldSoft,
+                          color: isWarmTag
+                              ? AppColors.terracottaSoft
+                              : AppColors.emeraldSoft,
                           borderRadius: BorderRadius.circular(999),
                         ),
                         child: Text(
                           tag,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 11.5,
                             fontWeight: FontWeight.w600,
-                            color: AppColors.emerald,
+                            color: isWarmTag
+                                ? const Color(0xFF8B5630)
+                                : AppColors.emerald,
                           ),
                         ),
                       );
@@ -138,15 +175,15 @@ class SpaCard extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              spa.priceRangeLabel,
+                              'From RM ${spa.minPriceRm}',
                               style: const TextStyle(
-                                fontSize: 14.5,
-                                fontWeight: FontWeight.w700,
+                                fontSize: 15,
+                                fontWeight: FontWeight.w800,
                                 color: AppColors.emerald,
                               ),
                             ),
                             Text(
-                              '${spa.services.length} treatments • ${spa.priceTier}',
+                              'Up to RM ${spa.maxPriceRm} • ${spa.services.length} menus',
                               style: const TextStyle(
                                 fontSize: 11.5,
                                 color: AppColors.muted,
@@ -181,7 +218,7 @@ class SpaCard extends StatelessWidget {
                           backgroundColor: AppColors.emerald,
                           foregroundColor: Colors.white,
                           padding: const EdgeInsets.symmetric(
-                            horizontal: 14,
+                            horizontal: 15,
                             vertical: 8,
                           ),
                           shape: RoundedRectangleBorder(
@@ -214,8 +251,9 @@ class _FavoritePillButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: Colors.white.withValues(alpha: 0.92),
+      color: Colors.white.withValues(alpha: 0.94),
       shape: const CircleBorder(),
+      elevation: 2,
       child: InkWell(
         onTap: onTap,
         customBorder: const CircleBorder(),
@@ -223,7 +261,7 @@ class _FavoritePillButton extends StatelessWidget {
           padding: const EdgeInsets.all(8),
           child: Icon(
             isFavorite ? Icons.favorite_rounded : Icons.favorite_border_rounded,
-            size: 20,
+            size: 19,
             color: isFavorite ? AppColors.heartRose : AppColors.ink,
             semanticLabel: isFavorite
                 ? 'Remove from saved spas'

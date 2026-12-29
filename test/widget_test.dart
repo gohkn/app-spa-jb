@@ -83,16 +83,34 @@ void main() {
       return controller;
     }
 
+    void usePhoneViewport(WidgetTester tester) {
+      tester.view.physicalSize = const Size(412, 915);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+    }
+
     testWidgets('filters by Johor Bahru area and search query', (tester) async {
+      usePhoneViewport(tester);
       final controller = await createController();
 
       await tester.pumpWidget(JbSpaApp(controller: controller));
       await tester.pumpAndSettle();
 
       expect(find.text('JB Spa Guide'), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.text('12 spas found'),
+        150,
+        scrollable: find.byType(Scrollable).first,
+      );
       expect(find.text('12 spas found'), findsOneWidget);
 
-      // Filter by Mount Austin area chip
+      // Scroll back up to tap Mount Austin area chip
+      await tester.scrollUntilVisible(
+        find.text('Mount Austin').first,
+        -150,
+        scrollable: find.byType(Scrollable).first,
+      );
       await tester.tap(find.text('Mount Austin').first);
       await tester.pumpAndSettle();
 
@@ -101,6 +119,11 @@ void main() {
       expect(find.text('Laman Lavender Muslimah Spa'), findsOneWidget);
 
       // Search within filtered area
+      await tester.scrollUntilVisible(
+        find.byType(TextField),
+        -150,
+        scrollable: find.byType(Scrollable).first,
+      );
       await tester.enterText(find.byType(TextField), 'Muslimah');
       await tester.pump(const Duration(milliseconds: 300));
 
@@ -108,15 +131,26 @@ void main() {
       expect(find.text('Laman Lavender Muslimah Spa'), findsOneWidget);
 
       // Reset filters
+      await tester.scrollUntilVisible(
+        find.text('Reset filters'),
+        150,
+        scrollable: find.byType(Scrollable).first,
+      );
       await tester.tap(find.text('Reset filters'));
       await tester.pumpAndSettle();
 
+      await tester.scrollUntilVisible(
+        find.text('12 spas found'),
+        150,
+        scrollable: find.byType(Scrollable).first,
+      );
       expect(find.text('12 spas found'), findsOneWidget);
     });
 
     testWidgets('toggles and persists saved favorites across Saved tab', (
       tester,
     ) async {
+      usePhoneViewport(tester);
       final controller = await createController();
 
       await tester.pumpWidget(JbSpaApp(controller: controller));
@@ -131,8 +165,15 @@ void main() {
       await tester.tap(find.text('Browse JB Spas'));
       await tester.pumpAndSettle();
 
-      // Save the first displayed spa
-      await tester.tap(find.byIcon(Icons.favorite_border_rounded).first);
+      // Scroll to first full SpaCard heart icon and save it
+      final favButton = find.byIcon(Icons.favorite_border_rounded).first;
+      await tester.scrollUntilVisible(
+        favButton,
+        150,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(favButton);
       await tester.pumpAndSettle();
 
       expect(controller.favoriteCount, 1);
@@ -155,6 +196,7 @@ void main() {
     testWidgets('opens spa detail screen and calculates MYR visit estimate', (
       tester,
     ) async {
+      usePhoneViewport(tester);
       final controller = await createController();
 
       await tester.pumpWidget(JbSpaApp(controller: controller));
@@ -164,17 +206,22 @@ void main() {
       await tester.tap(find.text('Mount Austin').first);
       await tester.pumpAndSettle();
 
-      final cardTitle = find.text('Austin Botanical Thai Sanctuary');
-      await tester.ensureVisible(cardTitle);
+      final detailsButton = find.text('Details').first;
+      await tester.scrollUntilVisible(
+        detailsButton,
+        150,
+        scrollable: find.byType(Scrollable).first,
+      );
       await tester.pumpAndSettle();
-      await tester.tap(cardTitle);
+      await tester.tap(detailsButton);
       await tester.pumpAndSettle();
 
       expect(find.text('About this sanctuary'), findsOneWidget);
 
-      await tester.drag(
-        find.byType(CustomScrollView).last,
-        const Offset(0, -380),
+      await tester.scrollUntilVisible(
+        find.text('Traditional Royal Thai Massage'),
+        200,
+        scrollable: find.byType(Scrollable).last,
       );
       await tester.pumpAndSettle();
 
@@ -183,8 +230,6 @@ void main() {
       expect(serviceItem, findsOneWidget);
 
       // Select treatment to verify MYR estimator bar
-      await tester.ensureVisible(serviceItem);
-      await tester.pumpAndSettle();
       await tester.tap(serviceItem);
       await tester.pumpAndSettle();
 

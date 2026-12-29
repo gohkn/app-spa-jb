@@ -60,14 +60,15 @@ class _SpaDetailScreenState extends State<SpaDetailScreen> {
           body: CustomScrollView(
             slivers: [
               SliverAppBar(
-                expandedHeight: 230,
+                expandedHeight: 240,
                 pinned: true,
                 backgroundColor: spa.accentColor,
                 leading: Padding(
                   padding: const EdgeInsets.all(8),
                   child: Material(
-                    color: Colors.white.withValues(alpha: 0.92),
+                    color: Colors.white.withValues(alpha: 0.94),
                     shape: const CircleBorder(),
+                    elevation: 2,
                     child: IconButton(
                       icon: const Icon(Icons.arrow_back_rounded),
                       color: AppColors.ink,
@@ -80,8 +81,9 @@ class _SpaDetailScreenState extends State<SpaDetailScreen> {
                   Padding(
                     padding: const EdgeInsets.all(8),
                     child: Material(
-                      color: Colors.white.withValues(alpha: 0.92),
+                      color: Colors.white.withValues(alpha: 0.94),
                       shape: const CircleBorder(),
+                      elevation: 2,
                       child: IconButton(
                         icon: Icon(
                           isFavorite
@@ -101,9 +103,10 @@ class _SpaDetailScreenState extends State<SpaDetailScreen> {
                 flexibleSpace: FlexibleSpaceBar(
                   background: SpaArtworkBanner(
                     spa: spa,
-                    height: 230,
+                    height: 240,
                     borderRadius: BorderRadius.zero,
                     showAreaBadge: true,
+                    showFeaturedRibbon: true,
                   ),
                 ),
               ),
@@ -134,7 +137,7 @@ class _SpaDetailScreenState extends State<SpaDetailScreen> {
                             color: isOpen
                                 ? AppColors.openGreenSoft
                                 : AppColors.closedSlateSoft,
-                            borderRadius: BorderRadius.circular(10),
+                            borderRadius: BorderRadius.circular(999),
                           ),
                           child: Text(
                             isOpen ? 'Open Now' : 'Closed',
@@ -149,51 +152,56 @@ class _SpaDetailScreenState extends State<SpaDetailScreen> {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 10),
-                    Wrap(
-                      spacing: 14,
-                      runSpacing: 6,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Icon(
-                              Icons.schedule_rounded,
-                              size: 16,
-                              color: AppColors.muted,
+                    const SizedBox(height: 14),
+                    // Overview Trio Stats Card
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        vertical: 12,
+                        horizontal: 14,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.surfaceCard,
+                        borderRadius: BorderRadius.circular(18),
+                        border: Border.all(color: AppColors.border),
+                      ),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: _StatPill(
+                              label: 'Rating',
+                              value: '★ ${spa.rating.toStringAsFixed(1)}',
+                              sub: '${spa.reviewCount} reviews',
                             ),
-                            const SizedBox(width: 5),
-                            Text(
-                              spa.hoursLabel,
-                              style: const TextStyle(
-                                color: AppColors.muted,
-                                fontWeight: FontWeight.w600,
-                              ),
+                          ),
+                          Container(
+                            width: 1,
+                            height: 34,
+                            color: AppColors.border,
+                          ),
+                          Expanded(
+                            child: _StatPill(
+                              label: 'Hours',
+                              value: spa.openTime,
+                              sub:
+                                  'until ${spa.closeTime == '00:00' ? '12 AM' : spa.closeTime}',
                             ),
-                          ],
-                        ),
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Icon(
-                              Icons.payments_outlined,
-                              size: 16,
-                              color: AppColors.emerald,
+                          ),
+                          Container(
+                            width: 1,
+                            height: 34,
+                            color: AppColors.border,
+                          ),
+                          Expanded(
+                            child: _StatPill(
+                              label: 'Price',
+                              value: 'RM ${spa.minPriceRm}+',
+                              sub: spa.priceTier,
                             ),
-                            const SizedBox(width: 5),
-                            Text(
-                              '${spa.priceRangeLabel} (${spa.priceTier})',
-                              style: const TextStyle(
-                                color: AppColors.emerald,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
+                          ),
+                        ],
+                      ),
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 14),
                     // Quick Actions Row
                     Row(
                       children: [
@@ -238,7 +246,7 @@ class _SpaDetailScreenState extends State<SpaDetailScreen> {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 18),
+                    const SizedBox(height: 16),
                     // Location Card
                     Card(
                       child: Padding(
@@ -289,7 +297,7 @@ class _SpaDetailScreenState extends State<SpaDetailScreen> {
                     Text(
                       'About this sanctuary',
                       style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w800,
                         color: AppColors.ink,
                       ),
                     ),
@@ -341,19 +349,38 @@ class _SpaDetailScreenState extends State<SpaDetailScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
-                          'Treatment Menu',
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.ink,
+                        Expanded(
+                          child: Text(
+                            'Treatment Menu',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.w800,
+                              color: AppColors.ink,
+                            ),
                           ),
                         ),
-                        const Text(
-                          'Tap to estimate visit',
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: AppColors.muted,
-                            fontWeight: FontWeight.w500,
+                        const SizedBox(width: 8),
+                        Flexible(
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 9,
+                              vertical: 4,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppColors.terracottaSoft,
+                              borderRadius: BorderRadius.circular(999),
+                            ),
+                            child: const Text(
+                              'Tap to estimate visit',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 11.5,
+                                color: Color(0xFF8B5630),
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
                           ),
                         ),
                       ],
@@ -370,7 +397,7 @@ class _SpaDetailScreenState extends State<SpaDetailScreen> {
                               ? AppColors.emeraldSoft
                               : AppColors.surfaceCard,
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(16),
+                            borderRadius: BorderRadius.circular(18),
                             side: BorderSide(
                               color: selected
                                   ? AppColors.emerald
@@ -379,7 +406,7 @@ class _SpaDetailScreenState extends State<SpaDetailScreen> {
                             ),
                           ),
                           child: InkWell(
-                            borderRadius: BorderRadius.circular(16),
+                            borderRadius: BorderRadius.circular(18),
                             onTap: () => _toggleService(index),
                             child: Padding(
                               padding: const EdgeInsets.all(14),
@@ -417,13 +444,25 @@ class _SpaDetailScreenState extends State<SpaDetailScreen> {
                                             height: 1.35,
                                           ),
                                         ),
-                                        const SizedBox(height: 6),
-                                        Text(
-                                          '${service.durationMinutes} min',
-                                          style: const TextStyle(
-                                            fontSize: 12,
-                                            fontWeight: FontWeight.w600,
-                                            color: AppColors.terracotta,
+                                        const SizedBox(height: 8),
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 8,
+                                            vertical: 3,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            color: AppColors.terracottaSoft,
+                                            borderRadius: BorderRadius.circular(
+                                              999,
+                                            ),
+                                          ),
+                                          child: Text(
+                                            '${service.durationMinutes} min',
+                                            style: const TextStyle(
+                                              fontSize: 11.5,
+                                              fontWeight: FontWeight.w700,
+                                              color: Color(0xFF8B5630),
+                                            ),
                                           ),
                                         ),
                                       ],
@@ -433,7 +472,7 @@ class _SpaDetailScreenState extends State<SpaDetailScreen> {
                                   Text(
                                     'RM ${service.priceRm}',
                                     style: const TextStyle(
-                                      fontSize: 15,
+                                      fontSize: 15.5,
                                       fontWeight: FontWeight.w800,
                                       color: AppColors.emerald,
                                     ),
@@ -527,6 +566,45 @@ class _SpaDetailScreenState extends State<SpaDetailScreen> {
   }
 }
 
+class _StatPill extends StatelessWidget {
+  const _StatPill({
+    required this.label,
+    required this.value,
+    required this.sub,
+  });
+
+  final String label;
+  final String value;
+  final String sub;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          label,
+          style: const TextStyle(
+            fontSize: 11,
+            color: AppColors.muted,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        const SizedBox(height: 2),
+        Text(
+          value,
+          style: const TextStyle(
+            fontSize: 15,
+            fontWeight: FontWeight.w800,
+            color: AppColors.ink,
+          ),
+        ),
+        Text(sub, style: const TextStyle(fontSize: 11, color: AppColors.muted)),
+      ],
+    );
+  }
+}
+
 class _QuickActionButton extends StatelessWidget {
   const _QuickActionButton({
     required this.icon,
@@ -543,26 +621,33 @@ class _QuickActionButton extends StatelessWidget {
     return Material(
       color: AppColors.surfaceCard,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(16),
         side: const BorderSide(color: AppColors.border),
       ),
       child: InkWell(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(16),
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 11, horizontal: 4),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(icon, size: 20, color: AppColors.emerald),
-              const SizedBox(height: 5),
+              Container(
+                padding: const EdgeInsets.all(7),
+                decoration: const BoxDecoration(
+                  color: AppColors.emeraldSoft,
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(icon, size: 18, color: AppColors.emerald),
+              ),
+              const SizedBox(height: 6),
               Text(
                 label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
                   fontSize: 11.5,
-                  fontWeight: FontWeight.w600,
+                  fontWeight: FontWeight.w700,
                   color: AppColors.ink,
                 ),
               ),

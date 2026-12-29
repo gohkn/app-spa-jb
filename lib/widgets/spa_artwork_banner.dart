@@ -9,10 +9,11 @@ class SpaArtworkBanner extends StatelessWidget {
   const SpaArtworkBanner({
     super.key,
     required this.spa,
-    this.height = 148,
-    this.borderRadius = const BorderRadius.vertical(top: Radius.circular(20)),
+    this.height = 152,
+    this.borderRadius = const BorderRadius.vertical(top: Radius.circular(22)),
     this.topTrailing,
     this.showAreaBadge = true,
+    this.showFeaturedRibbon = false,
   });
 
   final Spa spa;
@@ -20,13 +21,14 @@ class SpaArtworkBanner extends StatelessWidget {
   final BorderRadius borderRadius;
   final Widget? topTrailing;
   final bool showAreaBadge;
+  final bool showFeaturedRibbon;
 
   @override
   Widget build(BuildContext context) {
     final baseColor = spa.accentColor;
-    final darker = Color.lerp(baseColor, Colors.black, 0.28) ?? baseColor;
-    final lighter =
-        Color.lerp(baseColor, AppColors.terracotta, 0.34) ?? baseColor;
+    final darker = Color.lerp(baseColor, Colors.black, 0.34) ?? baseColor;
+    final warmGlow =
+        Color.lerp(baseColor, AppColors.goldWarm, 0.42) ?? baseColor;
 
     return ClipRRect(
       borderRadius: borderRadius,
@@ -41,23 +43,40 @@ class SpaArtworkBanner extends StatelessWidget {
                 gradient: LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
-                  colors: [darker, baseColor, lighter],
+                  stops: const [0.0, 0.56, 1.0],
+                  colors: [darker, baseColor, warmGlow],
+                ),
+              ),
+            ),
+            // Warm radial sun/lantern glow
+            DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: RadialGradient(
+                  center: const Alignment(0.68, -0.32),
+                  radius: 0.95,
+                  colors: [
+                    AppColors.goldWarm.withValues(alpha: 0.30),
+                    Colors.transparent,
+                  ],
                 ),
               ),
             ),
             CustomPaint(
-              painter: _BotanicalPatternPainter(seed: spa.id.hashCode),
+              painter: _CategoryBotanicalPainter(
+                category: spa.category,
+                seed: spa.id.hashCode,
+              ),
             ),
-            // Subtle bottom scrim for legibility
+            // Bottom legibility scrim
             DecoratedBox(
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   colors: [
-                    Colors.black.withValues(alpha: 0.08),
+                    Colors.black.withValues(alpha: 0.14),
                     Colors.transparent,
-                    Colors.black.withValues(alpha: 0.34),
+                    Colors.black.withValues(alpha: 0.42),
                   ],
                 ),
               ),
@@ -72,28 +91,73 @@ class SpaArtworkBanner extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 5,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Colors.black.withValues(alpha: 0.32),
-                          borderRadius: BorderRadius.circular(999),
-                          border: Border.all(
-                            color: Colors.white.withValues(alpha: 0.22),
-                          ),
-                        ),
-                        child: Text(
-                          spa.category,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                            letterSpacing: 0.2,
-                          ),
+                      Flexible(
+                        child: Wrap(
+                          spacing: 6,
+                          runSpacing: 6,
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 5,
+                              ),
+                              decoration: BoxDecoration(
+                                color: Colors.black.withValues(alpha: 0.34),
+                                borderRadius: BorderRadius.circular(999),
+                                border: Border.all(
+                                  color: Colors.white.withValues(alpha: 0.25),
+                                ),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    _iconForCategory(spa.category),
+                                    size: 13,
+                                    color: Colors.white,
+                                  ),
+                                  const SizedBox(width: 5),
+                                  Flexible(
+                                    child: Text(
+                                      spa.category,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w600,
+                                        letterSpacing: 0.2,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            if (showFeaturedRibbon && spa.rating >= 4.8)
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 9,
+                                  vertical: 5,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: AppColors.goldWarm.withValues(
+                                    alpha: 0.92,
+                                  ),
+                                  borderRadius: BorderRadius.circular(999),
+                                ),
+                                child: const Text(
+                                  'Top Pick',
+                                  style: TextStyle(
+                                    color: AppColors.emeraldDark,
+                                    fontSize: 11.5,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                              ),
+                          ],
                         ),
                       ),
+                      const SizedBox(width: 8),
                       ?topTrailing,
                     ],
                   ),
@@ -101,43 +165,60 @@ class SpaArtworkBanner extends StatelessWidget {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
+                        Flexible(
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 5,
+                            ),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.94),
+                              borderRadius: BorderRadius.circular(999),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withValues(alpha: 0.12),
+                                  blurRadius: 8,
+                                  offset: const Offset(0, 2),
+                                ),
+                              ],
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Icon(
+                                  Icons.location_on_rounded,
+                                  size: 14,
+                                  color: AppColors.emerald,
+                                ),
+                                const SizedBox(width: 4),
+                                Flexible(
+                                  child: Text(
+                                    spa.area,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      color: AppColors.ink,
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 6),
                         Container(
                           padding: const EdgeInsets.symmetric(
                             horizontal: 10,
                             vertical: 5,
                           ),
                           decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.92),
+                            color: Colors.black.withValues(alpha: 0.48),
                             borderRadius: BorderRadius.circular(999),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const Icon(
-                                Icons.location_on_rounded,
-                                size: 14,
-                                color: AppColors.emerald,
-                              ),
-                              const SizedBox(width: 4),
-                              Text(
-                                spa.area,
-                                style: const TextStyle(
-                                  color: AppColors.ink,
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 9,
-                            vertical: 5,
-                          ),
-                          decoration: BoxDecoration(
-                            color: Colors.black.withValues(alpha: 0.42),
-                            borderRadius: BorderRadius.circular(999),
+                            border: Border.all(
+                              color: Colors.white.withValues(alpha: 0.16),
+                            ),
                           ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
@@ -147,13 +228,13 @@ class SpaArtworkBanner extends StatelessWidget {
                                 size: 15,
                                 color: AppColors.starAmber,
                               ),
-                              const SizedBox(width: 3),
+                              const SizedBox(width: 4),
                               Text(
                                 '${spa.rating.toStringAsFixed(1)} (${spa.reviewCount})',
                                 style: const TextStyle(
                                   color: Colors.white,
                                   fontSize: 12,
-                                  fontWeight: FontWeight.w600,
+                                  fontWeight: FontWeight.w700,
                                 ),
                               ),
                             ],
@@ -169,60 +250,158 @@ class SpaArtworkBanner extends StatelessWidget {
       ),
     );
   }
+
+  static IconData _iconForCategory(String category) {
+    final lower = category.toLowerCase();
+    if (lower.contains('onsen')) return Icons.hot_tub_rounded;
+    if (lower.contains('reflexology')) return Icons.self_improvement_rounded;
+    if (lower.contains('aroma')) return Icons.water_drop_outlined;
+    if (lower.contains('urut')) return Icons.local_florist_outlined;
+    if (lower.contains('balinese')) return Icons.eco_outlined;
+    return Icons.spa_outlined;
+  }
 }
 
-class _BotanicalPatternPainter extends CustomPainter {
-  const _BotanicalPatternPainter({required this.seed});
+class _CategoryBotanicalPainter extends CustomPainter {
+  const _CategoryBotanicalPainter({required this.category, required this.seed});
 
+  final String category;
   final int seed;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final ringPaint = Paint()
-      ..color = Colors.white.withValues(alpha: 0.08)
+    final strokePaint = Paint()
+      ..color = Colors.white.withValues(alpha: 0.12)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.4;
 
     final fillPaint = Paint()
-      ..color = Colors.white.withValues(alpha: 0.06)
+      ..color = Colors.white.withValues(alpha: 0.08)
       ..style = PaintingStyle.fill;
 
-    final shift = ((seed % 7) - 3) * 14.0;
-    final center = Offset(size.width * 0.82 + shift, size.height * 0.35);
+    final accentFill = Paint()
+      ..color = AppColors.goldWarm.withValues(alpha: 0.12)
+      ..style = PaintingStyle.fill;
 
-    for (var i = 1; i <= 4; i++) {
-      canvas.drawCircle(center, i * 26.0, ringPaint);
-    }
+    final lower = category.toLowerCase();
+    final center = Offset(size.width * 0.80, size.height * 0.42);
 
-    // Stylized botanical leaf arcs on right side
-    for (var i = 0; i < 5; i++) {
-      final angle = -math.pi * 0.75 + i * 0.32;
-      final petalCenter = Offset(
-        center.dx + math.cos(angle) * 44,
-        center.dy + math.sin(angle) * 44,
-      );
-      canvas.save();
-      canvas.translate(petalCenter.dx, petalCenter.dy);
-      canvas.rotate(angle);
+    if (lower.contains('onsen')) {
+      // Concentric water ripples + rising steam curves
+      for (var i = 1; i <= 5; i++) {
+        canvas.drawOval(
+          Rect.fromCenter(
+            center: Offset(size.width * 0.78, size.height * 0.72),
+            width: i * 42.0,
+            height: i * 16.0,
+          ),
+          strokePaint,
+        );
+      }
+      for (var i = 0; i < 3; i++) {
+        final x = size.width * (0.68 + i * 0.09);
+        final steam = Path()
+          ..moveTo(x, size.height * 0.68)
+          ..cubicTo(
+            x - 14,
+            size.height * 0.50,
+            x + 14,
+            size.height * 0.34,
+            x - 4,
+            size.height * 0.14,
+          );
+        canvas.drawPath(steam, strokePaint);
+      }
+    } else if (lower.contains('urut')) {
+      // Heritage arch silhouette + spice flower symmetry
+      for (var i = 0; i < 3; i++) {
+        final archW = 54.0 + i * 28.0;
+        final archRect = Rect.fromCenter(
+          center: Offset(center.dx, size.height * 0.64),
+          width: archW,
+          height: archW * 1.15,
+        );
+        canvas.drawArc(archRect, math.pi, math.pi, false, strokePaint);
+      }
+      for (var i = 0; i < 6; i++) {
+        final angle = i * (math.pi / 3);
+        canvas.save();
+        canvas.translate(
+          center.dx + math.cos(angle) * 20,
+          size.height * 0.56 + math.sin(angle) * 20,
+        );
+        canvas.rotate(angle);
+        canvas.drawOval(
+          Rect.fromCenter(center: Offset.zero, width: 28, height: 11),
+          accentFill,
+        );
+        canvas.restore();
+      }
+    } else if (lower.contains('reflexology')) {
+      // Zen stone cairn + vertical bamboo stalks
+      for (var i = 0; i < 3; i++) {
+        final x = size.width * (0.66 + i * 0.08);
+        canvas.drawLine(Offset(x, 0), Offset(x - 6, size.height), strokePaint);
+      }
       canvas.drawOval(
-        Rect.fromCenter(center: Offset.zero, width: 52, height: 22),
+        Rect.fromCenter(
+          center: Offset(size.width * 0.82, size.height * 0.72),
+          width: 68,
+          height: 26,
+        ),
         fillPaint,
       );
-      canvas.restore();
+      canvas.drawOval(
+        Rect.fromCenter(
+          center: Offset(size.width * 0.82, size.height * 0.54),
+          width: 48,
+          height: 20,
+        ),
+        accentFill,
+      );
+      canvas.drawOval(
+        Rect.fromCenter(
+          center: Offset(size.width * 0.82, size.height * 0.40),
+          width: 30,
+          height: 15,
+        ),
+        fillPaint,
+      );
+    } else {
+      // Lotus / Frangipani petals & radiating sanctuary rings
+      for (var i = 1; i <= 4; i++) {
+        canvas.drawCircle(center, i * 26.0, strokePaint);
+      }
+      final shift = ((seed % 5) - 2) * 0.08;
+      for (var i = 0; i < 6; i++) {
+        final angle = -math.pi * 0.85 + i * 0.34 + shift;
+        final petalCenter = Offset(
+          center.dx + math.cos(angle) * 42,
+          center.dy + math.sin(angle) * 42,
+        );
+        canvas.save();
+        canvas.translate(petalCenter.dx, petalCenter.dy);
+        canvas.rotate(angle);
+        canvas.drawOval(
+          Rect.fromCenter(center: Offset.zero, width: 54, height: 22),
+          i.isEven ? fillPaint : accentFill,
+        );
+        canvas.restore();
+      }
     }
 
-    // Gentle wave along bottom
+    // Soft rolling silk wave along bottom
     final wavePath = Path()
       ..moveTo(0, size.height * 0.82)
       ..quadraticBezierTo(
-        size.width * 0.35,
+        size.width * 0.34,
         size.height * 0.62,
-        size.width * 0.72,
+        size.width * 0.70,
         size.height * 0.86,
       )
       ..quadraticBezierTo(
         size.width * 0.88,
-        size.height * 0.95,
+        size.height * 0.96,
         size.width,
         size.height * 0.78,
       )
@@ -234,7 +413,7 @@ class _BotanicalPatternPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _BotanicalPatternPainter oldDelegate) {
-    return oldDelegate.seed != seed;
+  bool shouldRepaint(covariant _CategoryBotanicalPainter oldDelegate) {
+    return oldDelegate.category != category || oldDelegate.seed != seed;
   }
 }

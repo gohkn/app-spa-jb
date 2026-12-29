@@ -172,13 +172,15 @@ class _MapScreenState extends State<MapScreen> {
                     final isSelected = selectedSpa?.id == spa.id;
                     return Marker(
                       point: LatLng(spa.latitude, spa.longitude),
-                      width: isSelected ? 104 : 84,
+                      width: isSelected ? 132 : 84,
                       height: isSelected ? 46 : 38,
                       alignment: Alignment.topCenter,
                       child: GestureDetector(
                         onTap: () => _focusSpa(spa, animatePage: true),
                         child: _SpaPricePin(
-                          priceLabel: 'RM ${spa.minPriceRm}',
+                          priceLabel: isSelected
+                              ? '★ ${spa.rating.toStringAsFixed(1)} • RM ${spa.minPriceRm}'
+                              : 'RM ${spa.minPriceRm}',
                           isSelected: isSelected,
                         ),
                       ),

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../models/spa.dart';
 import '../state/spa_directory_controller.dart';
 import '../theme/app_theme.dart';
+import '../widgets/spa_artwork_banner.dart';
 import '../widgets/spa_card.dart';
 import 'spa_detail_screen.dart';
 
@@ -161,6 +162,13 @@ class _ExploreScreenState extends State<ExploreScreen> {
         final spas = controller.filteredSpas;
         final screenWidth = MediaQuery.sizeOf(context).width;
         final useGrid = screenWidth >= 720;
+        final openCount = controller.allSpas.where((s) => s.isOpenAt()).length;
+        final featuredSpas = controller.allSpas
+            .where((s) => s.rating >= 4.8)
+            .take(4)
+            .toList(growable: false);
+        final showSpotlight =
+            !controller.hasActiveFilters && featuredSpas.isNotEmpty;
 
         if (controller.isLoading) {
           return const Center(
@@ -196,81 +204,125 @@ class _ExploreScreenState extends State<ExploreScreen> {
         return SafeArea(
           child: CustomScrollView(
             slivers: [
+              // Editorial Hero Header Card
               SliverToBoxAdapter(
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
+                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Row(
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 5,
+                      Container(
+                        padding: const EdgeInsets.all(18),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(24),
+                          gradient: const LinearGradient(
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                            colors: [
+                              AppColors.emeraldDark,
+                              AppColors.emerald,
+                              Color(0xFF285F4D),
+                            ],
+                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: AppColors.emerald.withValues(alpha: 0.22),
+                              blurRadius: 16,
+                              offset: const Offset(0, 6),
                             ),
-                            decoration: BoxDecoration(
-                              color: AppColors.emeraldSoft,
-                              borderRadius: BorderRadius.circular(999),
-                            ),
-                            child: const Row(
-                              mainAxisSize: MainAxisSize.min,
+                          ],
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                Icon(
-                                  Icons.location_on_rounded,
-                                  size: 14,
-                                  color: AppColors.emerald,
+                                Flexible(
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 10,
+                                      vertical: 5,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: Colors.white.withValues(
+                                        alpha: 0.16,
+                                      ),
+                                      borderRadius: BorderRadius.circular(999),
+                                    ),
+                                    child: const Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Icon(
+                                          Icons.location_on_rounded,
+                                          size: 14,
+                                          color: AppColors.goldWarm,
+                                        ),
+                                        SizedBox(width: 4),
+                                        Flexible(
+                                          child: Text(
+                                            'Johor Bahru, MY',
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: TextStyle(
+                                              fontSize: 12,
+                                              fontWeight: FontWeight.w700,
+                                              color: Colors.white,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
                                 ),
-                                SizedBox(width: 4),
-                                Text(
-                                  'Johor Bahru, MY',
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w700,
-                                    color: AppColors.emerald,
+                                const SizedBox(width: 8),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 10,
+                                    vertical: 5,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: AppColors.goldWarm.withValues(
+                                      alpha: 0.22,
+                                    ),
+                                    borderRadius: BorderRadius.circular(999),
+                                    border: Border.all(
+                                      color: AppColors.goldWarm.withValues(
+                                        alpha: 0.45,
+                                      ),
+                                    ),
+                                  ),
+                                  child: Text(
+                                    '$openCount open now',
+                                    style: const TextStyle(
+                                      fontSize: 11.5,
+                                      fontWeight: FontWeight.w700,
+                                      color: Color(0xFFFFE5B8),
+                                    ),
                                   ),
                                 ),
                               ],
                             ),
-                          ),
-                          const Spacer(),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 5,
+                            const SizedBox(height: 14),
+                            Text(
+                              'JB Spa Guide',
+                              style: Theme.of(context).textTheme.headlineMedium
+                                  ?.copyWith(
+                                    fontWeight: FontWeight.w800,
+                                    color: Colors.white,
+                                    letterSpacing: -0.5,
+                                  ),
                             ),
-                            decoration: BoxDecoration(
-                              color: AppColors.terracottaSoft,
-                              borderRadius: BorderRadius.circular(999),
-                            ),
-                            child: Text(
-                              '${controller.allSpas.length} Sample Spots',
-                              style: const TextStyle(
-                                fontSize: 11.5,
-                                fontWeight: FontWeight.w600,
-                                color: Color(0xFF8B5832),
+                            const SizedBox(height: 5),
+                            Text(
+                              'Curated Thai sanctuaries, mineral onsens, Malay urut & late-night reflexology across 7 JB districts.',
+                              style: TextStyle(
+                                fontSize: 13,
+                                color: Colors.white.withValues(alpha: 0.86),
+                                height: 1.4,
                               ),
                             ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 12),
-                      Text(
-                        'JB Spa Guide',
-                        style: Theme.of(context).textTheme.headlineMedium
-                            ?.copyWith(
-                              fontWeight: FontWeight.w800,
-                              color: AppColors.ink,
-                              letterSpacing: -0.4,
-                            ),
-                      ),
-                      const SizedBox(height: 4),
-                      const Text(
-                        'Find Thai sanctuaries, private onsens, urut & reflexology lounges around Johor Bahru.',
-                        style: TextStyle(
-                          fontSize: 13.5,
-                          color: AppColors.muted,
-                          height: 1.35,
+                          ],
                         ),
                       ),
                       const SizedBox(height: 14),
@@ -405,17 +457,67 @@ class _ExploreScreenState extends State<ExploreScreen> {
                   ),
                 ),
               ),
+              // Editor's Picks Horizontal Spotlight (when browsing all)
+              if (showSpotlight)
+                SliverToBoxAdapter(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Padding(
+                        padding: EdgeInsets.fromLTRB(16, 12, 16, 10),
+                        child: Row(
+                          children: [
+                            Icon(
+                              Icons.auto_awesome_rounded,
+                              size: 17,
+                              color: AppColors.terracotta,
+                            ),
+                            SizedBox(width: 6),
+                            Expanded(
+                              child: Text(
+                                'Featured in Johor Bahru',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 15.5,
+                                  fontWeight: FontWeight.w800,
+                                  color: AppColors.ink,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      SizedBox(
+                        height: 222,
+                        child: ListView.separated(
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          scrollDirection: Axis.horizontal,
+                          itemCount: featuredSpas.length,
+                          separatorBuilder: (_, _) => const SizedBox(width: 12),
+                          itemBuilder: (context, index) {
+                            final spa = featuredSpas[index];
+                            return _SpotlightSpaCard(
+                              spa: spa,
+                              onTap: () => _openSpaDetail(spa),
+                            );
+                          },
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               // Results Summary Row
               SliverToBoxAdapter(
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 10),
+                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
                         '${spas.length} ${spas.length == 1 ? 'spa' : 'spas'} found',
                         style: const TextStyle(
-                          fontSize: 13,
+                          fontSize: 13.5,
                           fontWeight: FontWeight.w700,
                           color: AppColors.muted,
                         ),
@@ -555,6 +657,87 @@ class _ExploreScreenState extends State<ExploreScreen> {
           ),
         );
       },
+    );
+  }
+}
+
+class _SpotlightSpaCard extends StatelessWidget {
+  const _SpotlightSpaCard({required this.spa, required this.onTap});
+
+  final Spa spa;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 268,
+      child: Card(
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SpaArtworkBanner(spa: spa, height: 118, showFeaturedRibbon: true),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(13, 11, 13, 12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      spa.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 14.5,
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.ink,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      spa.neighborhood,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: AppColors.muted,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          'From RM ${spa.minPriceRm}',
+                          style: const TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w800,
+                            color: AppColors.emerald,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Flexible(
+                          child: Text(
+                            spa.highlights.first,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.terracotta,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

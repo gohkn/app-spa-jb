@@ -3,22 +3,24 @@ import 'package:material_ui/material_ui.dart';
 class AppColors {
   AppColors._();
 
-  static const Color emerald = Color(0xFF1B4D3E);
-  static const Color emeraldDark = Color(0xFF12362B);
-  static const Color emeraldSoft = Color(0xFFE9F2EE);
-  static const Color terracotta = Color(0xFFC48B5A);
-  static const Color terracottaSoft = Color(0xFFF8EDE3);
-  static const Color linen = Color(0xFFFAF8F5);
+  static const Color emerald = Color(0xFF17493B);
+  static const Color emeraldDark = Color(0xFF0E2F26);
+  static const Color emeraldSoft = Color(0xFFE7F2ED);
+  static const Color sageMist = Color(0xFFF1F6F3);
+  static const Color terracotta = Color(0xFFC48352);
+  static const Color terracottaSoft = Color(0xFFF9ECE2);
+  static const Color goldWarm = Color(0xFFD8A45B);
+  static const Color linen = Color(0xFFF9F6F0);
   static const Color surfaceCard = Color(0xFFFFFFFF);
-  static const Color border = Color(0xFFE7E0D5);
-  static const Color ink = Color(0xFF1D2421);
-  static const Color muted = Color(0xFF5D6B64);
-  static const Color openGreen = Color(0xFF1F7A4D);
-  static const Color openGreenSoft = Color(0xFFE4F4EC);
-  static const Color closedSlate = Color(0xFF6B726E);
-  static const Color closedSlateSoft = Color(0xFFEDEFEE);
-  static const Color starAmber = Color(0xFFE09F24);
-  static const Color heartRose = Color(0xFFD14B62);
+  static const Color border = Color(0xFFE5DDD0);
+  static const Color ink = Color(0xFF19211E);
+  static const Color muted = Color(0xFF5D6C65);
+  static const Color openGreen = Color(0xFF1B7A4B);
+  static const Color openGreenSoft = Color(0xFFE3F5EB);
+  static const Color closedSlate = Color(0xFF67706B);
+  static const Color closedSlateSoft = Color(0xFFECEFEE);
+  static const Color starAmber = Color(0xFFE3A018);
+  static const Color heartRose = Color(0xFFD64560);
 }
 
 class AppTheme {
@@ -49,14 +51,15 @@ class AppTheme {
         elevation: 0,
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(22),
           side: const BorderSide(color: AppColors.border, width: 1),
         ),
       ),
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: AppColors.surfaceCard,
         indicatorColor: AppColors.emeraldSoft,
-        elevation: 3,
+        height: 70,
+        elevation: 4,
         surfaceTintColor: Colors.transparent,
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
           final selected = states.contains(WidgetState.selected);
@@ -92,15 +95,15 @@ class AppTheme {
           vertical: 14,
         ),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(18),
           borderSide: const BorderSide(color: AppColors.border),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(18),
           borderSide: const BorderSide(color: AppColors.border),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(18),
           borderSide: const BorderSide(color: AppColors.emerald, width: 1.5),
         ),
       ),
