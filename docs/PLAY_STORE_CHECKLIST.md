@@ -10,9 +10,11 @@ This checklist tracks what is already verified in the codebase and the remaining
 - **Verified Venue Directory:** Replaced synthetic sample data with verified Johor Bahru spa venues and safe fallbacks (`Directions`, `Call`, `Website`, `WhatsApp`, `On Map`).
 - **Live Currency Clarity:** Bidirectional `MYR ⇄ SGD` and `SGD ⇄ MYR` reference rates with timestamps and indicative-rate disclaimer.
 
+- **Cute Tiger Mascot Icons & Store Graphics:** Android adaptive/legacy `mipmap-*/ic_launcher*.png` icons, `docs/play-store/app_icon_512.png` (`512x512` PNG), and `docs/play-store/feature_graphic_1024x500.png` (`1024x500` RGB PNG without alpha) are already generated and verified.
+
 ## Remaining Store & Signing Steps
-1. **Final App Logo & Store Graphics**
-   - Pick your final logo concept and generate `mipmap-*/ic_launcher.png` Android adaptive/legacy icons, a `512 x 512` PNG Play Store icon (max 1024 KB), a `1024 x 500` feature graphic (no alpha transparency), and phone screenshots.
+1. **Phone Screenshots for Store Listing**
+   - Capture at least 2–4 clean Android phone screenshots (Explore, Causeway & Tuas + MYR/SGD Converter, Map, Spa Detail) for your Play Store listing gallery.
 2. **Upload Keystore & Signed `.aab` Bundle**
    - Generate an upload keystore (`keytool -genkey -v -keystore upload-keystore.jks -keyalg RSA -keysize 2048 -validity 10000 -alias upload`).
    - Add `android/key.properties` locally (from `android/key.properties.example`) or set GitHub Actions secrets (`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_PASSWORD`, `ANDROID_KEY_ALIAS`) so CI signs `app-release.aab` automatically.

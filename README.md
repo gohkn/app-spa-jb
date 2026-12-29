@@ -113,6 +113,6 @@ flutter build appbundle --release
 
 ## Suggested Next Steps
 
-1. **Apply Your Approved Logo**: Convert your chosen logo concept into `mipmap-*/ic_launcher.png` Android icons and Play Store listing assets (`512x512` icon + `1024x500` feature graphic).
-2. **Host Privacy Policy & Start Closed Testing**: Publish `docs/privacy-policy.html` (e.g. via GitHub Pages) and upload your signed `.aab` to Google Play **Closed testing** for 12+ testers.
-3. **Configure Google Places API Key (Optional)**: Pass `--dart-define=GOOGLE_PLACES_API_KEY=...` for live Google photos & hours across JB.
+1. **Add Play Store Signing & Phone Screenshots**: Configure your upload keystore (`android/key.properties` or GitHub Secrets) and capture 2–4 phone screenshots alongside [`docs/play-store/`](docs/play-store/) graphics.
+2. **Host Privacy Policy & Start Closed Testing**: Publish `docs/privacy-policy.html` (e.g. via GitHub Pages) and upload your signed `.aab` to Google Play **Closed testing** for 12+ testers over 14 consecutive days (for new personal Play Console accounts).
+3. **Configure Google Places API Key (Optional)**: Pass `--dart-define=GOOGLE_PLACES_API_KEY=...` (or add GitHub secret `GOOGLE_PLACES_API_KEY`) for live Google photos & hours across JB.
