@@ -50,5 +50,6 @@ app.*.map.json
 # Environment & Secret files
 .env
 .env.*
+config/dart_defines.json
 *.pem
 *.p12

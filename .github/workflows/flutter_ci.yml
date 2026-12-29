@@ -1,4 +1,4 @@
-name: Android CI
+name: JB SPALAH CI/CD
 
 permissions:
   contents: read
@@ -6,12 +6,28 @@ permissions:
 on:
   push:
     branches: [main]
+    tags: ['v*']
   pull_request:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      build_type:
+        description: Android APK build target
+        required: true
+        default: both
+        type: choice
+        options:
+          - both
+          - release
+          - debug
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build_and_test:
+    name: Format, Analyze, Test & Build APK
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -22,6 +38,7 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+          cache: gradle
 
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
@@ -39,13 +56,66 @@ jobs:
         run: flutter analyze
 
       - name: Run unit and widget tests
-        run: flutter test
+        run: flutter test -r expanded
 
       - name: Build debug APK
-        run: flutter build apk --debug
+        if: ${{ inputs.build_type != 'release' }}
+        env:
+          GOOGLE_PLACES_API_KEY: ${{ secrets.GOOGLE_PLACES_API_KEY }}
+        run: |
+          if [ -n "$GOOGLE_PLACES_API_KEY" ]; then
+            flutter build apk --debug --dart-define=GOOGLE_PLACES_API_KEY="$GOOGLE_PLACES_API_KEY"
+          else
+            flutter build apk --debug
+          fi
 
       - name: Upload debug APK artifact
+        if: ${{ inputs.build_type != 'release' }}
         uses: actions/upload-artifact@v4
         with:
-          name: jb-spa-guide-debug-apk
+          name: jb-spalah-debug-apk
           path: build/app/outputs/flutter-apk/app-debug.apk
+          retention-days: 14
+
+      - name: Build release APK for app testing
+        if: ${{ github.event_name != 'pull_request' && inputs.build_type != 'debug' }}
+        env:
+          GOOGLE_PLACES_API_KEY: ${{ secrets.GOOGLE_PLACES_API_KEY }}
+        run: |
+          if [ -n "$GOOGLE_PLACES_API_KEY" ]; then
+            flutter build apk --release --dart-define=GOOGLE_PLACES_API_KEY="$GOOGLE_PLACES_API_KEY"
+          else
+            flutter build apk --release
+          fi
+
+      - name: Upload release APK artifact
+        if: ${{ github.event_name != 'pull_request' && inputs.build_type != 'debug' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: jb-spalah-release-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
+          retention-days: 30
+
+  publish_tag_release:
+    name: Publish GitHub Release APK
+    if: ${{ startsWith(github.ref, 'refs/tags/v') && github.event_name == 'push' }}
+    needs: build_and_test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download release APK artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: jb-spalah-release-apk
+          path: dist
+
+      - name: Create GitHub Release with APK
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" \
+            "dist/app-release.apk#JB-SPALAH-${GITHUB_REF_NAME}.apk" \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "JB SPALAH ${GITHUB_REF_NAME}" \
+            --generate-notes
