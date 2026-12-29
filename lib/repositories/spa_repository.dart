@@ -4,12 +4,14 @@ import 'package:flutter/services.dart';
 
 import '../models/spa.dart';
 
-/// Abstraction for loading Johor Bahru spa listings.
-///
-/// Swap [LocalSpaRepository] for a REST API or Google Places implementation
-/// without changing UI or controller code.
+/// Abstraction for loading Johor Bahru spa listings and resolving place photos.
 abstract class SpaRepository {
   Future<List<Spa>> fetchSpas();
+
+  Future<String?> resolvePhotoUrl(
+    String photoResourceName, {
+    int maxWidthPx = 900,
+  }) async => null;
 }
 
 class LocalSpaRepository implements SpaRepository {
@@ -30,4 +32,10 @@ class LocalSpaRepository implements SpaRepository {
         .map((entry) => Spa.fromJson(entry as Map<String, dynamic>))
         .toList(growable: false);
   }
+
+  @override
+  Future<String?> resolvePhotoUrl(
+    String photoResourceName, {
+    int maxWidthPx = 900,
+  }) async => null;
 }

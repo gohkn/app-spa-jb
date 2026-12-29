@@ -45,6 +45,8 @@ class SpaDirectoryController extends ChangeNotifier {
 
   List<Spa> _allSpas = const [];
   final Set<String> _favoriteIds = <String>{};
+  final Map<String, String> _sessionPhotoUrls = <String, String>{};
+  final Set<String> _inFlightPhotoKeys = <String>{};
 
   bool _isLoading = true;
   String? _errorMessage;
@@ -62,6 +64,44 @@ class SpaDirectoryController extends ChangeNotifier {
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
   List<Spa> get allSpas => _allSpas;
+
+  String? resolvedPhotoUrlFor(Spa spa) {
+    if (spa.imageUrl != null) return spa.imageUrl;
+    final resource = spa.photoResourceName;
+    if (resource == null) return null;
+    return _sessionPhotoUrls[resource];
+  }
+
+  String? resolvedPhotoUrlForResource(String photoResourceName) {
+    return _sessionPhotoUrls[photoResourceName];
+  }
+
+  void ensurePhotoLoaded(Spa spa) {
+    final resource = spa.photoResourceName;
+    if (resource != null) {
+      ensurePhotoResourceLoaded(resource);
+    }
+  }
+
+  void ensurePhotoResourceLoaded(String photoResourceName) {
+    if (_sessionPhotoUrls.containsKey(photoResourceName) ||
+        _inFlightPhotoKeys.contains(photoResourceName)) {
+      return;
+    }
+    _inFlightPhotoKeys.add(photoResourceName);
+    _repository
+        .resolvePhotoUrl(photoResourceName)
+        .then((resolved) {
+          _inFlightPhotoKeys.remove(photoResourceName);
+          if (resolved != null) {
+            _sessionPhotoUrls[photoResourceName] = resolved;
+            notifyListeners();
+          }
+        })
+        .catchError((_) {
+          _inFlightPhotoKeys.remove(photoResourceName);
+        });
+  }
 
   String get searchQuery => _searchQuery;
   String get selectedArea => _selectedArea;

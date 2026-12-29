@@ -1,9 +1,14 @@
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:jb_spa_finder/app.dart';
 import 'package:jb_spa_finder/models/spa.dart';
+import 'package:jb_spa_finder/repositories/google_places_spa_repository.dart';
 import 'package:jb_spa_finder/repositories/spa_repository.dart';
 import 'package:jb_spa_finder/state/spa_directory_controller.dart';
 
@@ -14,6 +19,12 @@ class _InMemorySpaRepository implements SpaRepository {
 
   @override
   Future<List<Spa>> fetchSpas() async => _spas;
+
+  @override
+  Future<String?> resolvePhotoUrl(
+    String photoResourceName, {
+    int maxWidthPx = 900,
+  }) async => null;
 }
 
 void main() {
@@ -280,4 +291,170 @@ void main() {
       expect(find.text('Est. RM 128'), findsOneWidget);
     });
   });
+
+  group('GooglePlacesSpaRepository', () {
+    test(
+      'parses Places API (New) listings, photos, and attributions',
+      () async {
+        final client = MockClient((request) async {
+          expect(
+            request.url.toString(),
+            'https://places.googleapis.com/v1/places:searchText',
+          );
+          expect(request.headers['X-Goog-Api-Key'], 'test-places-key');
+          expect(request.headers['X-Goog-FieldMask'], isNotEmpty);
+
+          return http.Response(
+            jsonEncode({
+              'places': [
+                {
+                  'id': 'place_jb_1',
+                  'displayName': {'text': 'Austin Botanical Spa'},
+                  'formattedAddress': '12 Jalan Austin Heights 8/4, Taman Mount Austin, 81100 Johor Bahru',
+                  'location': {'latitude': 1.5632, 'longitude': 103.7768},
+                  'rating': 4.9,
+                  'userRatingCount': 312,
+                  'priceLevel': 'PRICE_LEVEL_MODERATE',
+                  'regularOpeningHours': {'openNow': true},
+                  'nationalPhoneNumber': '07-350 1234',
+                  'googleMapsUri': 'https://maps.google.com/?cid=12345',
+                  'primaryTypeDisplayName': {'text': 'Day Spa'},
+                  'editorialSummary': {
+                    'text': 'Calm botanical retreat in Mount Austin.',
+                  },
+                  'photos': [
+                    {
+                      'name': 'places/place_jb_1/photos/ref_abc',
+                      'authorAttributions': [
+                        {'displayName': 'Aisyah Rahman'},
+                      ],
+                    },
+                  ],
+                },
+              ],
+            }),
+            200,
+          );
+        });
+
+        final repo = GooglePlacesSpaRepository(
+          apiKey: 'test-places-key',
+          client: client,
+        );
+        final spas = await repo.fetchSpas();
+
+        expect(spas, hasLength(1));
+        final spa = spas.first;
+        expect(spa.name, 'Austin Botanical Spa');
+        expect(spa.area, 'Mount Austin');
+        expect(spa.isFromGooglePlaces, isTrue);
+        expect(spa.liveOpenNow, isTrue);
+        expect(spa.isOpenAt(), isTrue);
+        expect(spa.photoResourceName, 'places/place_jb_1/photos/ref_abc');
+        expect(spa.photoAttribution, 'Aisyah Rahman');
+        expect(spa.googleMapsUri, 'https://maps.google.com/?cid=12345');
+      },
+    );
+
+    test('resolvePhotoUrl uses header auth and validates HTTPS URLs', () async {
+      final client = MockClient((request) async {
+        expect(request.headers['X-Goog-Api-Key'], 'test-places-key');
+        expect(request.url.queryParameters['skipHttpRedirect'], 'true');
+        expect(request.url.queryParameters.containsKey('key'), isFalse);
+
+        if (request.url.path.contains('insecure_ref')) {
+          return http.Response(
+            jsonEncode({'photoUri': 'http://example.com/photo.jpg'}),
+            200,
+          );
+        }
+
+        return http.Response(
+          jsonEncode({
+            'photoUri':
+                'https://lh3.googleusercontent.com/p/sample-spa-photo=s900',
+          }),
+          200,
+        );
+      });
+
+      final repo = GooglePlacesSpaRepository(
+        apiKey: 'test-places-key',
+        client: client,
+      );
+
+      final resolved = await repo.resolvePhotoUrl(
+        'places/place_jb_1/photos/ref_abc',
+      );
+      expect(
+        resolved,
+        'https://lh3.googleusercontent.com/p/sample-spa-photo=s900',
+      );
+
+      final rejectedInsecure = await repo.resolvePhotoUrl(
+        'places/place_jb_1/photos/insecure_ref',
+      );
+      expect(rejectedInsecure, isNull);
+
+      final rejectedInvalidResource = await repo.resolvePhotoUrl('../invalid');
+      expect(rejectedInvalidResource, isNull);
+    });
+
+    test(
+      'falls back cleanly when API key is empty or request fails with 403',
+      () async {
+        final seedClient = MockClient(
+          (_) async => http.Response(
+            jsonEncode({
+              'places': [
+                {
+                  'id': 'seed_1',
+                  'displayName': {'text': 'Seed Sanctuary'},
+                  'formattedAddress': 'Johor Bahru',
+                  'location': {'latitude': 1.49, 'longitude': 103.74},
+                },
+              ],
+            }),
+            200,
+          ),
+        );
+        final fallbackList = await GooglePlacesSpaRepository(
+          apiKey: 'seed-key',
+          client: seedClient,
+        ).fetchSpas();
+        final fallbackRepo = _StaticSpaRepository(fallbackList);
+
+        final emptyKeyResult = await GooglePlacesSpaRepository(
+          apiKey: '',
+          fallbackRepository: fallbackRepo,
+        ).fetchSpas();
+        expect(emptyKeyResult.single.id, 'seed_1');
+
+        final errorClient = MockClient(
+          (_) async => http.Response('{"error": "forbidden"}', 403),
+        );
+        final forbiddenResult = await GooglePlacesSpaRepository(
+          apiKey: 'bad-key',
+          client: errorClient,
+          fallbackRepository: fallbackRepo,
+        ).fetchSpas();
+        expect(forbiddenResult.single.id, 'seed_1');
+      },
+    );
+  });
+}
+
+class _StaticSpaRepository implements SpaRepository {
+  const _StaticSpaRepository(this.spas);
+
+  final List<Spa> spas;
+
+  @override
+  Future<List<Spa>> fetchSpas() async => spas;
+
+  @override
+  Future<String?> resolvePhotoUrl(
+    String photoResourceName, {
+    int maxWidthPx = 900,
+  }) async => null;
 }

@@ -497,8 +497,18 @@ class _ExploreScreenState extends State<ExploreScreen> {
                           separatorBuilder: (_, _) => const SizedBox(width: 12),
                           itemBuilder: (context, index) {
                             final spa = featuredSpas[index];
+                            final photoUrl = controller.resolvedPhotoUrlFor(
+                              spa,
+                            );
+                            if (spa.photoResourceName != null &&
+                                photoUrl == null) {
+                              WidgetsBinding.instance.addPostFrameCallback((_) {
+                                controller.ensurePhotoLoaded(spa);
+                              });
+                            }
                             return _SpotlightSpaCard(
                               spa: spa,
+                              imageUrl: photoUrl,
                               onTap: () => _openSpaDetail(spa),
                             );
                           },
@@ -597,16 +607,33 @@ class _ExploreScreenState extends State<ExploreScreen> {
                     separatorBuilder: (_, _) => const SizedBox(height: 14),
                     itemBuilder: (context, rowIndex) {
                       final left = spas[rowIndex * 2];
+                      final leftPhoto = controller.resolvedPhotoUrlFor(left);
+                      if (left.photoResourceName != null && leftPhoto == null) {
+                        WidgetsBinding.instance.addPostFrameCallback((_) {
+                          controller.ensurePhotoLoaded(left);
+                        });
+                      }
                       final rightIndex = rowIndex * 2 + 1;
                       final right = rightIndex < spas.length
                           ? spas[rightIndex]
                           : null;
+                      final rightPhoto = right != null
+                          ? controller.resolvedPhotoUrlFor(right)
+                          : null;
+                      if (right != null &&
+                          right.photoResourceName != null &&
+                          rightPhoto == null) {
+                        WidgetsBinding.instance.addPostFrameCallback((_) {
+                          controller.ensurePhotoLoaded(right);
+                        });
+                      }
                       return Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Expanded(
                             child: SpaCard(
                               spa: left,
+                              imageUrl: leftPhoto,
                               isFavorite: controller.isFavorite(left.id),
                               onTap: () => _openSpaDetail(left),
                               onToggleFavorite: () =>
@@ -621,6 +648,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                                 ? const SizedBox.shrink()
                                 : SpaCard(
                                     spa: right,
+                                    imageUrl: rightPhoto,
                                     isFavorite: controller.isFavorite(right.id),
                                     onTap: () => _openSpaDetail(right),
                                     onToggleFavorite: () =>
@@ -642,8 +670,15 @@ class _ExploreScreenState extends State<ExploreScreen> {
                     separatorBuilder: (_, _) => const SizedBox(height: 14),
                     itemBuilder: (context, index) {
                       final spa = spas[index];
+                      final photoUrl = controller.resolvedPhotoUrlFor(spa);
+                      if (spa.photoResourceName != null && photoUrl == null) {
+                        WidgetsBinding.instance.addPostFrameCallback((_) {
+                          controller.ensurePhotoLoaded(spa);
+                        });
+                      }
                       return SpaCard(
                         spa: spa,
+                        imageUrl: photoUrl,
                         isFavorite: controller.isFavorite(spa.id),
                         onTap: () => _openSpaDetail(spa),
                         onToggleFavorite: () =>
@@ -662,10 +697,15 @@ class _ExploreScreenState extends State<ExploreScreen> {
 }
 
 class _SpotlightSpaCard extends StatelessWidget {
-  const _SpotlightSpaCard({required this.spa, required this.onTap});
+  const _SpotlightSpaCard({
+    required this.spa,
+    required this.onTap,
+    this.imageUrl,
+  });
 
   final Spa spa;
   final VoidCallback onTap;
+  final String? imageUrl;
 
   @override
   Widget build(BuildContext context) {
@@ -678,7 +718,12 @@ class _SpotlightSpaCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              SpaArtworkBanner(spa: spa, height: 118, showFeaturedRibbon: true),
+              SpaArtworkBanner(
+                spa: spa,
+                imageUrl: imageUrl,
+                height: 118,
+                showFeaturedRibbon: true,
+              ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(13, 11, 13, 12),
                 child: Column(

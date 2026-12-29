@@ -7,10 +7,18 @@ class ExternalLinks {
   ExternalLinks._();
 
   static Future<void> openDirections(BuildContext context, Spa spa) async {
-    final mapsUri = Uri.https('www.google.com', '/maps/search/', {
-      'api': '1',
-      'query': '${spa.latitude},${spa.longitude}',
-    });
+    final directUri = spa.googleMapsUri != null
+        ? Uri.tryParse(spa.googleMapsUri!)
+        : null;
+    final mapsUri =
+        (directUri != null &&
+            directUri.scheme == 'https' &&
+            directUri.host.isNotEmpty)
+        ? directUri
+        : Uri.https('www.google.com', '/maps/search/', {
+            'api': '1',
+            'query': '${spa.latitude},${spa.longitude}',
+          });
     await _launchOrNotify(
       context,
       mapsUri,

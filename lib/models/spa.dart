@@ -57,6 +57,13 @@ class Spa {
     required this.whatsapp,
     required this.accentHex,
     required this.services,
+    this.imageUrl,
+    this.photoResourceName,
+    this.photoResourceNames = const [],
+    this.photoAttribution,
+    this.googleMapsUri,
+    this.liveOpenNow,
+    this.isFromGooglePlaces = false,
   });
 
   final String id;
@@ -80,8 +87,24 @@ class Spa {
   final String whatsapp;
   final String accentHex;
   final List<SpaServiceItem> services;
+  final String? imageUrl;
+  final String? photoResourceName;
+  final List<String> photoResourceNames;
+  final String? photoAttribution;
+  final String? googleMapsUri;
+  final bool? liveOpenNow;
+  final bool isFromGooglePlaces;
 
   static final RegExp _hexColorPattern = RegExp(r'^#?[0-9A-Fa-f]{6}$');
+
+  static String? sanitizeHttpsUrl(String? raw) {
+    if (raw == null || raw.trim().isEmpty) return null;
+    final parsed = Uri.tryParse(raw.trim());
+    if (parsed == null || parsed.scheme != 'https' || parsed.host.isEmpty) {
+      return null;
+    }
+    return parsed.toString();
+  }
 
   Color get accentColor {
     if (!_hexColorPattern.hasMatch(accentHex)) {
@@ -93,9 +116,19 @@ class Spa {
     return Color(0xFF000000 | value);
   }
 
-  String get priceRangeLabel => 'RM $minPriceRm – RM $maxPriceRm';
+  String get priceRangeLabel {
+    if (minPriceRm <= 0 && maxPriceRm <= 0) {
+      return priceTier;
+    }
+    return 'RM $minPriceRm – RM $maxPriceRm';
+  }
 
-  String get hoursLabel => '$openTime – ${_displayCloseTime(closeTime)}';
+  String get hoursLabel {
+    if (openTime.isEmpty || closeTime.isEmpty) {
+      return liveOpenNow == true ? 'Open now' : 'See hours on Maps';
+    }
+    return '$openTime – ${_displayCloseTime(closeTime)}';
+  }
 
   static String _displayCloseTime(String close) {
     if (close == '00:00') return '12:00 AM';
@@ -103,16 +136,21 @@ class Spa {
   }
 
   /// Checks whether the spa is open at [now] (defaults to local time).
-  /// Supports overnight closing times like "00:00", "01:00", or "02:00".
+  /// Prefers [liveOpenNow] when provided by Google Places, otherwise falls back
+  /// to local schedule comparison including overnight hours (e.g., 11:00–02:00).
   bool isOpenAt([DateTime? now]) {
+    if (now == null && liveOpenNow != null) {
+      return liveOpenNow!;
+    }
     final current = now ?? DateTime.now();
     final openMinutes = _parseMinutes(openTime);
     final closeMinutes = _parseMinutes(closeTime);
-    if (openMinutes == null || closeMinutes == null) return true;
+    if (openMinutes == null || closeMinutes == null) {
+      return liveOpenNow ?? true;
+    }
 
     final nowMinutes = current.hour * 60 + current.minute;
     if (closeMinutes <= openMinutes) {
-      // Overnight schedule (e.g., 11:00 to 00:00 or 02:00)
       return nowMinutes >= openMinutes || nowMinutes < closeMinutes;
     }
     return nowMinutes >= openMinutes && nowMinutes < closeMinutes;
@@ -179,6 +217,9 @@ class Spa {
       whatsapp: json['whatsapp'] as String,
       accentHex: _hexColorPattern.hasMatch(rawHex) ? rawHex : '#17493B',
       services: rawServices,
+      imageUrl: sanitizeHttpsUrl(json['imageUrl'] as String?),
+      photoAttribution: json['photoAttribution'] as String?,
+      googleMapsUri: sanitizeHttpsUrl(json['googleMapsUri'] as String?),
     );
   }
 }

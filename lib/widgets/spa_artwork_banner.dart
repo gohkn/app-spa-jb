@@ -9,6 +9,7 @@ class SpaArtworkBanner extends StatelessWidget {
   const SpaArtworkBanner({
     super.key,
     required this.spa,
+    this.imageUrl,
     this.height = 152,
     this.borderRadius = const BorderRadius.vertical(top: Radius.circular(22)),
     this.topTrailing,
@@ -17,6 +18,7 @@ class SpaArtworkBanner extends StatelessWidget {
   });
 
   final Spa spa;
+  final String? imageUrl;
   final double height;
   final BorderRadius borderRadius;
   final Widget? topTrailing;
@@ -29,6 +31,7 @@ class SpaArtworkBanner extends StatelessWidget {
     final darker = Color.lerp(baseColor, Colors.black, 0.34) ?? baseColor;
     final warmGlow =
         Color.lerp(baseColor, AppColors.goldWarm, 0.42) ?? baseColor;
+    final safeImageUrl = Spa.sanitizeHttpsUrl(imageUrl ?? spa.imageUrl);
 
     return ClipRRect(
       borderRadius: borderRadius,
@@ -67,6 +70,20 @@ class SpaArtworkBanner extends StatelessWidget {
                 seed: spa.id.hashCode,
               ),
             ),
+            if (safeImageUrl != null)
+              Image.network(
+                safeImageUrl,
+                fit: BoxFit.cover,
+                errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
+                  if (wasSynchronouslyLoaded) return child;
+                  return AnimatedOpacity(
+                    opacity: frame == null ? 0.0 : 1.0,
+                    duration: const Duration(milliseconds: 260),
+                    child: child,
+                  );
+                },
+              ),
             // Bottom legibility scrim
             DecoratedBox(
               decoration: BoxDecoration(

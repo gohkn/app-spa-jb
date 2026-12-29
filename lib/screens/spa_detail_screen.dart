@@ -55,6 +55,12 @@ class _SpaDetailScreenState extends State<SpaDetailScreen> {
       builder: (context, _) {
         final isFavorite = widget.controller.isFavorite(spa.id);
         final isOpen = spa.isOpenAt();
+        final heroPhotoUrl = widget.controller.resolvedPhotoUrlFor(spa);
+        if (spa.photoResourceName != null && heroPhotoUrl == null) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            widget.controller.ensurePhotoLoaded(spa);
+          });
+        }
 
         return Scaffold(
           body: CustomScrollView(
@@ -103,6 +109,7 @@ class _SpaDetailScreenState extends State<SpaDetailScreen> {
                 flexibleSpace: FlexibleSpaceBar(
                   background: SpaArtworkBanner(
                     spa: spa,
+                    imageUrl: heroPhotoUrl,
                     height: 240,
                     borderRadius: BorderRadius.zero,
                     showAreaBadge: true,
@@ -345,6 +352,106 @@ class _SpaDetailScreenState extends State<SpaDetailScreen> {
                         );
                       }).toList(),
                     ),
+                    if (spa.isFromGooglePlaces ||
+                        spa.photoAttribution != null) ...[
+                      const SizedBox(height: 16),
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 10,
+                        ),
+                        decoration: BoxDecoration(
+                          color: theme.colorScheme.surfaceContainerLowest,
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(
+                            color: theme.colorScheme.outlineVariant,
+                          ),
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(
+                              Icons.photo_camera_outlined,
+                              size: 16,
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                spa.photoAttribution != null &&
+                                        spa.photoAttribution!.isNotEmpty
+                                    ? 'Photo by ${spa.photoAttribution} • Google'
+                                    : 'Listing & photos via Google Places',
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: theme.colorScheme.onSurfaceVariant,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                                overflow: TextOverflow.ellipsis,
+                                maxLines: 2,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                    if (spa.photoResourceNames.isNotEmpty) ...[
+                      const SizedBox(height: 20),
+                      Text(
+                        'Photos from Google',
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.ink,
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      SizedBox(
+                        height: 92,
+                        child: ListView.separated(
+                          scrollDirection: Axis.horizontal,
+                          itemCount: spa.photoResourceNames.length,
+                          separatorBuilder: (_, _) => const SizedBox(width: 10),
+                          itemBuilder: (context, index) {
+                            final resourceName = spa.photoResourceNames[index];
+                            final url = widget.controller
+                                .resolvedPhotoUrlForResource(resourceName);
+                            if (url == null) {
+                              WidgetsBinding.instance.addPostFrameCallback((_) {
+                                widget.controller.ensurePhotoResourceLoaded(
+                                  resourceName,
+                                );
+                              });
+                            }
+                            return ClipRRect(
+                              borderRadius: BorderRadius.circular(14),
+                              child: Container(
+                                width: 132,
+                                height: 92,
+                                color: spa.accentColor.withValues(alpha: 0.14),
+                                child: url != null
+                                    ? Image.network(
+                                        url,
+                                        width: 132,
+                                        height: 92,
+                                        fit: BoxFit.cover,
+                                        errorBuilder: (_, _, _) => Center(
+                                          child: Icon(
+                                            Icons.broken_image_outlined,
+                                            color: spa.accentColor,
+                                          ),
+                                        ),
+                                      )
+                                    : Center(
+                                        child: Icon(
+                                          Icons.photo_outlined,
+                                          color: spa.accentColor,
+                                        ),
+                                      ),
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+                    ],
                     const SizedBox(height: 22),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,

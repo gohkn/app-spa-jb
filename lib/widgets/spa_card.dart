@@ -12,6 +12,7 @@ class SpaCard extends StatelessWidget {
     required this.onTap,
     required this.onToggleFavorite,
     required this.onLocateOnMap,
+    this.imageUrl,
   });
 
   final Spa spa;
@@ -19,6 +20,7 @@ class SpaCard extends StatelessWidget {
   final VoidCallback onTap;
   final VoidCallback onToggleFavorite;
   final VoidCallback onLocateOnMap;
+  final String? imageUrl;
 
   @override
   Widget build(BuildContext context) {
@@ -34,6 +36,7 @@ class SpaCard extends StatelessWidget {
           children: [
             SpaArtworkBanner(
               spa: spa,
+              imageUrl: imageUrl,
               height: 142,
               showFeaturedRibbon: true,
               topTrailing: _FavoritePillButton(

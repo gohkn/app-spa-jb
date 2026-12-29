@@ -173,8 +173,15 @@ class FavoritesScreen extends StatelessWidget {
                     }
 
                     final spa = favorites[index - 1];
+                    final photoUrl = controller.resolvedPhotoUrlFor(spa);
+                    if (spa.photoResourceName != null && photoUrl == null) {
+                      WidgetsBinding.instance.addPostFrameCallback((_) {
+                        controller.ensurePhotoLoaded(spa);
+                      });
+                    }
                     return SpaCard(
                       spa: spa,
+                      imageUrl: photoUrl,
                       isFavorite: true,
                       onTap: () => _openDetail(context, spa),
                       onToggleFavorite: () => _removeWithUndo(context, spa),

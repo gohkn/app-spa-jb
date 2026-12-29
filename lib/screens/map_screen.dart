@@ -293,10 +293,17 @@ class _MapScreenState extends State<MapScreen> {
                   itemBuilder: (context, index) {
                     final spa = spas[index];
                     final isFavorite = widget.controller.isFavorite(spa.id);
+                    final photoUrl = widget.controller.resolvedPhotoUrlFor(spa);
+                    if (spa.photoResourceName != null && photoUrl == null) {
+                      WidgetsBinding.instance.addPostFrameCallback((_) {
+                        widget.controller.ensurePhotoLoaded(spa);
+                      });
+                    }
                     return Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 6),
                       child: _MapSpaPreviewCard(
                         spa: spa,
+                        imageUrl: photoUrl,
                         isFavorite: isFavorite,
                         onToggleFavorite: () =>
                             widget.controller.toggleFavorite(spa.id),
@@ -412,6 +419,7 @@ class _MapSpaPreviewCard extends StatelessWidget {
     required this.onToggleFavorite,
     required this.onDirections,
     required this.onOpenDetails,
+    this.imageUrl,
   });
 
   final Spa spa;
@@ -419,10 +427,12 @@ class _MapSpaPreviewCard extends StatelessWidget {
   final VoidCallback onToggleFavorite;
   final VoidCallback onDirections;
   final VoidCallback onOpenDetails;
+  final String? imageUrl;
 
   @override
   Widget build(BuildContext context) {
     final isOpen = spa.isOpenAt();
+    final safeImageUrl = Spa.sanitizeHttpsUrl(imageUrl ?? spa.imageUrl);
 
     return Material(
       elevation: 5,
@@ -443,17 +453,27 @@ class _MapSpaPreviewCard extends StatelessWidget {
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Container(
-                    width: 44,
-                    height: 44,
-                    decoration: BoxDecoration(
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(12),
+                    child: Container(
+                      width: 46,
+                      height: 46,
                       color: spa.accentColor,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: const Icon(
-                      Icons.spa_rounded,
-                      color: Colors.white,
-                      size: 22,
+                      child: safeImageUrl != null
+                          ? Image.network(
+                              safeImageUrl,
+                              fit: BoxFit.cover,
+                              errorBuilder: (_, _, _) => const Icon(
+                                Icons.spa_rounded,
+                                color: Colors.white,
+                                size: 22,
+                              ),
+                            )
+                          : const Icon(
+                              Icons.spa_rounded,
+                              color: Colors.white,
+                              size: 22,
+                            ),
                     ),
                   ),
                   const SizedBox(width: 11),
