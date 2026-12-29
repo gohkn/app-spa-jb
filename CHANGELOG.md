@@ -2,6 +2,12 @@
 
 All notable changes to **JB SPALAH** (`app-spa-jb`) will be documented in this file.
 
+## [0.3.1] - 2026-12-29
+
+### Added
+- BMAD Round 2: Saved Spas shortlist planner with entry-price range (RM and approx. S$), sort chips (Saved order / Cheapest / By area) and a copy-shortlist button.
+- New `lib/utils/shortlist.dart` helpers and a unit test (25 tests total).
+
 ## [0.3.0] - 2026-12-29
 
 ### Added

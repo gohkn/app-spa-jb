@@ -21,6 +21,7 @@ import 'package:jb_spa_finder/state/crossing_status_controller.dart';
 import 'package:jb_spa_finder/state/exchange_rate_controller.dart';
 import 'package:jb_spa_finder/state/spa_directory_controller.dart';
 import 'package:jb_spa_finder/utils/external_links.dart';
+import 'package:jb_spa_finder/utils/shortlist.dart';
 
 class _InMemorySpaRepository implements SpaRepository {
   const _InMemorySpaRepository(this._spas);
@@ -1169,6 +1170,29 @@ void main() {
         expect(tester.takeException(), isNull);
       },
     );
+  });
+
+  group('BMAD Round 2: Shortlist planner', () {
+    test('sorts, summarises budget and builds share text', () async {
+      final spas = await const LocalSpaRepository().fetchSpas();
+      final pick = spas.take(4).toList();
+      final cheapest = sortShortlist(pick, ShortlistSort.cheapest);
+      for (var i = 1; i < cheapest.length; i++) {
+        expect(cheapest[i].minPriceRm >= cheapest[i - 1].minPriceRm, isTrue);
+      }
+      final byArea = sortShortlist(pick, ShortlistSort.area);
+      for (var i = 1; i < byArea.length; i++) {
+        expect(byArea[i].area.compareTo(byArea[i - 1].area) >= 0, isTrue);
+      }
+      expect(sortShortlist(pick, ShortlistSort.saved), pick);
+      final budget = shortlistBudget(pick)!;
+      expect(budget.minRm <= budget.maxRm, isTrue);
+      expect(shortlistBudget(const []), isNull);
+      final text = buildShortlistText(pick);
+      expect(text, startsWith('My JB spa shortlist'));
+      expect(text, contains('1. ${pick.first.name}'));
+      expect(text.split('\n').length, pick.length + 1);
+    });
   });
 }
 

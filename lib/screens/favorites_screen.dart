@@ -1,13 +1,15 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../models/spa.dart';
 import '../state/exchange_rate_controller.dart';
 import '../state/spa_directory_controller.dart';
 import '../theme/app_theme.dart';
+import '../utils/shortlist.dart';
 import '../widgets/spa_card.dart';
 import 'spa_detail_screen.dart';
 
-class FavoritesScreen extends StatelessWidget {
+class FavoritesScreen extends StatefulWidget {
   const FavoritesScreen({
     super.key,
     required this.controller,
@@ -16,6 +18,26 @@ class FavoritesScreen extends StatelessWidget {
 
   final SpaDirectoryController controller;
   final ExchangeRateController? exchangeController;
+
+  @override
+  State<FavoritesScreen> createState() => _FavoritesScreenState();
+}
+
+class _FavoritesScreenState extends State<FavoritesScreen> {
+  ShortlistSort _sort = ShortlistSort.saved;
+
+  SpaDirectoryController get controller => widget.controller;
+  ExchangeRateController? get exchangeController => widget.exchangeController;
+
+  Future<void> _copyShortlist(List<Spa> spas) async {
+    await Clipboard.setData(ClipboardData(text: buildShortlistText(spas)));
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        const SnackBar(content: Text('Shortlist copied to clipboard')),
+      );
+  }
 
   void _openDetail(BuildContext context, Spa spa) {
     Navigator.of(context).push(
@@ -54,7 +76,9 @@ class FavoritesScreen extends StatelessWidget {
     return ListenableBuilder(
       listenable: listenable,
       builder: (context, _) {
-        final favorites = controller.favoriteSpas;
+        final favorites = sortShortlist(controller.favoriteSpas, _sort);
+        final budget = shortlistBudget(favorites);
+        final rate = exchangeController?.snapshot;
         final areasCount = favorites.map((s) => s.area).toSet().length;
 
         return Scaffold(
@@ -64,6 +88,12 @@ class FavoritesScreen extends StatelessWidget {
               style: TextStyle(fontWeight: FontWeight.w800),
             ),
             actions: [
+              if (favorites.isNotEmpty)
+                IconButton(
+                  tooltip: 'Copy shortlist',
+                  icon: const Icon(Icons.ios_share_rounded),
+                  onPressed: () => _copyShortlist(favorites),
+                ),
               if (favorites.isNotEmpty)
                 Padding(
                   padding: const EdgeInsets.only(right: 16),
@@ -154,35 +184,60 @@ class FavoritesScreen extends StatelessWidget {
                   separatorBuilder: (_, _) => const SizedBox(height: 14),
                   itemBuilder: (context, index) {
                     if (index == 0) {
-                      return Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 12,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppColors.emeraldSoft,
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                        child: Row(
-                          children: [
-                            const Icon(
-                              Icons.bookmark_added_outlined,
-                              size: 18,
-                              color: AppColors.emerald,
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 12,
                             ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: Text(
-                                '${favorites.length} ${favorites.length == 1 ? 'spa' : 'spas'} shortlisted across $areasCount ${areasCount == 1 ? 'area' : 'areas'} in Johor Bahru',
-                                style: const TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w600,
-                                  color: AppColors.emerald,
+                            decoration: BoxDecoration(
+                              color: AppColors.emeraldSoft,
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  '${favorites.length} ${favorites.length == 1 ? 'spa' : 'spas'} shortlisted across $areasCount ${areasCount == 1 ? 'area' : 'areas'} in Johor Bahru',
+                                  style: const TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w600,
+                                    color: AppColors.emerald,
+                                  ),
                                 ),
-                              ),
+                                if (budget != null) ...[
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    'Entry prices RM ${budget.minRm} – RM ${budget.maxRm}'
+                                    '${rate != null ? ' (≈ S\$${(budget.minRm * rate.myrToSgd).round()} – S\$${(budget.maxRm * rate.myrToSgd).round()})' : ''}',
+                                    key: const ValueKey('shortlist-budget'),
+                                    style: const TextStyle(
+                                      fontSize: 12,
+                                      color: AppColors.muted,
+                                    ),
+                                  ),
+                                ],
+                              ],
                             ),
-                          ],
-                        ),
+                          ),
+                          const SizedBox(height: 10),
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 4,
+                            children: [
+                              for (final option in ShortlistSort.values)
+                                ChoiceChip(
+                                  label: Text(option.label),
+                                  selected: _sort == option,
+                                  onSelected: (_) =>
+                                      setState(() => _sort = option),
+                                ),
+                            ],
+                          ),
+                        ],
                       );
                     }
 
