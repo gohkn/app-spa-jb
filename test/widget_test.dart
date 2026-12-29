@@ -21,6 +21,7 @@ import 'package:jb_spa_finder/state/crossing_status_controller.dart';
 import 'package:jb_spa_finder/state/exchange_rate_controller.dart';
 import 'package:jb_spa_finder/state/spa_directory_controller.dart';
 import 'package:jb_spa_finder/utils/external_links.dart';
+import 'package:jb_spa_finder/widgets/spa_card.dart';
 import 'package:jb_spa_finder/utils/shortlist.dart';
 
 class _InMemorySpaRepository implements SpaRepository {
@@ -1170,6 +1171,35 @@ void main() {
         expect(tester.takeException(), isNull);
       },
     );
+  });
+
+  group('BMAD Round 3: UX audit', () {
+    testWidgets('SpaCard favourite button meets 44dp touch target', (
+      tester,
+    ) async {
+      final spas = loadedAssetSpas;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: SpaCard(
+                spa: spas.first,
+                isFavorite: false,
+                onTap: () {},
+                onToggleFavorite: () {},
+                onLocateOnMap: () {},
+              ),
+            ),
+          ),
+        ),
+      );
+      final heart = find.bySemanticsLabel('Save spa to favorites');
+      expect(heart, findsOneWidget);
+      final size = tester.getSize(
+        find.ancestor(of: heart, matching: find.byType(InkWell)).first,
+      );
+      expect(size.width >= 44 && size.height >= 44, isTrue);
+    });
   });
 
   group('BMAD Round 2: Shortlist planner', () {

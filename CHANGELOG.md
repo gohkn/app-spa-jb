@@ -2,6 +2,11 @@
 
 All notable changes to **JB SPALAH** (`app-spa-jb`) will be documented in this file.
 
+## [0.3.2] - 2026-12-29
+
+### Improved
+- BMAD Round 3 (UX audit): spa card favourite (heart) button enlarged to a 44dp touch target, with a regression test (26 tests total).
+
 ## [0.3.1] - 2026-12-29
 
 ### Added

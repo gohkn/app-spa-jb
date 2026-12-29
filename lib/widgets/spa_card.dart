@@ -321,15 +321,19 @@ class _FavoritePillButton extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         customBorder: const CircleBorder(),
-        child: Padding(
-          padding: const EdgeInsets.all(8),
-          child: Icon(
-            isFavorite ? Icons.favorite_rounded : Icons.favorite_border_rounded,
-            size: 19,
-            color: isFavorite ? AppColors.heartRose : AppColors.ink,
-            semanticLabel: isFavorite
-                ? 'Remove from saved spas'
-                : 'Save spa to favorites',
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+          child: Center(
+            child: Icon(
+              isFavorite
+                  ? Icons.favorite_rounded
+                  : Icons.favorite_border_rounded,
+              size: 19,
+              color: isFavorite ? AppColors.heartRose : AppColors.ink,
+              semanticLabel: isFavorite
+                  ? 'Remove from saved spas'
+                  : 'Save spa to favorites',
+            ),
           ),
         ),
       ),
