@@ -1,0 +1,15 @@
+# Stories for BMAD Round 2 — Saved Spas Shortlist Planner
+
+[[entry]]
+id = 1
+type = "story"
+title = "Shortlist budget range, sort chips and copy-to-clipboard"
+description = "Saved Spas shows the entry-price range (RM and approx. S$), sort chips (Saved order, Cheapest, By area) and a Copy shortlist button."
+verify = "Save 3 spas, open Saved Spas, confirm budget line, tap Cheapest, tap the share icon and confirm the snackbar; run flutter test."
+covers = ["E02-REQ-01", "E02-REQ-02"]
+okrs = ["OKR-1"]
+invariants = ["INV-1"]
+context = ["docs/DESIGN.md", "AGENTS.md"]
+after = []
+hitl = false
+risk = "low"

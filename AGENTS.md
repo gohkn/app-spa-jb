@@ -37,3 +37,8 @@ Flutter Android (and web demo) app for discovering Johor Bahru spas, onsens, and
 - Never use synthetic `555` placeholder phone numbers in `assets/data/jb_spas.json`; widget tests assert zero `555` entries and verified outlet fallbacks (`ExternalLinks.inquireOrContact`).
 - `Spa.isOpenAt` and late-night checks must support past-midnight closing times (`closeMinutes <= openMinutes`, e.g. `11:00`–`05:00` or `00:00`).
 - `ANDROID_KEYSTORE_*` GitHub Secrets are optional for CI test builds; CI warns when falling back to debug signing, which Play Console rejects for `.aab` uploads.
+
+## Known pitfalls (from BMAD rounds)
+- See `_bmad-output/ROUNDS.md` for round history, test-writing lessons and the backlog.
+- Tests: reuse `loadedAssetSpas`; do not load assets inside `testWidgets`; keep new tests inside `main()` groups.
+- Touch targets must be at least 44dp; verify layouts at 340px @ 1.25x text scale.

@@ -1,0 +1,21 @@
+# BMAD Rounds Log — JB SPALAH
+
+| Round | Epic | Release | Commit | Tests | Highlights |
+| --- | --- | --- | --- | --- | --- |
+| 1 | `epic-cross-border-booking` | v0.3.0 | 9417ad9 | 24 | Route/budget/Open Late filters, crossing badges, 1–4 pax estimator, WhatsApp/copy inquiry |
+| 2 | `epic-shortlist-planner` | v0.3.1 | 19cca04 | 25 | Shortlist budget range, sort chips, copy shortlist |
+| 3 | `epic-ux-audit-touch-targets` | v0.3.2 | 2699a11 | 26 | Heart button 44dp touch target |
+
+## Lessons learned (reuse next round)
+- Run tickets with `uv run _bmad/method/scripts/tickets.py --project-root . ...` (plain `python3` lacks PyYAML).
+- Widget tests: use `loadedAssetSpas` from `setUpAll`; loading assets inside `testWidgets` hung the run for 5+ minutes. Wrap long runs in `timeout 240`.
+- Add tests inside `main()`'s groups, not at file end (helper classes follow `main`).
+- Dart strings: write `S\$` for a literal dollar before text; avoid extra backslashes.
+- Never `pkill -f` with a pattern that matches your own command line.
+- Always check 340px @ 1.25x text scale; use `Wrap`/`Flexible`.
+
+## Backlog for next round
+- Semantic labels on Crossing and Info sheets; audit `visualDensity.compact` icon buttons (detail and map screens).
+- Contrast re-check of muted text on `emeraldSoft`.
+- Persist shortlist sort choice (on-device only).
+- Mark stories `done` in tickets after user acceptance.

@@ -1,0 +1,15 @@
+# Stories for BMAD Round 3 — UX Audit Touch Targets
+
+[[entry]]
+id = 1
+type = "story"
+title = "Enlarge SpaCard favourite button to 44dp touch target"
+description = "Make the heart button at least 44x44dp while keeping its semantic label, with a widget test."
+verify = "Run flutter test and confirm the Round 3 test passes; tap the heart on a card at 1.25x text scale."
+covers = ["E03-REQ-01"]
+okrs = ["OKR-1"]
+invariants = ["INV-1"]
+context = ["docs/DESIGN.md"]
+after = []
+hitl = false
+risk = "low"
