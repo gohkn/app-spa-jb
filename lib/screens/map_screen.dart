@@ -3,7 +3,9 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../models/exchange_rate.dart';
 import '../models/spa.dart';
+import '../state/exchange_rate_controller.dart';
 import '../state/spa_directory_controller.dart';
 import '../theme/app_theme.dart';
 import '../utils/external_links.dart';
@@ -18,9 +20,14 @@ class _JbMapPreset {
 }
 
 class MapScreen extends StatefulWidget {
-  const MapScreen({super.key, required this.controller});
+  const MapScreen({
+    super.key,
+    required this.controller,
+    this.exchangeController,
+  });
 
   final SpaDirectoryController controller;
+  final ExchangeRateController? exchangeController;
 
   @override
   State<MapScreen> createState() => _MapScreenState();
@@ -138,8 +145,12 @@ class _MapScreenState extends State<MapScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final Listenable listenable = widget.exchangeController != null
+        ? Listenable.merge([widget.controller, widget.exchangeController!])
+        : widget.controller;
+
     return ListenableBuilder(
-      listenable: widget.controller,
+      listenable: listenable,
       builder: (context, _) {
         final spas = widget.controller.allSpas;
         final selectedSpa = widget.controller.selectedMapSpa;
@@ -160,7 +171,7 @@ class _MapScreenState extends State<MapScreen> {
                 initialZoom: initialZoom,
                 minZoom: 10,
                 maxZoom: 17.5,
-                backgroundColor: const Color(0xFFE7EDE9),
+                backgroundColor: AppColors.sageMist,
               ),
               children: [
                 TileLayer(
@@ -255,7 +266,7 @@ class _MapScreenState extends State<MapScreen> {
             // Zoom & Recenter Controls
             Positioned(
               right: 14,
-              bottom: 196,
+              bottom: 204,
               child: Column(
                 children: [
                   _MapControlButton(
@@ -284,7 +295,7 @@ class _MapScreenState extends State<MapScreen> {
                 left: 0,
                 right: 0,
                 bottom: 14,
-                height: 164,
+                height: 174,
                 child: PageView.builder(
                   controller: _pageController,
                   itemCount: spas.length,
@@ -308,6 +319,7 @@ class _MapScreenState extends State<MapScreen> {
                         imageBytes: widget.controller.customPhotoBytesFor(
                           spa.id,
                         ),
+                        exchangeRate: widget.exchangeController?.snapshot,
                         isFavorite: isFavorite,
                         onToggleFavorite: () =>
                             widget.controller.toggleFavorite(spa.id),
@@ -319,6 +331,7 @@ class _MapScreenState extends State<MapScreen> {
                               builder: (_) => SpaDetailScreen(
                                 spa: spa,
                                 controller: widget.controller,
+                                exchangeController: widget.exchangeController,
                               ),
                             ),
                           );
@@ -425,6 +438,7 @@ class _MapSpaPreviewCard extends StatelessWidget {
     required this.onOpenDetails,
     this.imageUrl,
     this.imageBytes,
+    this.exchangeRate,
   });
 
   final Spa spa;
@@ -434,12 +448,19 @@ class _MapSpaPreviewCard extends StatelessWidget {
   final VoidCallback onOpenDetails;
   final String? imageUrl;
   final Uint8List? imageBytes;
+  final ExchangeRateSnapshot? exchangeRate;
 
   @override
   Widget build(BuildContext context) {
     final isOpen = spa.isOpenAt();
     final safeImageUrl = Spa.sanitizeHttpsUrl(imageUrl ?? spa.imageUrl);
     final safeAssetPath = Spa.sanitizeAssetImagePath(spa.assetImage);
+    final fx =
+        exchangeRate ??
+        const ExchangeRateSnapshot(
+          sgdToMyr: ExchangeRateSnapshot.defaultSgdToMyr,
+        );
+    final sgdMin = fx.formatSgdFromMyr(spa.minPriceRm, decimals: 0);
 
     return Material(
       elevation: 5,
@@ -561,7 +582,7 @@ class _MapSpaPreviewCard extends StatelessWidget {
                       color: AppColors.ink,
                     ),
                   ),
-                  const SizedBox(width: 10),
+                  const SizedBox(width: 8),
                   Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 7,
@@ -584,13 +605,18 @@ class _MapSpaPreviewCard extends StatelessWidget {
                       ),
                     ),
                   ),
-                  const Spacer(),
-                  Text(
-                    spa.priceRangeLabel,
-                    style: const TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w800,
-                      color: AppColors.emerald,
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      'RM ${spa.minPriceRm}+ (≈ S\$ $sgdMin)',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.end,
+                      style: const TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.emerald,
+                      ),
                     ),
                   ),
                 ],

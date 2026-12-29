@@ -9,12 +9,15 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:jb_spa_finder/app.dart';
 import 'package:jb_spa_finder/models/crossing_status.dart';
+import 'package:jb_spa_finder/models/exchange_rate.dart';
 import 'package:jb_spa_finder/models/spa.dart';
 import 'package:jb_spa_finder/repositories/crossing_repository.dart';
+import 'package:jb_spa_finder/repositories/exchange_rate_repository.dart';
 import 'package:jb_spa_finder/repositories/google_places_spa_repository.dart';
 import 'package:jb_spa_finder/repositories/spa_repository.dart';
 import 'package:jb_spa_finder/screens/spa_detail_screen.dart';
 import 'package:jb_spa_finder/state/crossing_status_controller.dart';
+import 'package:jb_spa_finder/state/exchange_rate_controller.dart';
 import 'package:jb_spa_finder/state/spa_directory_controller.dart';
 
 class _InMemorySpaRepository implements SpaRepository {
@@ -32,6 +35,29 @@ class _InMemorySpaRepository implements SpaRepository {
   }) async => null;
 }
 
+class _FakeExchangeRateRepository implements ExchangeRateRepository {
+  const _FakeExchangeRateRepository({
+    this.rate = 3.2030,
+    this.isLive = true,
+    this.rateDate = '2026-12-28',
+  });
+
+  final double rate;
+  final bool isLive;
+  final String rateDate;
+
+  @override
+  Future<ExchangeRateSnapshot> fetchLatestRate() async {
+    return ExchangeRateSnapshot(
+      sgdToMyr: rate,
+      rateDate: rateDate,
+      fetchedAt: DateTime.utc(2026, 12, 29, 12, 0),
+      sourceLabel: isLive ? 'Test Live Feed' : 'Offline Indicative Rate',
+      isLive: isLive,
+    );
+  }
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -42,11 +68,16 @@ void main() {
   });
 
   group('Spa model & LocalSpaRepository', () {
-    test('loads starter Johor Bahru spas from bundled JSON asset', () {
+    test('loads verified Johor Bahru spas without placeholder 555 phones', () {
       expect(loadedAssetSpas.length, 12);
       expect(loadedAssetSpas.any((s) => s.area == 'Mount Austin'), isTrue);
       expect(loadedAssetSpas.any((s) => s.area == 'Bukit Indah'), isTrue);
       expect(loadedAssetSpas.every((s) => s.services.isNotEmpty), isTrue);
+      expect(loadedAssetSpas.every((s) => !s.phone.contains('555 01')), isTrue);
+      expect(
+        loadedAssetSpas.every((s) => !s.whatsapp.contains('55501')),
+        isTrue,
+      );
     });
 
     test('handles overnight opening hours accurately', () {
@@ -55,28 +86,30 @@ void main() {
         name: 'Late Lounge',
         area: 'Southkey & Pelangi',
         neighborhood: 'Taman Pelangi',
-        address: 'Jalan Serampang',
-        latitude: 1.4832,
-        longitude: 103.7641,
-        rating: 4.6,
+        address: 'Jalan Abiad',
+        latitude: 1.4826,
+        longitude: 103.7683,
+        rating: 4.5,
         reviewCount: 100,
         priceTier: '\$',
-        minPriceRm: 68,
-        maxPriceRm: 185,
+        minPriceRm: 66,
+        maxPriceRm: 198,
         openTime: '11:00',
-        closeTime: '02:00',
+        closeTime: '05:00',
         category: 'Reflexology & Lounge',
-        highlights: ['Open Until 2 AM'],
+        highlights: ['Open Until 5 AM'],
         description: 'Late night spa',
-        phone: '+60 7-555 0105',
-        whatsapp: '60125550105',
-        accentHex: '#1B4D3E',
+        phone: '+60 7-333 3333',
+        whatsapp: '',
+        accentHex: '#C95E38',
         services: [],
       );
 
       expect(lateNightSpa.isOpenAt(DateTime(2026, 12, 28, 14, 0)), isTrue);
-      expect(lateNightSpa.isOpenAt(DateTime(2026, 12, 28, 0, 45)), isTrue);
+      expect(lateNightSpa.isOpenAt(DateTime(2026, 12, 28, 3, 45)), isTrue);
       expect(lateNightSpa.isOpenAt(DateTime(2026, 12, 28, 9, 30)), isFalse);
+      expect(lateNightSpa.hasPhone, isTrue);
+      expect(lateNightSpa.hasWhatsApp, isFalse);
     });
 
     test('clamps invalid coordinates, ratings, prices, and hex colors', () {
@@ -98,8 +131,9 @@ void main() {
         'category': 'Thai & Herbal',
         'highlights': ['Free Parking'],
         'description': 'Test description',
-        'phone': '+60 7-555 0100',
-        'whatsapp': '60125550100',
+        'phone': '+60 7-222 8266',
+        'whatsapp': '',
+        'websiteUrl': 'http://insecure.example.com',
         'accentHex': 'not-a-color',
         'services': [
           {
@@ -117,7 +151,8 @@ void main() {
       expect(sanitized.reviewCount, 0);
       expect(sanitized.minPriceRm, 0);
       expect(sanitized.maxPriceRm, 0);
-      expect(sanitized.accentHex, '#17493B');
+      expect(sanitized.accentHex, '#0B7A68');
+      expect(sanitized.websiteUrl, isNull);
       expect(sanitized.services.first.durationMinutes, 0);
       expect(sanitized.services.first.priceRm, 0);
     });
@@ -142,8 +177,21 @@ void main() {
       return controller;
     }
 
-    void usePhoneViewport(WidgetTester tester) {
-      tester.view.physicalSize = const Size(412, 915);
+    Future<ExchangeRateController> createExchangeController() async {
+      final prefs = await SharedPreferences.getInstance();
+      final controller = ExchangeRateController(
+        repository: const _FakeExchangeRateRepository(rate: 3.2030),
+        preferences: prefs,
+      );
+      await controller.refresh();
+      return controller;
+    }
+
+    void usePhoneViewport(
+      WidgetTester tester, {
+      Size size = const Size(412, 915),
+    }) {
+      tester.view.physicalSize = size;
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
@@ -152,8 +200,11 @@ void main() {
     testWidgets('filters by Johor Bahru area and search query', (tester) async {
       usePhoneViewport(tester);
       final controller = await createController();
+      final fxController = await createExchangeController();
 
-      await tester.pumpWidget(JbSpaApp(controller: controller));
+      await tester.pumpWidget(
+        JbSpaApp(controller: controller, exchangeController: fxController),
+      );
       await tester.pumpAndSettle();
 
       expect(find.text('JB SPALAH'), findsOneWidget);
@@ -174,8 +225,8 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('2 spas found'), findsOneWidget);
-      expect(find.text('Austin Botanical Thai Sanctuary'), findsOneWidget);
-      expect(find.text('Laman Lavender Muslimah Spa'), findsOneWidget);
+      expect(find.text('38°C Onsen Spa JB Mount Austin'), findsOneWidget);
+      expect(find.text('Family Thai Spa (Desa Tebrau)'), findsOneWidget);
 
       // Search within filtered area
       await tester.scrollUntilVisible(
@@ -183,11 +234,11 @@ void main() {
         -150,
         scrollable: find.byType(Scrollable).first,
       );
-      await tester.enterText(find.byType(TextField), 'Muslimah');
+      await tester.enterText(find.byType(TextField), 'Onsen');
       await tester.pump(const Duration(milliseconds: 300));
 
       expect(find.text('1 spa found'), findsOneWidget);
-      expect(find.text('Laman Lavender Muslimah Spa'), findsOneWidget);
+      expect(find.text('38°C Onsen Spa JB Mount Austin'), findsOneWidget);
 
       // Reset filters
       await tester.scrollUntilVisible(
@@ -211,8 +262,11 @@ void main() {
     ) async {
       usePhoneViewport(tester);
       final controller = await createController();
+      final fxController = await createExchangeController();
 
-      await tester.pumpWidget(JbSpaApp(controller: controller));
+      await tester.pumpWidget(
+        JbSpaApp(controller: controller, exchangeController: fxController),
+      );
       await tester.pumpAndSettle();
 
       // Switch to Saved tab while empty
@@ -224,13 +278,15 @@ void main() {
       await tester.tap(find.text('Browse JB Spas'));
       await tester.pumpAndSettle();
 
-      // Scroll to first full SpaCard heart icon and save it
-      final favButton = find.byIcon(Icons.favorite_border_rounded).first;
+      // Scroll full first SpaCard cleanly into view and save it
       await tester.scrollUntilVisible(
-        favButton,
-        150,
+        find.text('Details'),
+        200,
         scrollable: find.byType(Scrollable).first,
       );
+      await tester.pumpAndSettle();
+      final favButton = find.byIcon(Icons.favorite_border_rounded).first;
+      await tester.ensureVisible(favButton);
       await tester.pumpAndSettle();
       await tester.tap(favButton);
       await tester.pumpAndSettle();
@@ -252,49 +308,228 @@ void main() {
       expect(prefs.getStringList('jb_spa_favorite_ids'), isNotEmpty);
     });
 
-    testWidgets('opens spa detail screen and calculates MYR visit estimate', (
+    testWidgets('opens spa detail screen and calculates MYR and SGD estimate', (
       tester,
     ) async {
       usePhoneViewport(tester);
       final controller = await createController();
+      final fxController = await createExchangeController();
 
-      await tester.pumpWidget(JbSpaApp(controller: controller));
+      await tester.pumpWidget(
+        JbSpaApp(controller: controller, exchangeController: fxController),
+      );
       await tester.pumpAndSettle();
 
-      // Filter to Mount Austin for deterministic top card
-      await tester.tap(find.text('Mount Austin').first);
+      // Search for 38°C Onsen Spa for deterministic treatment item testing
+      await tester.enterText(find.byType(TextField), 'Onsen');
       await tester.pumpAndSettle();
 
-      final detailsButton = find.text('Details').first;
       await tester.scrollUntilVisible(
-        detailsButton,
-        150,
+        find.text('Details'),
+        200,
         scrollable: find.byType(Scrollable).first,
       );
       await tester.pumpAndSettle();
-      await tester.tap(detailsButton);
+      await tester.tap(find.text('Details').first);
       await tester.pumpAndSettle();
 
       expect(find.text('About this sanctuary'), findsOneWidget);
 
       await tester.scrollUntilVisible(
-        find.text('Traditional Royal Thai Massage'),
+        find.text('Private Mineral Onsen Soak'),
         200,
         scrollable: find.byType(Scrollable).last,
       );
       await tester.pumpAndSettle();
 
       expect(find.text('Treatment Menu'), findsOneWidget);
-      final serviceItem = find.text('Traditional Royal Thai Massage');
+      final serviceItem = find.text('Private Mineral Onsen Soak');
       expect(serviceItem, findsOneWidget);
 
-      // Select treatment to verify MYR estimator bar
+      // Select treatment to verify MYR + live SGD estimator bar
       await tester.tap(serviceItem);
       await tester.pumpAndSettle();
 
-      expect(find.text('1 selected • 90 min'), findsOneWidget);
+      expect(find.text('1 selected • 45 min'), findsOneWidget);
       expect(find.text('Est. RM 128'), findsOneWidget);
+      expect(find.textContaining('≈ S\$ 39.96'), findsOneWidget);
     });
+
+    testWidgets('opens in-app Privacy & Data Info sheet cleanly', (
+      tester,
+    ) async {
+      usePhoneViewport(tester);
+      final controller = await createController();
+      final fxController = await createExchangeController();
+
+      await tester.pumpWidget(
+        JbSpaApp(controller: controller, exchangeController: fxController),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byIcon(Icons.info_outline_rounded));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Privacy & On-Device Storage'), findsOneWidget);
+      expect(find.text('Live Public Data & Disclaimers'), findsOneWidget);
+      expect(find.text('Read Full Privacy Policy Online'), findsOneWidget);
+    });
+
+    testWidgets('renders cleanly on narrow phone width with 1.25x font scale', (
+      tester,
+    ) async {
+      usePhoneViewport(tester, size: const Size(340, 740));
+      final controller = await createController();
+      final fxController = await createExchangeController();
+
+      await tester.pumpWidget(
+        MediaQuery(
+          data: const MediaQueryData(textScaler: TextScaler.linear(1.25)),
+          child: JbSpaApp(
+            controller: controller,
+            exchangeController: fxController,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+    });
+  });
+
+  group('MYR <-> SGD Exchange Rate & Converter', () {
+    test('fetches Frankfurter primary feed, falls back to Open ER, and handles errors', () async {
+      final frankfurterClient = MockClient((request) async {
+        expect(request.url.host, 'api.frankfurter.dev');
+        return http.Response(
+          jsonEncode({
+            'amount': 1.0,
+            'base': 'SGD',
+            'date': '2026-12-28',
+            'rates': {'MYR': 3.2150},
+          }),
+          200,
+        );
+      });
+
+      final primarySnap = await LiveExchangeRateRepository(
+        client: frankfurterClient,
+      ).fetchLatestRate();
+      expect(primarySnap.isLive, isTrue);
+      expect(primarySnap.sgdToMyr, closeTo(3.2150, 0.0001));
+      expect(primarySnap.myrToSgd, closeTo(1 / 3.2150, 0.0001));
+      expect(primarySnap.rateDate, '2026-12-28');
+
+      final fallbackClient = MockClient((request) async {
+        if (request.url.host == 'api.frankfurter.dev') {
+          return http.Response('unavailable', 503);
+        }
+        expect(request.url.host, 'open.er-api.com');
+        return http.Response(
+          jsonEncode({
+            'result': 'success',
+            'time_last_update_unix': 1798502551,
+            'rates': {'SGD': 1, 'MYR': 3.1950},
+          }),
+          200,
+        );
+      });
+
+      final secondarySnap = await LiveExchangeRateRepository(
+        client: fallbackClient,
+      ).fetchLatestRate();
+      expect(secondarySnap.isLive, isTrue);
+      expect(secondarySnap.sgdToMyr, closeTo(3.1950, 0.0001));
+
+      final offlineClient = MockClient(
+        (_) async => http.Response('error', 500),
+      );
+      final offlineSnap = await LiveExchangeRateRepository(
+        client: offlineClient,
+      ).fetchLatestRate();
+      expect(offlineSnap.isLive, isFalse);
+      expect(offlineSnap.sgdToMyr, ExchangeRateSnapshot.defaultSgdToMyr);
+    });
+
+    test(
+      'ExchangeRateController caches live rates across offline restarts',
+      () async {
+        SharedPreferences.setMockInitialValues({});
+        final prefs = await SharedPreferences.getInstance();
+        final liveController = ExchangeRateController(
+          repository: const _FakeExchangeRateRepository(
+            rate: 3.2500,
+            isLive: true,
+            rateDate: '2026-12-29',
+          ),
+          preferences: prefs,
+        );
+        await liveController.refresh();
+        expect(liveController.snapshot.sgdToMyr, closeTo(3.2500, 0.0001));
+
+        final cachedOfflineController = ExchangeRateController(
+          repository: const _FakeExchangeRateRepository(
+            rate: 3.0000,
+            isLive: false,
+          ),
+          preferences: prefs,
+        );
+        expect(
+          cachedOfflineController.snapshot.sgdToMyr,
+          closeTo(3.2500, 0.0001),
+        );
+
+        await cachedOfflineController.refresh();
+        expect(
+          cachedOfflineController.snapshot.sgdToMyr,
+          closeTo(3.2500, 0.0001),
+        );
+      },
+    );
+
+    testWidgets(
+      'converts MYR to SGD and swaps to SGD to MYR in interactive converter sheet',
+      (tester) async {
+        tester.view.physicalSize = const Size(412, 915);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
+        SharedPreferences.setMockInitialValues({});
+        final prefs = await SharedPreferences.getInstance();
+        final spaController = SpaDirectoryController(
+          repository: _InMemorySpaRepository(loadedAssetSpas),
+          preferences: prefs,
+        );
+        await spaController.loadSpas();
+
+        final fxController = ExchangeRateController(
+          repository: const _FakeExchangeRateRepository(rate: 3.2000),
+          preferences: prefs,
+        );
+        await fxController.refresh();
+
+        await tester.pumpWidget(
+          JbSpaApp(controller: spaController, exchangeController: fxController),
+        );
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.text('Convert'));
+        await tester.pumpAndSettle();
+
+        expect(find.text('1 SGD = RM 3.2000'), findsOneWidget);
+        expect(find.text('1 MYR = S\$ 0.3125'), findsOneWidget);
+        expect(find.text('S\$ 31.25'), findsOneWidget);
+
+        await tester.enterText(find.byKey(const Key('fx_amount_input')), '160');
+        await tester.pumpAndSettle();
+        expect(find.text('S\$ 50.00'), findsOneWidget);
+
+        await tester.tap(find.byKey(const Key('fx_swap_button')));
+        await tester.pumpAndSettle();
+        expect(find.text('RM 512.00'), findsOneWidget);
+      },
+    );
   });
 
   group('GooglePlacesSpaRepository', () {
@@ -621,7 +856,7 @@ void main() {
     });
 
     testWidgets(
-      'navigates to Crossing tab, switches to Tuas, and filters Explore area',
+      'navigates to Crossing tab, displays MYR/SGD rate, switches to Tuas, and filters Explore area',
       (tester) async {
         tester.view.physicalSize = const Size(412, 915);
         tester.view.devicePixelRatio = 1.0;
@@ -639,11 +874,17 @@ void main() {
         final crossingController = CrossingStatusController(
           repository: _FakeCrossingRepository(),
         );
+        final fxController = ExchangeRateController(
+          repository: const _FakeExchangeRateRepository(rate: 3.2030),
+          preferences: prefs,
+        );
+        await fxController.refresh();
 
         await tester.pumpWidget(
           JbSpaApp(
             controller: spaController,
             crossingController: crossingController,
+            exchangeController: fxController,
           ),
         );
         await tester.pumpAndSettle();
@@ -657,6 +898,13 @@ void main() {
 
         await tester.tap(find.text('Tuas 2nd Link'));
         await tester.pumpAndSettle();
+
+        await tester.scrollUntilVisible(
+          find.text('MYR ⇄ SGD Exchange Rate'),
+          200,
+          scrollable: find.byType(Scrollable).first,
+        );
+        expect(find.text('MYR ⇄ SGD Exchange Rate'), findsOneWidget);
 
         await tester.scrollUntilVisible(
           find.text('Bukit Indah'),

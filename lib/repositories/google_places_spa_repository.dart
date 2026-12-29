@@ -233,7 +233,7 @@ class GooglePlacesSpaRepository implements SpaRepository {
           'Listed on Google Maps in $area, Johor Bahru. View live directions, contact details, and photos.',
       phone: rawPhone,
       whatsapp: whatsappDigits,
-      accentHex: '#17493B',
+      accentHex: '#0B7A68',
       services: const [
         SpaServiceItem(
           name: 'Standard Spa Session (Inquire for Menu)',

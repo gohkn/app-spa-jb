@@ -2,6 +2,14 @@
 
 All notable changes to **JB SPALAH** (`app-spa-jb`) will be documented in this file.
 
+## [Unreleased]
+
+### Added & Improved
+- Upgraded theme colors to an uplifting sunlit tropical jade, mango gold, and coral-peach palette (`AppColors`) with WCAG-verified contrast and adaptive spacing for large accessibility font sizes.
+- Live bidirectional **MYR ↔ SGD & SGD ↔ MYR** exchange-rate fetcher (`api.frankfurter.dev` with `open.er-api.com` fallback and `SharedPreferences` cache) plus interactive converter sheet, Crossing tab integration, dual-currency card prices, and tappable detail visit estimator.
+- Replaced synthetic `555` placeholder phone entries in `assets/data/jb_spas.json` with 12 verified Johor Bahru spa venues across all 7 districts and added official `websiteUrl` / smart `inquireOrContact` fallbacks.
+- Play Store readiness hardening: in-app **Privacy & Data Info** sheet, hosted-ready `docs/privacy-policy.html`, `docs/PLAY_STORE_CHECKLIST.md`, `android:usesCleartextTraffic="false"`, and GitHub Actions `.aab` App Bundle build + optional keystore signing support.
+
 ## [0.1.0] - 2026-12-28
 
 ### Added

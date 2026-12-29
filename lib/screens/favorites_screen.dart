@@ -1,20 +1,30 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/spa.dart';
+import '../state/exchange_rate_controller.dart';
 import '../state/spa_directory_controller.dart';
 import '../theme/app_theme.dart';
 import '../widgets/spa_card.dart';
 import 'spa_detail_screen.dart';
 
 class FavoritesScreen extends StatelessWidget {
-  const FavoritesScreen({super.key, required this.controller});
+  const FavoritesScreen({
+    super.key,
+    required this.controller,
+    this.exchangeController,
+  });
 
   final SpaDirectoryController controller;
+  final ExchangeRateController? exchangeController;
 
   void _openDetail(BuildContext context, Spa spa) {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => SpaDetailScreen(spa: spa, controller: controller),
+        builder: (_) => SpaDetailScreen(
+          spa: spa,
+          controller: controller,
+          exchangeController: exchangeController,
+        ),
       ),
     );
   }
@@ -37,8 +47,12 @@ class FavoritesScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final Listenable listenable = exchangeController != null
+        ? Listenable.merge([controller, exchangeController!])
+        : controller;
+
     return ListenableBuilder(
-      listenable: controller,
+      listenable: listenable,
       builder: (context, _) {
         final favorites = controller.favoriteSpas;
         final areasCount = favorites.map((s) => s.area).toSet().length;
@@ -183,6 +197,7 @@ class FavoritesScreen extends StatelessWidget {
                       spa: spa,
                       imageUrl: photoUrl,
                       imageBytes: controller.customPhotoBytesFor(spa.id),
+                      exchangeRate: exchangeController?.snapshot,
                       isFavorite: true,
                       onTap: () => _openDetail(context, spa),
                       onToggleFavorite: () => _removeWithUndo(context, spa),

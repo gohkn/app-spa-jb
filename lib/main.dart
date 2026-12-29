@@ -1,9 +1,13 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app.dart';
+import 'repositories/exchange_rate_repository.dart';
 import 'repositories/google_places_spa_repository.dart';
 import 'repositories/spa_repository.dart';
+import 'state/exchange_rate_controller.dart';
 import 'state/spa_directory_controller.dart';
 
 const String _googlePlacesApiKey = String.fromEnvironment(
@@ -25,7 +29,14 @@ Future<void> main() async {
     repository: repository,
     preferences: preferences,
   );
+  final exchangeController = ExchangeRateController(
+    repository: LiveExchangeRateRepository(),
+    preferences: preferences,
+  );
+  unawaited(exchangeController.ensureLoaded());
   await controller.loadSpas();
 
-  runApp(JbSpaApp(controller: controller));
+  runApp(
+    JbSpaApp(controller: controller, exchangeController: exchangeController),
+  );
 }

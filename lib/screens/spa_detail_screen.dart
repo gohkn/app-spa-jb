@@ -2,10 +2,13 @@ import 'package:flutter/foundation.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../models/exchange_rate.dart';
 import '../models/spa.dart';
+import '../state/exchange_rate_controller.dart';
 import '../state/spa_directory_controller.dart';
 import '../theme/app_theme.dart';
 import '../utils/external_links.dart';
+import '../widgets/exchange_rate_card.dart';
 import '../widgets/spa_artwork_banner.dart';
 
 class SpaDetailScreen extends StatefulWidget {
@@ -13,11 +16,13 @@ class SpaDetailScreen extends StatefulWidget {
     super.key,
     required this.spa,
     required this.controller,
+    this.exchangeController,
     this.pickCustomPhotoBytes,
   });
 
   final Spa spa;
   final SpaDirectoryController controller;
+  final ExchangeRateController? exchangeController;
   final Future<Uint8List?> Function()? pickCustomPhotoBytes;
 
   @override
@@ -235,10 +240,18 @@ class _SpaDetailScreenState extends State<SpaDetailScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final Listenable listenable = widget.exchangeController != null
+        ? Listenable.merge([widget.controller, widget.exchangeController!])
+        : widget.controller;
 
     return ListenableBuilder(
-      listenable: widget.controller,
+      listenable: listenable,
       builder: (context, _) {
+        final fx =
+            widget.exchangeController?.snapshot ??
+            const ExchangeRateSnapshot(
+              sgdToMyr: ExchangeRateSnapshot.defaultSgdToMyr,
+            );
         final isFavorite = widget.controller.isFavorite(spa.id);
         final isOpen = spa.isOpenAt();
         final heroPhotoUrl = widget.controller.resolvedPhotoUrlFor(spa);
@@ -250,6 +263,60 @@ class _SpaDetailScreenState extends State<SpaDetailScreen> {
             widget.controller.ensurePhotoLoaded(spa);
           });
         }
+
+        final quickActions = <Widget>[
+          Expanded(
+            child: _QuickActionButton(
+              icon: Icons.directions_rounded,
+              label: 'Directions',
+              onTap: () => ExternalLinks.openDirections(context, spa),
+            ),
+          ),
+          if (spa.hasPhone) ...[
+            const SizedBox(width: 8),
+            Expanded(
+              child: _QuickActionButton(
+                icon: Icons.call_outlined,
+                label: 'Call',
+                onTap: () => ExternalLinks.callSpa(context, spa),
+              ),
+            ),
+          ],
+          if (spa.hasWhatsApp) ...[
+            const SizedBox(width: 8),
+            Expanded(
+              child: _QuickActionButton(
+                icon: Icons.chat_bubble_outline_rounded,
+                label: 'WhatsApp',
+                onTap: () => ExternalLinks.openWhatsApp(
+                  context,
+                  spa,
+                  selectedServices: _selectedServices,
+                ),
+              ),
+            ),
+          ] else if (spa.hasWebsite) ...[
+            const SizedBox(width: 8),
+            Expanded(
+              child: _QuickActionButton(
+                icon: Icons.language_rounded,
+                label: 'Website',
+                onTap: () => ExternalLinks.openWebsite(context, spa),
+              ),
+            ),
+          ],
+          const SizedBox(width: 8),
+          Expanded(
+            child: _QuickActionButton(
+              icon: Icons.map_outlined,
+              label: 'On Map',
+              onTap: () {
+                Navigator.of(context).pop();
+                widget.controller.focusSpaOnMap(spa);
+              },
+            ),
+          ),
+        ];
 
         return Scaffold(
           body: CustomScrollView(
@@ -378,9 +445,12 @@ class _SpaDetailScreenState extends State<SpaDetailScreen> {
                           Expanded(
                             child: _StatPill(
                               label: 'Hours',
-                              value: spa.openTime,
-                              sub:
-                                  'until ${spa.closeTime == '00:00' ? '12 AM' : spa.closeTime}',
+                              value: spa.openTime.isEmpty
+                                  ? (isOpen ? 'Open' : 'Check Maps')
+                                  : spa.openTime,
+                              sub: spa.closeTime.isEmpty
+                                  ? 'Live status'
+                                  : 'until ${spa.closeTime == '00:00' ? '12 AM' : spa.closeTime}',
                             ),
                           ),
                           Container(
@@ -392,7 +462,8 @@ class _SpaDetailScreenState extends State<SpaDetailScreen> {
                             child: _StatPill(
                               label: 'Price',
                               value: 'RM ${spa.minPriceRm}+',
-                              sub: spa.priceTier,
+                              sub:
+                                  '≈ S\$ ${fx.formatSgdFromMyr(spa.minPriceRm, decimals: 0)} • ${spa.priceTier}',
                             ),
                           ),
                         ],
@@ -400,49 +471,7 @@ class _SpaDetailScreenState extends State<SpaDetailScreen> {
                     ),
                     const SizedBox(height: 14),
                     // Quick Actions Row
-                    Row(
-                      children: [
-                        Expanded(
-                          child: _QuickActionButton(
-                            icon: Icons.directions_rounded,
-                            label: 'Directions',
-                            onTap: () =>
-                                ExternalLinks.openDirections(context, spa),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: _QuickActionButton(
-                            icon: Icons.call_outlined,
-                            label: 'Call',
-                            onTap: () => ExternalLinks.callSpa(context, spa),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: _QuickActionButton(
-                            icon: Icons.chat_bubble_outline_rounded,
-                            label: 'WhatsApp',
-                            onTap: () => ExternalLinks.openWhatsApp(
-                              context,
-                              spa,
-                              selectedServices: _selectedServices,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: _QuickActionButton(
-                            icon: Icons.map_outlined,
-                            label: 'On Map',
-                            onTap: () {
-                              Navigator.of(context).pop();
-                              widget.controller.focusSpaOnMap(spa);
-                            },
-                          ),
-                        ),
-                      ],
-                    ),
+                    Row(children: quickActions),
                     const SizedBox(height: 16),
                     // Location Card
                     Card(
@@ -819,36 +848,48 @@ class _SpaDetailScreenState extends State<SpaDetailScreen> {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Expanded(
-                          child: Text(
-                            'Treatment Menu',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: theme.textTheme.titleMedium?.copyWith(
-                              fontWeight: FontWeight.w800,
-                              color: AppColors.ink,
-                            ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Treatment Menu',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.titleMedium?.copyWith(
+                                  fontWeight: FontWeight.w800,
+                                  color: AppColors.ink,
+                                ),
+                              ),
+                              const Text(
+                                'Indicative menu guide — confirm final rates with outlet',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 11.5,
+                                  color: AppColors.muted,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                         const SizedBox(width: 8),
-                        Flexible(
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 9,
-                              vertical: 4,
-                            ),
-                            decoration: BoxDecoration(
-                              color: AppColors.terracottaSoft,
-                              borderRadius: BorderRadius.circular(999),
-                            ),
-                            child: const Text(
-                              'Tap to estimate visit',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: 11.5,
-                                color: Color(0xFF8B5630),
-                                fontWeight: FontWeight.w600,
-                              ),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 9,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppColors.terracottaSoft,
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                          child: const Text(
+                            'Tap to estimate visit',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 11.5,
+                              color: AppColors.terracottaInk,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                         ),
@@ -930,7 +971,7 @@ class _SpaDetailScreenState extends State<SpaDetailScreen> {
                                             style: const TextStyle(
                                               fontSize: 11.5,
                                               fontWeight: FontWeight.w700,
-                                              color: Color(0xFF8B5630),
+                                              color: AppColors.terracottaInk,
                                             ),
                                           ),
                                         ),
@@ -938,13 +979,26 @@ class _SpaDetailScreenState extends State<SpaDetailScreen> {
                                     ),
                                   ),
                                   const SizedBox(width: 10),
-                                  Text(
-                                    'RM ${service.priceRm}',
-                                    style: const TextStyle(
-                                      fontSize: 15.5,
-                                      fontWeight: FontWeight.w800,
-                                      color: AppColors.emerald,
-                                    ),
+                                  Column(
+                                    crossAxisAlignment: CrossAxisAlignment.end,
+                                    children: [
+                                      Text(
+                                        'RM ${service.priceRm}',
+                                        style: const TextStyle(
+                                          fontSize: 15.5,
+                                          fontWeight: FontWeight.w800,
+                                          color: AppColors.emerald,
+                                        ),
+                                      ),
+                                      Text(
+                                        '≈ S\$ ${fx.formatSgdFromMyr(service.priceRm, decimals: 0)}',
+                                        style: const TextStyle(
+                                          fontSize: 11,
+                                          color: AppColors.muted,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ],
                               ),
@@ -970,35 +1024,48 @@ class _SpaDetailScreenState extends State<SpaDetailScreen> {
                     child: Row(
                       children: [
                         Expanded(
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                '${_selectedServiceIndices.length} selected • $_estimatedMinutes min',
-                                style: const TextStyle(
-                                  fontSize: 12,
-                                  color: AppColors.muted,
-                                  fontWeight: FontWeight.w600,
+                          child: InkWell(
+                            borderRadius: BorderRadius.circular(10),
+                            onTap: widget.exchangeController != null
+                                ? () => showExchangeRateConverterSheet(
+                                    context,
+                                    widget.exchangeController!,
+                                    initialAmount: _estimatedPriceRm.toDouble(),
+                                    startMyrToSgd: true,
+                                  )
+                                : null,
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  '${_selectedServiceIndices.length} selected • $_estimatedMinutes min',
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    color: AppColors.muted,
+                                    fontWeight: FontWeight.w600,
+                                  ),
                                 ),
-                              ),
-                              Text(
-                                'Est. RM $_estimatedPriceRm',
-                                style: const TextStyle(
-                                  fontSize: 17,
-                                  fontWeight: FontWeight.w800,
-                                  color: AppColors.emerald,
+                                Text(
+                                  'Est. RM $_estimatedPriceRm',
+                                  style: const TextStyle(
+                                    fontSize: 17,
+                                    fontWeight: FontWeight.w800,
+                                    color: AppColors.emerald,
+                                  ),
                                 ),
-                              ),
-                              Text(
-                                '≈ SGD ${(_estimatedPriceRm / 3.30).toStringAsFixed(0)} (est. @ ~3.30)',
-                                style: const TextStyle(
-                                  fontSize: 11,
-                                  color: AppColors.muted,
-                                  fontWeight: FontWeight.w500,
+                                Text(
+                                  '≈ S\$ ${fx.formatSgdFromMyr(_estimatedPriceRm)} (1 SGD = RM ${fx.sgdToMyr.toStringAsFixed(2)})',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontSize: 11,
+                                    color: AppColors.muted,
+                                    fontWeight: FontWeight.w500,
+                                  ),
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
                         ),
                         TextButton(
@@ -1011,7 +1078,7 @@ class _SpaDetailScreenState extends State<SpaDetailScreen> {
                         ),
                         const SizedBox(width: 6),
                         FilledButton.icon(
-                          onPressed: () => ExternalLinks.openWhatsApp(
+                          onPressed: () => ExternalLinks.inquireOrContact(
                             context,
                             spa,
                             selectedServices: _selectedServices,
@@ -1027,10 +1094,25 @@ class _SpaDetailScreenState extends State<SpaDetailScreen> {
                               borderRadius: BorderRadius.circular(14),
                             ),
                           ),
-                          icon: const Icon(Icons.chat_rounded, size: 18),
-                          label: const Text(
-                            'Inquire',
-                            style: TextStyle(fontWeight: FontWeight.w700),
+                          icon: Icon(
+                            spa.hasWhatsApp
+                                ? Icons.chat_rounded
+                                : spa.hasWebsite
+                                ? Icons.language_rounded
+                                : spa.hasPhone
+                                ? Icons.call_rounded
+                                : Icons.directions_rounded,
+                            size: 18,
+                          ),
+                          label: Text(
+                            spa.hasWhatsApp
+                                ? 'Inquire'
+                                : spa.hasWebsite
+                                ? 'Book Online'
+                                : spa.hasPhone
+                                ? 'Call'
+                                : 'Maps',
+                            style: const TextStyle(fontWeight: FontWeight.w700),
                           ),
                         ),
                       ],

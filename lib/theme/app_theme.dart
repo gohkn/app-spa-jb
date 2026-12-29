@@ -3,24 +3,27 @@ import 'package:material_ui/material_ui.dart';
 class AppColors {
   AppColors._();
 
-  static const Color emerald = Color(0xFF17493B);
-  static const Color emeraldDark = Color(0xFF0E2F26);
-  static const Color emeraldSoft = Color(0xFFE7F2ED);
-  static const Color sageMist = Color(0xFFF1F6F3);
-  static const Color terracotta = Color(0xFFC48352);
-  static const Color terracottaSoft = Color(0xFFF9ECE2);
-  static const Color goldWarm = Color(0xFFD8A45B);
-  static const Color linen = Color(0xFFF9F6F0);
+  // Uplifting sunlit tropical wellness palette (WCAG AA checked).
+  static const Color emerald = Color(0xFF0B7A68);
+  static const Color emeraldBright = Color(0xFF149E87);
+  static const Color emeraldDark = Color(0xFF095D50);
+  static const Color emeraldSoft = Color(0xFFE2F7F1);
+  static const Color sageMist = Color(0xFFF0FAF7);
+  static const Color terracotta = Color(0xFFD96B43);
+  static const Color terracottaInk = Color(0xFF9F421F);
+  static const Color terracottaSoft = Color(0xFFFFF0E5);
+  static const Color goldWarm = Color(0xFFF5A623);
+  static const Color linen = Color(0xFFFFFBF2);
   static const Color surfaceCard = Color(0xFFFFFFFF);
-  static const Color border = Color(0xFFE5DDD0);
-  static const Color ink = Color(0xFF19211E);
-  static const Color muted = Color(0xFF5D6C65);
-  static const Color openGreen = Color(0xFF1B7A4B);
-  static const Color openGreenSoft = Color(0xFFE3F5EB);
-  static const Color closedSlate = Color(0xFF67706B);
-  static const Color closedSlateSoft = Color(0xFFECEFEE);
-  static const Color starAmber = Color(0xFFE3A018);
-  static const Color heartRose = Color(0xFFD64560);
+  static const Color border = Color(0xFFEADFD0);
+  static const Color ink = Color(0xFF1A2622);
+  static const Color muted = Color(0xFF53635C);
+  static const Color openGreen = Color(0xFF126E3C);
+  static const Color openGreenSoft = Color(0xFFE1F7EA);
+  static const Color closedSlate = Color(0xFF5E6863);
+  static const Color closedSlateSoft = Color(0xFFEEF1EF);
+  static const Color starAmber = Color(0xFFE59A00);
+  static const Color heartRose = Color(0xFFE63962);
 }
 
 class AppTheme {
@@ -31,6 +34,7 @@ class AppTheme {
       seedColor: AppColors.emerald,
       primary: AppColors.emerald,
       secondary: AppColors.terracotta,
+      tertiary: AppColors.goldWarm,
       surface: AppColors.linen,
       onSurface: AppColors.ink,
     );

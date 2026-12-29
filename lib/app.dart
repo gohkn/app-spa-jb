@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'repositories/crossing_repository.dart';
+import 'repositories/exchange_rate_repository.dart';
 import 'state/crossing_status_controller.dart';
+import 'state/exchange_rate_controller.dart';
 import 'state/spa_directory_controller.dart';
 import 'theme/app_theme.dart';
 import 'screens/crossing_screen.dart';
@@ -14,10 +16,12 @@ class JbSpaApp extends StatefulWidget {
     super.key,
     required this.controller,
     this.crossingController,
+    this.exchangeController,
   });
 
   final SpaDirectoryController controller;
   final CrossingStatusController? crossingController;
+  final ExchangeRateController? exchangeController;
 
   @override
   State<JbSpaApp> createState() => _JbSpaAppState();
@@ -26,6 +30,8 @@ class JbSpaApp extends StatefulWidget {
 class _JbSpaAppState extends State<JbSpaApp> {
   late final CrossingStatusController _crossingController;
   late final bool _ownsCrossingController;
+  late final ExchangeRateController _exchangeController;
+  late final bool _ownsExchangeController;
 
   @override
   void initState() {
@@ -34,12 +40,19 @@ class _JbSpaAppState extends State<JbSpaApp> {
     _crossingController =
         widget.crossingController ??
         CrossingStatusController(repository: LtaCrossingRepository());
+    _ownsExchangeController = widget.exchangeController == null;
+    _exchangeController =
+        widget.exchangeController ??
+        ExchangeRateController(repository: LiveExchangeRateRepository());
   }
 
   @override
   void dispose() {
     if (_ownsCrossingController) {
       _crossingController.dispose();
+    }
+    if (_ownsExchangeController) {
+      _exchangeController.dispose();
     }
     super.dispose();
   }
@@ -53,6 +66,7 @@ class _JbSpaAppState extends State<JbSpaApp> {
       home: _MainNavigationShell(
         controller: widget.controller,
         crossingController: _crossingController,
+        exchangeController: _exchangeController,
       ),
     );
   }
@@ -62,10 +76,12 @@ class _MainNavigationShell extends StatelessWidget {
   const _MainNavigationShell({
     required this.controller,
     required this.crossingController,
+    required this.exchangeController,
   });
 
   final SpaDirectoryController controller;
   final CrossingStatusController crossingController;
+  final ExchangeRateController exchangeController;
 
   @override
   Widget build(BuildContext context) {
@@ -78,21 +94,29 @@ class _MainNavigationShell extends StatelessWidget {
         Widget body;
         switch (tabIndex) {
           case 1:
-            body = MapScreen(controller: controller);
+            body = MapScreen(
+              controller: controller,
+              exchangeController: exchangeController,
+            );
           case 2:
             body = CrossingScreen(
               crossingController: crossingController,
+              exchangeController: exchangeController,
               onSelectJbArea: (area) {
                 controller.selectArea(area);
                 controller.setTabIndex(0);
               },
             );
           case 3:
-            body = FavoritesScreen(controller: controller);
+            body = FavoritesScreen(
+              controller: controller,
+              exchangeController: exchangeController,
+            );
           case 0:
           default:
             body = ExploreScreen(
               controller: controller,
+              exchangeController: exchangeController,
               onOpenCrossings: () => controller.setTabIndex(2),
             );
         }

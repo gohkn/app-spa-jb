@@ -63,6 +63,35 @@ class ExternalLinks {
     );
   }
 
+  static Future<void> openWebsite(BuildContext context, Spa spa) async {
+    final url = Spa.sanitizeHttpsUrl(spa.websiteUrl);
+    if (url == null) {
+      _showFailure(context, 'No official website available.');
+      return;
+    }
+    await openUrl(context, url);
+  }
+
+  static Future<void> inquireOrContact(
+    BuildContext context,
+    Spa spa, {
+    List<SpaServiceItem> selectedServices = const [],
+  }) async {
+    if (spa.hasWhatsApp) {
+      await openWhatsApp(context, spa, selectedServices: selectedServices);
+      return;
+    }
+    if (spa.hasWebsite) {
+      await openWebsite(context, spa);
+      return;
+    }
+    if (spa.hasPhone) {
+      await callSpa(context, spa);
+      return;
+    }
+    await openDirections(context, spa);
+  }
+
   static Future<void> openUrl(BuildContext context, String url) async {
     final parsed = Uri.tryParse(url);
     if (parsed == null || parsed.scheme != 'https' || parsed.host.isEmpty) {

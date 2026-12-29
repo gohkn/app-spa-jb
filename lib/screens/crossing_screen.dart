@@ -2,18 +2,22 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/crossing_status.dart';
 import '../state/crossing_status_controller.dart';
+import '../state/exchange_rate_controller.dart';
 import '../theme/app_theme.dart';
 import '../utils/external_links.dart';
+import '../widgets/exchange_rate_card.dart';
 
 class CrossingScreen extends StatefulWidget {
   const CrossingScreen({
     super.key,
     required this.crossingController,
     required this.onSelectJbArea,
+    this.exchangeController,
   });
 
   final CrossingStatusController crossingController;
   final ValueChanged<String> onSelectJbArea;
+  final ExchangeRateController? exchangeController;
 
   @override
   State<CrossingScreen> createState() => _CrossingScreenState();
@@ -39,6 +43,7 @@ class _CrossingScreenState extends State<CrossingScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
         widget.crossingController.ensureLoaded();
+        widget.exchangeController?.ensureLoaded();
       }
     });
   }
@@ -49,6 +54,14 @@ class _CrossingScreenState extends State<CrossingScreen> {
     final hh = myt.hour.toString().padLeft(2, '0');
     final mm = myt.minute.toString().padLeft(2, '0');
     return '$hh:$mm MYT/SGT';
+  }
+
+  Future<void> _refreshAll() async {
+    await Future.wait([
+      widget.crossingController.refresh(),
+      if (widget.exchangeController != null)
+        widget.exchangeController!.refresh(),
+    ]);
   }
 
   @override
@@ -70,7 +83,7 @@ class _CrossingScreenState extends State<CrossingScreen> {
           body: SafeArea(
             child: RefreshIndicator(
               color: AppColors.emerald,
-              onRefresh: controller.refresh,
+              onRefresh: _refreshAll,
               child: CustomScrollView(
                 slivers: [
                   SliverToBoxAdapter(
@@ -86,12 +99,12 @@ class _CrossingScreenState extends State<CrossingScreen> {
                             colors: [
                               AppColors.emeraldDark,
                               AppColors.emerald,
-                              Color(0xFF285F4D),
+                              AppColors.emeraldBright,
                             ],
                           ),
                           boxShadow: [
                             BoxShadow(
-                              color: AppColors.emerald.withValues(alpha: 0.22),
+                              color: AppColors.emerald.withValues(alpha: 0.24),
                               blurRadius: 16,
                               offset: const Offset(0, 6),
                             ),
@@ -303,6 +316,15 @@ class _CrossingScreenState extends State<CrossingScreen> {
                       },
                     ),
                   ),
+                  if (widget.exchangeController != null)
+                    SliverToBoxAdapter(
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
+                        child: ExchangeRateConverterCard(
+                          controller: widget.exchangeController!,
+                        ),
+                      ),
+                    ),
                   SliverToBoxAdapter(
                     child: Padding(
                       padding: const EdgeInsets.fromLTRB(16, 6, 16, 14),
@@ -541,7 +563,7 @@ class _CheckpointCameraCard extends StatelessWidget {
           AspectRatio(
             aspectRatio: 16 / 9,
             child: Container(
-              color: const Color(0xFFE7EDE9),
+              color: AppColors.sageMist,
               child: isLive
                   ? Image.network(
                       camera.imageUrl!,

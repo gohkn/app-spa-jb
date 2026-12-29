@@ -31,9 +31,10 @@ class SpaArtworkBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final baseColor = spa.accentColor;
-    final darker = Color.lerp(baseColor, Colors.black, 0.34) ?? baseColor;
+    final darker =
+        Color.lerp(baseColor, AppColors.emeraldDark, 0.22) ?? baseColor;
     final warmGlow =
-        Color.lerp(baseColor, AppColors.goldWarm, 0.42) ?? baseColor;
+        Color.lerp(baseColor, AppColors.goldWarm, 0.50) ?? baseColor;
     final safeImageUrl = Spa.sanitizeHttpsUrl(imageUrl ?? spa.imageUrl);
     final safeAssetPath = Spa.sanitizeAssetImagePath(spa.assetImage);
 
@@ -50,7 +51,7 @@ class SpaArtworkBanner extends StatelessWidget {
                 gradient: LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
-                  stops: const [0.0, 0.56, 1.0],
+                  stops: const [0.0, 0.54, 1.0],
                   colors: [darker, baseColor, warmGlow],
                 ),
               ),
@@ -59,10 +60,10 @@ class SpaArtworkBanner extends StatelessWidget {
             DecoratedBox(
               decoration: BoxDecoration(
                 gradient: RadialGradient(
-                  center: const Alignment(0.68, -0.32),
-                  radius: 0.95,
+                  center: const Alignment(0.70, -0.34),
+                  radius: 0.98,
                   colors: [
-                    AppColors.goldWarm.withValues(alpha: 0.30),
+                    AppColors.goldWarm.withValues(alpha: 0.36),
                     Colors.transparent,
                   ],
                 ),

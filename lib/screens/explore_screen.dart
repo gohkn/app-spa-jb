@@ -1,9 +1,13 @@
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../models/exchange_rate.dart';
 import '../models/spa.dart';
+import '../state/exchange_rate_controller.dart';
 import '../state/spa_directory_controller.dart';
 import '../theme/app_theme.dart';
+import '../widgets/app_info_sheet.dart';
+import '../widgets/exchange_rate_card.dart';
 import '../widgets/spa_artwork_banner.dart';
 import '../widgets/spa_card.dart';
 import 'spa_detail_screen.dart';
@@ -12,10 +16,12 @@ class ExploreScreen extends StatefulWidget {
   const ExploreScreen({
     super.key,
     required this.controller,
+    this.exchangeController,
     this.onOpenCrossings,
   });
 
   final SpaDirectoryController controller;
+  final ExchangeRateController? exchangeController;
   final VoidCallback? onOpenCrossings;
 
   @override
@@ -31,6 +37,11 @@ class _ExploreScreenState extends State<ExploreScreen> {
     _searchController = TextEditingController(
       text: widget.controller.searchQuery,
     );
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        widget.exchangeController?.ensureLoaded();
+      }
+    });
   }
 
   @override
@@ -42,8 +53,11 @@ class _ExploreScreenState extends State<ExploreScreen> {
   void _openSpaDetail(Spa spa) {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) =>
-            SpaDetailScreen(spa: spa, controller: widget.controller),
+        builder: (_) => SpaDetailScreen(
+          spa: spa,
+          controller: widget.controller,
+          exchangeController: widget.exchangeController,
+        ),
       ),
     );
   }
@@ -160,17 +174,26 @@ class _ExploreScreenState extends State<ExploreScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final Listenable listenable = widget.exchangeController != null
+        ? Listenable.merge([widget.controller, widget.exchangeController!])
+        : widget.controller;
+
     return ListenableBuilder(
-      listenable: widget.controller,
+      listenable: listenable,
       builder: (context, _) {
         final controller = widget.controller;
+        final fx =
+            widget.exchangeController?.snapshot ??
+            const ExchangeRateSnapshot(
+              sgdToMyr: ExchangeRateSnapshot.defaultSgdToMyr,
+            );
         final areas = controller.availableAreas;
         final spas = controller.filteredSpas;
         final screenWidth = MediaQuery.sizeOf(context).width;
         final useGrid = screenWidth >= 720;
         final openCount = controller.allSpas.where((s) => s.isOpenAt()).length;
         final featuredSpas = controller.allSpas
-            .where((s) => s.rating >= 4.8)
+            .where((s) => s.rating >= 4.5)
             .take(4)
             .toList(growable: false);
         final showSpotlight =
@@ -210,7 +233,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
         return SafeArea(
           child: CustomScrollView(
             slivers: [
-              // Editorial Hero Header Card
+              // Joyful Sunlit Tropical Hero Card
               SliverToBoxAdapter(
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
@@ -227,14 +250,14 @@ class _ExploreScreenState extends State<ExploreScreen> {
                             colors: [
                               AppColors.emeraldDark,
                               AppColors.emerald,
-                              Color(0xFF285F4D),
+                              AppColors.emeraldBright,
                             ],
                           ),
                           boxShadow: [
                             BoxShadow(
-                              color: AppColors.emerald.withValues(alpha: 0.22),
-                              blurRadius: 16,
-                              offset: const Offset(0, 6),
+                              color: AppColors.emerald.withValues(alpha: 0.26),
+                              blurRadius: 18,
+                              offset: const Offset(0, 7),
                             ),
                           ],
                         ),
@@ -252,7 +275,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                                     ),
                                     decoration: BoxDecoration(
                                       color: Colors.white.withValues(
-                                        alpha: 0.16,
+                                        alpha: 0.18,
                                       ),
                                       borderRadius: BorderRadius.circular(999),
                                     ),
@@ -262,7 +285,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                                         Icon(
                                           Icons.location_on_rounded,
                                           size: 14,
-                                          color: AppColors.goldWarm,
+                                          color: Color(0xFFFFE082),
                                         ),
                                         SizedBox(width: 4),
                                         Flexible(
@@ -282,30 +305,55 @@ class _ExploreScreenState extends State<ExploreScreen> {
                                   ),
                                 ),
                                 const SizedBox(width: 8),
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 10,
-                                    vertical: 5,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: AppColors.goldWarm.withValues(
-                                      alpha: 0.22,
-                                    ),
-                                    borderRadius: BorderRadius.circular(999),
-                                    border: Border.all(
-                                      color: AppColors.goldWarm.withValues(
-                                        alpha: 0.45,
+                                Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 10,
+                                        vertical: 5,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: const Color(0xFFFFE082)
+                                            .withValues(alpha: 0.24),
+                                        borderRadius: BorderRadius.circular(
+                                          999,
+                                        ),
+                                        border: Border.all(
+                                          color: const Color(0xFFFFE082)
+                                              .withValues(alpha: 0.55),
+                                        ),
+                                      ),
+                                      child: Text(
+                                        '$openCount open now',
+                                        style: const TextStyle(
+                                          fontSize: 11.5,
+                                          fontWeight: FontWeight.w700,
+                                          color: Color(0xFFFFF3CC),
+                                        ),
                                       ),
                                     ),
-                                  ),
-                                  child: Text(
-                                    '$openCount open now',
-                                    style: const TextStyle(
-                                      fontSize: 11.5,
-                                      fontWeight: FontWeight.w700,
-                                      color: Color(0xFFFFE5B8),
+                                    const SizedBox(width: 6),
+                                    Material(
+                                      color: Colors.white.withValues(
+                                        alpha: 0.18,
+                                      ),
+                                      shape: const CircleBorder(),
+                                      child: InkWell(
+                                        customBorder: const CircleBorder(),
+                                        onTap: () =>
+                                            showAppInfoAndPrivacySheet(context),
+                                        child: const Padding(
+                                          padding: EdgeInsets.all(6),
+                                          child: Icon(
+                                            Icons.info_outline_rounded,
+                                            size: 16,
+                                            color: Colors.white,
+                                          ),
+                                        ),
+                                      ),
                                     ),
-                                  ),
+                                  ],
                                 ),
                               ],
                             ),
@@ -321,10 +369,10 @@ class _ExploreScreenState extends State<ExploreScreen> {
                             ),
                             const SizedBox(height: 5),
                             Text(
-                              'Curated Thai sanctuaries, mineral onsens, Malay urut & late-night reflexology across 7 JB districts.',
+                              'Happy weekend spa picks, mineral onsens & late-night reflexology across 7 JB districts.',
                               style: TextStyle(
                                 fontSize: 13,
-                                color: Colors.white.withValues(alpha: 0.86),
+                                color: Colors.white.withValues(alpha: 0.90),
                                 height: 1.4,
                               ),
                             ),
@@ -359,8 +407,95 @@ class _ExploreScreenState extends State<ExploreScreen> {
                               : null,
                         ),
                       ),
-                      if (widget.onOpenCrossings != null) ...[
+                      if (widget.exchangeController != null) ...[
                         const SizedBox(height: 12),
+                        Material(
+                          color: AppColors.surfaceCard,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(16),
+                            side: const BorderSide(color: AppColors.border),
+                          ),
+                          child: InkWell(
+                            borderRadius: BorderRadius.circular(16),
+                            onTap: () => showExchangeRateConverterSheet(
+                              context,
+                              widget.exchangeController!,
+                            ),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 14,
+                                vertical: 10,
+                              ),
+                              child: Row(
+                                children: [
+                                  Container(
+                                    padding: const EdgeInsets.all(8),
+                                    decoration: BoxDecoration(
+                                      color: AppColors.terracottaSoft,
+                                      borderRadius: BorderRadius.circular(10),
+                                    ),
+                                    child: const Icon(
+                                      Icons.currency_exchange_rounded,
+                                      size: 18,
+                                      color: AppColors.terracottaInk,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 11),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          '1 SGD = RM ${fx.sgdToMyr.toStringAsFixed(2)}  •  1 MYR = S\$ ${fx.myrToSgd.toStringAsFixed(2)}',
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: const TextStyle(
+                                            fontSize: 13,
+                                            fontWeight: FontWeight.w800,
+                                            color: AppColors.ink,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 1),
+                                        const Text(
+                                          'Tap to convert MYR ⇄ SGD & SGD ⇄ MYR',
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: TextStyle(
+                                            fontSize: 11.5,
+                                            color: AppColors.muted,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 10,
+                                      vertical: 5,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: AppColors.terracottaSoft,
+                                      borderRadius: BorderRadius.circular(999),
+                                    ),
+                                    child: const Text(
+                                      'Convert',
+                                      style: TextStyle(
+                                        fontSize: 11.5,
+                                        fontWeight: FontWeight.w700,
+                                        color: AppColors.terracottaInk,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                      if (widget.onOpenCrossings != null) ...[
+                        const SizedBox(height: 10),
                         Material(
                           color: AppColors.surfaceCard,
                           shape: RoundedRectangleBorder(
@@ -373,7 +508,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                             child: Padding(
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 14,
-                                vertical: 11,
+                                vertical: 10,
                               ),
                               child: Row(
                                 children: [
@@ -579,7 +714,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                         ),
                       ),
                       SizedBox(
-                        height: 222,
+                        height: 234,
                         child: ListView.separated(
                           padding: const EdgeInsets.symmetric(horizontal: 16),
                           scrollDirection: Axis.horizontal,
@@ -602,6 +737,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                               imageBytes: controller.customPhotoBytesFor(
                                 spa.id,
                               ),
+                              exchangeRate: fx,
                               onTap: () => _openSpaDetail(spa),
                             );
                           },
@@ -730,6 +866,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                               imageBytes: controller.customPhotoBytesFor(
                                 left.id,
                               ),
+                              exchangeRate: fx,
                               isFavorite: controller.isFavorite(left.id),
                               onTap: () => _openSpaDetail(left),
                               onToggleFavorite: () =>
@@ -748,6 +885,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                                     imageBytes: controller.customPhotoBytesFor(
                                       right.id,
                                     ),
+                                    exchangeRate: fx,
                                     isFavorite: controller.isFavorite(right.id),
                                     onTap: () => _openSpaDetail(right),
                                     onToggleFavorite: () =>
@@ -779,6 +917,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                         spa: spa,
                         imageUrl: photoUrl,
                         imageBytes: controller.customPhotoBytesFor(spa.id),
+                        exchangeRate: fx,
                         isFavorite: controller.isFavorite(spa.id),
                         onTap: () => _openSpaDetail(spa),
                         onToggleFavorite: () =>
@@ -788,16 +927,21 @@ class _ExploreScreenState extends State<ExploreScreen> {
                     },
                   ),
                 ),
-              const SliverToBoxAdapter(
+              SliverToBoxAdapter(
                 child: Padding(
-                  padding: EdgeInsets.fromLTRB(16, 4, 16, 24),
-                  child: Text(
-                    'JB SPALAH • OK Lah App Studio',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.muted,
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+                  child: Center(
+                    child: TextButton(
+                      onPressed: () => showAppInfoAndPrivacySheet(context),
+                      child: const Text(
+                        'JB SPALAH • OK Lah App Studio • Privacy & Data Info',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.muted,
+                        ),
+                      ),
                     ),
                   ),
                 ),
@@ -814,17 +958,20 @@ class _SpotlightSpaCard extends StatelessWidget {
   const _SpotlightSpaCard({
     required this.spa,
     required this.onTap,
+    required this.exchangeRate,
     this.imageUrl,
     this.imageBytes,
   });
 
   final Spa spa;
   final VoidCallback onTap;
+  final ExchangeRateSnapshot exchangeRate;
   final String? imageUrl;
   final Uint8List? imageBytes;
 
   @override
   Widget build(BuildContext context) {
+    final sgdMin = exchangeRate.formatSgdFromMyr(spa.minPriceRm, decimals: 0);
     return SizedBox(
       width: 268,
       child: Card(
@@ -870,27 +1017,32 @@ class _SpotlightSpaCard extends StatelessWidget {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
-                          'From RM ${spa.minPriceRm}',
-                          style: const TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w800,
-                            color: AppColors.emerald,
-                          ),
-                        ),
-                        const SizedBox(width: 8),
                         Flexible(
                           child: Text(
-                            spa.highlights.first,
+                            'From RM ${spa.minPriceRm} (≈ S\$ $sgdMin)',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
-                              fontSize: 11.5,
-                              fontWeight: FontWeight.w600,
-                              color: AppColors.terracotta,
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w800,
+                              color: AppColors.emerald,
                             ),
                           ),
                         ),
+                        const SizedBox(width: 8),
+                        if (spa.highlights.isNotEmpty)
+                          Flexible(
+                            child: Text(
+                              spa.highlights.first,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.terracottaInk,
+                              ),
+                            ),
+                          ),
                       ],
                     ),
                   ],

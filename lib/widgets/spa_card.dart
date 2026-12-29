@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../models/exchange_rate.dart';
 import '../models/spa.dart';
 import '../theme/app_theme.dart';
 import 'spa_artwork_banner.dart';
@@ -15,6 +16,7 @@ class SpaCard extends StatelessWidget {
     required this.onLocateOnMap,
     this.imageUrl,
     this.imageBytes,
+    this.exchangeRate,
   });
 
   final Spa spa;
@@ -24,11 +26,18 @@ class SpaCard extends StatelessWidget {
   final VoidCallback onLocateOnMap;
   final String? imageUrl;
   final Uint8List? imageBytes;
+  final ExchangeRateSnapshot? exchangeRate;
 
   @override
   Widget build(BuildContext context) {
     final isOpen = spa.isOpenAt();
     final theme = Theme.of(context);
+    final fx =
+        exchangeRate ??
+        const ExchangeRateSnapshot(
+          sgdToMyr: ExchangeRateSnapshot.defaultSgdToMyr,
+        );
+    final sgdMinLabel = fx.formatSgdFromMyr(spa.minPriceRm, decimals: 0);
 
     return Card(
       clipBehavior: Clip.antiAlias,
@@ -147,7 +156,10 @@ class SpaCard extends StatelessWidget {
                       final isWarmTag =
                           tag.contains('Couples') ||
                           tag.contains('Onsen') ||
-                          tag.contains('Women');
+                          tag.contains('Women') ||
+                          tag.contains('Late') ||
+                          tag.contains('24h') ||
+                          tag.contains('5 AM');
                       return Container(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 10,
@@ -165,7 +177,7 @@ class SpaCard extends StatelessWidget {
                             fontSize: 11.5,
                             fontWeight: FontWeight.w600,
                             color: isWarmTag
-                                ? const Color(0xFF8B5630)
+                                ? AppColors.terracottaInk
                                 : AppColors.emerald,
                           ),
                         ),
@@ -175,67 +187,75 @@ class SpaCard extends StatelessWidget {
                   const SizedBox(height: 14),
                   const Divider(height: 1, color: AppColors.border),
                   const SizedBox(height: 12),
-                  Row(
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 10,
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'From RM ${spa.minPriceRm}',
-                              style: const TextStyle(
-                                fontSize: 15,
-                                fontWeight: FontWeight.w800,
-                                color: AppColors.emerald,
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            'From RM ${spa.minPriceRm} (≈ S\$ $sgdMinLabel)',
+                            style: const TextStyle(
+                              fontSize: 14.5,
+                              fontWeight: FontWeight.w800,
+                              color: AppColors.emerald,
+                            ),
+                          ),
+                          Text(
+                            'Up to RM ${spa.maxPriceRm} • ${spa.services.length} menus',
+                            style: const TextStyle(
+                              fontSize: 11.5,
+                              color: AppColors.muted,
+                            ),
+                          ),
+                        ],
+                      ),
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          OutlinedButton.icon(
+                            onPressed: onLocateOnMap,
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: AppColors.emerald,
+                              side: const BorderSide(color: AppColors.border),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 11,
+                                vertical: 8,
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
                               ),
                             ),
-                            Text(
-                              'Up to RM ${spa.maxPriceRm} • ${spa.services.length} menus',
-                              style: const TextStyle(
-                                fontSize: 11.5,
-                                color: AppColors.muted,
+                            icon: const Icon(Icons.map_outlined, size: 17),
+                            label: const Text(
+                              'Map',
+                              style: TextStyle(fontWeight: FontWeight.w600),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          FilledButton(
+                            onPressed: onTap,
+                            style: FilledButton.styleFrom(
+                              backgroundColor: AppColors.emerald,
+                              foregroundColor: Colors.white,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 14,
+                                vertical: 8,
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
                               ),
                             ),
-                          ],
-                        ),
-                      ),
-                      OutlinedButton.icon(
-                        onPressed: onLocateOnMap,
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: AppColors.emerald,
-                          side: const BorderSide(color: AppColors.border),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 8,
+                            child: const Text(
+                              'Details',
+                              style: TextStyle(fontWeight: FontWeight.w600),
+                            ),
                           ),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                        ),
-                        icon: const Icon(Icons.map_outlined, size: 17),
-                        label: const Text(
-                          'Map',
-                          style: TextStyle(fontWeight: FontWeight.w600),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      FilledButton(
-                        onPressed: onTap,
-                        style: FilledButton.styleFrom(
-                          backgroundColor: AppColors.emerald,
-                          foregroundColor: Colors.white,
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 15,
-                            vertical: 8,
-                          ),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                        ),
-                        child: const Text(
-                          'Details',
-                          style: TextStyle(fontWeight: FontWeight.w600),
-                        ),
+                        ],
                       ),
                     ],
                   ),

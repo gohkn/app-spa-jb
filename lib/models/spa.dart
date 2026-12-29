@@ -64,6 +64,7 @@ class Spa {
     this.photoResourceNames = const [],
     this.photoAttribution,
     this.googleMapsUri,
+    this.websiteUrl,
     this.liveOpenNow,
     this.isFromGooglePlaces = false,
   });
@@ -96,8 +97,13 @@ class Spa {
   final List<String> photoResourceNames;
   final String? photoAttribution;
   final String? googleMapsUri;
+  final String? websiteUrl;
   final bool? liveOpenNow;
   final bool isFromGooglePlaces;
+
+  bool get hasPhone => phone.replaceAll(RegExp(r'[^0-9+]'), '').isNotEmpty;
+  bool get hasWhatsApp => whatsapp.replaceAll(RegExp(r'[^0-9]'), '').isNotEmpty;
+  bool get hasWebsite => sanitizeHttpsUrl(websiteUrl) != null;
 
   static final RegExp _hexColorPattern = RegExp(r'^#?[0-9A-Fa-f]{6}$');
   static final RegExp _safeAssetPattern = RegExp(
@@ -151,11 +157,11 @@ class Spa {
 
   Color get accentColor {
     if (!_hexColorPattern.hasMatch(accentHex)) {
-      return const Color(0xFF17493B);
+      return const Color(0xFF0B7A68);
     }
     final cleaned = accentHex.replaceFirst('#', '');
     final value = int.tryParse(cleaned, radix: 16);
-    if (value == null) return const Color(0xFF17493B);
+    if (value == null) return const Color(0xFF0B7A68);
     return Color(0xFF000000 | value);
   }
 
@@ -234,7 +240,7 @@ class Spa {
     final rawMaxPrice = (json['maxPriceRm'] as num).toInt();
     final minPrice = rawMinPrice < 0 ? 0 : rawMinPrice;
     final maxPrice = rawMaxPrice < minPrice ? minPrice : rawMaxPrice;
-    final rawHex = json['accentHex'] as String? ?? '#17493B';
+    final rawHex = json['accentHex'] as String? ?? '#0B7A68';
 
     return Spa(
       id: json['id'] as String,
@@ -258,7 +264,7 @@ class Spa {
       description: json['description'] as String,
       phone: json['phone'] as String,
       whatsapp: json['whatsapp'] as String,
-      accentHex: _hexColorPattern.hasMatch(rawHex) ? rawHex : '#17493B',
+      accentHex: _hexColorPattern.hasMatch(rawHex) ? rawHex : '#0B7A68',
       services: rawServices,
       imageUrl: sanitizeHttpsUrl(json['imageUrl'] as String?),
       assetImage: sanitizeAssetImagePath(json['assetImage'] as String?),
@@ -269,6 +275,7 @@ class Spa {
           .toList(growable: false),
       photoAttribution: json['photoAttribution'] as String?,
       googleMapsUri: sanitizeHttpsUrl(json['googleMapsUri'] as String?),
+      websiteUrl: sanitizeHttpsUrl(json['websiteUrl'] as String?),
     );
   }
 }
