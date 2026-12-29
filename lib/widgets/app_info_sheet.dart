@@ -20,16 +20,23 @@ Future<void> showAppInfoAndPrivacySheet(BuildContext context) async {
               children: [
                 Row(
                   children: [
-                    Container(
-                      padding: const EdgeInsets.all(10),
-                      decoration: BoxDecoration(
-                        color: AppColors.emeraldSoft,
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                      child: const Icon(
-                        Icons.spa_rounded,
-                        color: AppColors.emerald,
-                        size: 22,
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(14),
+                      child: Image.asset(
+                        'assets/images/jb_spalah_logo.png',
+                        width: 48,
+                        height: 48,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, _, _) => Container(
+                          width: 48,
+                          height: 48,
+                          color: AppColors.emeraldSoft,
+                          child: const Icon(
+                            Icons.spa_rounded,
+                            color: AppColors.emerald,
+                            size: 24,
+                          ),
+                        ),
                       ),
                     ),
                     const SizedBox(width: 12),
