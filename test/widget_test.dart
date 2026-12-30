@@ -1613,6 +1613,149 @@ void main() {
       },
     );
   });
+
+  group('BMAD Round 8: Crossing Planner, Checklist, Split & Calendar', () {
+    test('CrossingStatusController persists side, pinned cam & checklist, and buildCalendarUrl is HTTPS', () async {
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+      final controller = CrossingStatusController(
+        repository: _FakeCrossingRepository(),
+        preferences: prefs,
+      );
+      await controller.refresh();
+
+      controller.selectSide(CheckpointSide.tuas);
+      final tuasCams = controller.orderedCamerasFor(CheckpointSide.tuas);
+      expect(tuasCams.length >= 2, isTrue);
+      final secondId = tuasCams[1].cameraId;
+      await controller.togglePinCamera(secondId);
+      expect(
+        controller.orderedCamerasFor(CheckpointSide.tuas).first.cameraId,
+        secondId,
+      );
+
+      final item = CrossingStatusController.borderChecklistItems.first;
+      await controller.toggleChecklistItem(item);
+      expect(controller.isChecklistItemChecked(item), isTrue);
+
+      final reloaded = CrossingStatusController(
+        repository: _FakeCrossingRepository(),
+        preferences: prefs,
+      );
+      expect(reloaded.selectedSide, CheckpointSide.tuas);
+      expect(reloaded.pinnedCameraId, secondId);
+      expect(reloaded.isChecklistItemChecked(item), isTrue);
+
+      final spa = loadedAssetSpas.first;
+      final calUrl = ExternalLinks.buildCalendarUrl(
+        spa,
+        selectedServices: [spa.services.first],
+        pax: 2,
+        preferredTiming: 'Evening',
+      );
+      expect(calUrl.scheme, 'https');
+      expect(calUrl.host, 'calendar.google.com');
+      expect(calUrl.queryParameters['text'], '${spa.name} (2 pax)');
+    });
+
+    testWidgets(
+      'CrossingScreen checklist & SpaDetailScreen per-pax split + Calendar button at 340px @ 1.25x',
+      (tester) async {
+        tester.view.physicalSize = const Size(340, 820);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.reset);
+
+        SharedPreferences.setMockInitialValues({});
+        final prefs = await SharedPreferences.getInstance();
+        final crossingController = CrossingStatusController(
+          repository: _FakeCrossingRepository(),
+          preferences: prefs,
+        );
+        await crossingController.refresh();
+
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.build(),
+            home: MediaQuery(
+              data: const MediaQueryData(textScaler: TextScaler.linear(1.25)),
+              child: CrossingScreen(
+                crossingController: crossingController,
+                onSelectJbArea: (_) {},
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final plannerCard = find.byKey(const ValueKey('crossing-planner-card'));
+        await tester.scrollUntilVisible(
+          plannerCard,
+          200,
+          scrollable: find.byType(Scrollable).first,
+        );
+        await tester.pumpAndSettle();
+        expect(
+          find.text('Best Time to Cross & Border Checklist'),
+          findsOneWidget,
+        );
+        expect(tester.takeException(), isNull);
+
+        final controller = SpaDirectoryController(
+          repository: _StaticSpaRepository(loadedAssetSpas),
+          preferences: prefs,
+        );
+        await controller.loadSpas();
+
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.build(),
+            home: MediaQuery(
+              data: const MediaQueryData(textScaler: TextScaler.linear(1.25)),
+              child: SpaDetailScreen(
+                spa: loadedAssetSpas.first,
+                controller: controller,
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final firstService = loadedAssetSpas.first.services.first.name;
+        await tester.scrollUntilVisible(
+          find.text(firstService),
+          200,
+          scrollable: find.byType(Scrollable).last,
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(firstService));
+        await tester.pumpAndSettle();
+
+        final pax2 = find.text('2 pax');
+        await tester.scrollUntilVisible(
+          pax2,
+          -200,
+          scrollable: find.byType(Scrollable).last,
+        );
+        await tester.ensureVisible(pax2);
+        await tester.pumpAndSettle();
+        await tester.tap(pax2);
+        await tester.pumpAndSettle();
+
+        final calBtn = find.byKey(const ValueKey('detail-calendar-btn'));
+        await tester.scrollUntilVisible(
+          calBtn,
+          200,
+          scrollable: find.byType(Scrollable).last,
+        );
+        await tester.pumpAndSettle();
+        final calSize = tester.getSize(calBtn);
+        expect(calSize.height >= 44, isTrue);
+
+        expect(find.textContaining('/pax'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+    );
+  });
 }
 
 class _FakeCrossingRepository implements CrossingRepository {

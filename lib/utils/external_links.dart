@@ -41,6 +41,47 @@ class ExternalLinks {
     );
   }
 
+  static Uri buildCalendarUrl(
+    Spa spa, {
+    List<SpaServiceItem> selectedServices = const [],
+    int pax = 1,
+    String? preferredTiming,
+  }) {
+    final serviceNote = selectedServices.isEmpty
+        ? 'Spa Session'
+        : selectedServices.map((s) => s.name).join(', ');
+    final timingNote = preferredTiming != null && preferredTiming != 'Flexible'
+        ? ' • Preferred: $preferredTiming'
+        : '';
+    return Uri.https('calendar.google.com', '/calendar/render', {
+      'action': 'TEMPLATE',
+      'text': '${spa.name} ($pax pax)',
+      'details':
+          'Booked via JB SPALAH: $serviceNote$timingNote\nPhone: ${spa.phone}',
+      'location': spa.address,
+    });
+  }
+
+  static Future<void> openCalendarReminder(
+    BuildContext context,
+    Spa spa, {
+    List<SpaServiceItem> selectedServices = const [],
+    int pax = 1,
+    String? preferredTiming,
+  }) async {
+    final uri = buildCalendarUrl(
+      spa,
+      selectedServices: selectedServices,
+      pax: pax,
+      preferredTiming: preferredTiming,
+    );
+    await _launchOrNotify(
+      context,
+      uri,
+      failureMessage: 'Could not open calendar link on this device.',
+    );
+  }
+
   static String buildInquiryMessage(
     Spa spa, {
     List<SpaServiceItem> selectedServices = const [],

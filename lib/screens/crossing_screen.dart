@@ -76,7 +76,7 @@ class _CrossingScreenState extends State<CrossingScreen> {
         final controller = widget.crossingController;
         final snapshot = controller.snapshot;
         final selectedSide = controller.selectedSide;
-        final sideCameras = snapshot.camerasFor(selectedSide);
+        final sideCameras = controller.orderedCamerasFor(selectedSide);
         final suggestedAreas = selectedSide == CheckpointSide.causeway
             ? _causewayAreas
             : _tuasAreas;
@@ -314,6 +314,10 @@ class _CrossingScreenState extends State<CrossingScreen> {
                         return _CheckpointCameraCard(
                           camera: camera,
                           timeLabel: _formatMytClock(camera.capturedAt),
+                          isPinned:
+                              controller.pinnedCameraId == camera.cameraId,
+                          onTogglePin: () =>
+                              controller.togglePinCamera(camera.cameraId),
                         );
                       },
                     ),
@@ -484,6 +488,102 @@ class _CrossingScreenState extends State<CrossingScreen> {
                               ),
                             ],
                           ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                      child: Container(
+                        key: const ValueKey('crossing-planner-card'),
+                        padding: const EdgeInsets.all(14),
+                        decoration: BoxDecoration(
+                          color: AppColors.surfaceCard,
+                          borderRadius: BorderRadius.circular(18),
+                          border: Border.all(color: AppColors.border),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Row(
+                              children: [
+                                Icon(
+                                  Icons.schedule_rounded,
+                                  size: 18,
+                                  color: AppColors.emerald,
+                                ),
+                                SizedBox(width: 8),
+                                Expanded(
+                                  child: Text(
+                                    'Best Time to Cross & Border Checklist',
+                                    style: TextStyle(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w800,
+                                      color: AppColors.ink,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 6),
+                            const Text(
+                              'Quietest windows: before 7:00 AM or after 8:30 PM. Expect heavy queues Fri 5–8 PM, Sat AM & Johor public holidays.',
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: AppColors.muted,
+                                height: 1.35,
+                              ),
+                            ),
+                            const SizedBox(height: 10),
+                            ...CrossingStatusController.borderChecklistItems.map((
+                              item,
+                            ) {
+                              final checked = controller.isChecklistItemChecked(
+                                item,
+                              );
+                              return InkWell(
+                                borderRadius: BorderRadius.circular(10),
+                                onTap: () =>
+                                    controller.toggleChecklistItem(item),
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 5,
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      Icon(
+                                        checked
+                                            ? Icons.check_box_rounded
+                                            : Icons
+                                                  .check_box_outline_blank_rounded,
+                                        size: 20,
+                                        color: checked
+                                            ? AppColors.emerald
+                                            : AppColors.muted,
+                                      ),
+                                      const SizedBox(width: 8),
+                                      Expanded(
+                                        child: Text(
+                                          item,
+                                          style: TextStyle(
+                                            fontSize: 12.5,
+                                            fontWeight: FontWeight.w600,
+                                            color: checked
+                                                ? AppColors.muted
+                                                : AppColors.ink,
+                                            decoration: checked
+                                                ? TextDecoration.lineThrough
+                                                : null,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              );
+                            }),
+                          ],
                         ),
                       ),
                     ),
@@ -683,10 +783,17 @@ class _CheckpointSideCard extends StatelessWidget {
 }
 
 class _CheckpointCameraCard extends StatelessWidget {
-  const _CheckpointCameraCard({required this.camera, required this.timeLabel});
+  const _CheckpointCameraCard({
+    required this.camera,
+    required this.timeLabel,
+    this.isPinned = false,
+    this.onTogglePin,
+  });
 
   final CheckpointCamera camera;
   final String timeLabel;
+  final bool isPinned;
+  final VoidCallback? onTogglePin;
 
   @override
   Widget build(BuildContext context) {
@@ -756,7 +863,25 @@ class _CheckpointCameraCard extends StatelessWidget {
                     ],
                   ),
                 ),
-                const SizedBox(width: 8),
+                if (onTogglePin != null)
+                  IconButton(
+                    key: ValueKey('pin-cam-${camera.cameraId}'),
+                    tooltip: isPinned ? 'Unpin camera' : 'Pin camera to top',
+                    constraints: const BoxConstraints(
+                      minWidth: 44,
+                      minHeight: 44,
+                    ),
+                    padding: EdgeInsets.zero,
+                    onPressed: onTogglePin,
+                    icon: Icon(
+                      isPinned
+                          ? Icons.push_pin_rounded
+                          : Icons.push_pin_outlined,
+                      size: 19,
+                      color: isPinned ? AppColors.emerald : AppColors.muted,
+                    ),
+                  ),
+                const SizedBox(width: 4),
                 Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 9,

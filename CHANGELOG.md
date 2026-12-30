@@ -2,6 +2,14 @@
 
 All notable changes to **JB SPALAH** (`app-spa-jb`) will be documented in this file.
 
+## [0.8.0] - 2026-12-30
+
+### Added & Improved
+- **BMAD Round 8 (`epic-round8-crossing-planner-split-calendar`)**:
+  - **Crossing Planner & Pinned Cams (`CrossingScreen`)**: Added **Best Time to Cross** peak-hour guide, interactive on-device **Pre-Trip Border Checklist** (MyICA QR, Passport, VEP/Autopass, Touch 'n Go), persisted default crossing side, and 44dp **Pin camera** buttons on camera cards (`CrossingStatusController`).
+  - **Per-Person `S$` Split & Calendar Reminder (`SpaDetailScreen`)**: Sticky estimator bar now shows `RM/pax • S$/pax` split for 2–4 guests, and added **Add to Google Calendar** (`ExternalLinks.buildCalendarUrl` via HTTPS).
+  - **Tests**: 2 new unit/widget tests verifying persistence, HTTPS calendar URL, and 340px @ 1.25x layout (36 tests total).
+
 ## [0.7.2] - 2026-12-30
 
 ### Changed

@@ -1484,16 +1484,44 @@ class _SpaDetailScreenState extends State<SpaDetailScreen> {
                             ),
                           ],
                           const SizedBox(height: 8),
-                          OutlinedButton.icon(
-                            key: const ValueKey('detail-counter-card-btn'),
-                            style: OutlinedButton.styleFrom(
-                              minimumSize: const Size(0, 44),
-                            ),
-                            onPressed: _showReceptionistCardSheet,
-                            icon: const Icon(Icons.translate_rounded, size: 17),
-                            label: const Text(
-                              'Show Counter Card (EN / 中文 / BM)',
-                            ),
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 8,
+                            children: [
+                              OutlinedButton.icon(
+                                key: const ValueKey('detail-counter-card-btn'),
+                                style: OutlinedButton.styleFrom(
+                                  minimumSize: const Size(0, 44),
+                                ),
+                                onPressed: _showReceptionistCardSheet,
+                                icon: const Icon(
+                                  Icons.translate_rounded,
+                                  size: 17,
+                                ),
+                                label: const Text(
+                                  'Show Counter Card (EN / 中文 / BM)',
+                                ),
+                              ),
+                              OutlinedButton.icon(
+                                key: const ValueKey('detail-calendar-btn'),
+                                style: OutlinedButton.styleFrom(
+                                  minimumSize: const Size(0, 44),
+                                ),
+                                onPressed: () =>
+                                    ExternalLinks.openCalendarReminder(
+                                      context,
+                                      spa,
+                                      selectedServices: _selectedServices,
+                                      pax: _pax,
+                                      preferredTiming: _preferredTiming,
+                                    ),
+                                icon: const Icon(
+                                  Icons.event_available_rounded,
+                                  size: 17,
+                                ),
+                                label: const Text('Add to Google Calendar'),
+                              ),
+                            ],
                           ),
                         ],
                       ),
@@ -1668,10 +1696,10 @@ class _SpaDetailScreenState extends State<SpaDetailScreen> {
                                   ),
                                 ),
                                 Text(
-                                  _transportAddOnRm > 0
+                                  _pax > 1
+                                      ? '≈ S\$ ${fx.formatSgdFromMyr(_allInEstimatedPriceRm)} (RM $_perGuestPriceRm/pax • S\$ ${fx.formatSgdFromMyr(_allInEstimatedPriceRm / _pax)}/pax)'
+                                      : _transportAddOnRm > 0
                                       ? '≈ S\$ ${fx.formatSgdFromMyr(_allInEstimatedPriceRm)} (incl. RM $_transportAddOnRm ride)'
-                                      : _pax > 1
-                                      ? '≈ S\$ ${fx.formatSgdFromMyr(_allInEstimatedPriceRm)} (RM $_perGuestPriceRm/pax)'
                                       : '≈ S\$ ${fx.formatSgdFromMyr(_allInEstimatedPriceRm)} (1 SGD = RM ${fx.sgdToMyr.toStringAsFixed(2)})',
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,

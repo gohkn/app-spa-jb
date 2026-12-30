@@ -1,0 +1,29 @@
+# Stories for BMAD Round 8
+
+[[entry]]
+id = 1
+type = "story"
+title = "Add Crossing peak-hour guide, pre-trip checklist, and pinned camera persistence"
+description = "Extend CrossingStatusController with optional SharedPreferences persistence for selectedSide, pinnedCameraId, and checklist items, and surface them on CrossingScreen."
+verify = "Toggle checklist item, switch crossing side, pin a camera, and confirm persistence across controller reload."
+covers = ["E08-REQ-01"]
+okrs = ["OKR-1"]
+invariants = ["INV-1"]
+context = ["docs/DESIGN.md", "AGENTS.md"]
+after = []
+hitl = false
+risk = "low"
+
+[[entry]]
+id = 2
+type = "story"
+title = "Add per-person all-in S$ split, Calendar reminder button, and Round 8 tests"
+description = "Show per-guest S$ split in SpaDetailScreen sticky bar, add ExternalLinks.buildCalendarUrl / openCalendarReminder, add Calendar button, and add Round 8 tests."
+verify = "Run flutter analyze and flutter test including Round 8 tests at 340px @ 1.25x."
+covers = ["E08-REQ-02"]
+okrs = ["OKR-2"]
+invariants = ["INV-1", "INV-2"]
+context = ["docs/DESIGN.md", "AGENTS.md"]
+after = [1]
+hitl = false
+risk = "low"
