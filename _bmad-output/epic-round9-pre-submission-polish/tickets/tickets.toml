@@ -1,0 +1,29 @@
+# Stories for BMAD Round 9
+
+[[entry]]
+id = 1
+type = "story"
+title = "Make SpaAdBanner release-safe, add app-ads.txt, and sync PLAY_STORE_CHECKLIST.md"
+description = "Collapse SpaAdBanner in kReleaseMode when no live ad is loaded, add docs/app-ads.txt template, and update docs/PLAY_STORE_CHECKLIST.md for AdMob and Data Safety."
+verify = "Inspect SpaAdBanner kReleaseMode guard and docs."
+covers = ["E09-REQ-01"]
+okrs = ["OKR-1"]
+invariants = ["INV-1"]
+context = ["docs/DESIGN.md", "AGENTS.md"]
+after = []
+hitl = false
+risk = "low"
+
+[[entry]]
+id = 2
+type = "story"
+title = "Add Share/Report in AppInfoSheet, 1-time Welcome sheet, and Round 9 tests"
+description = "Add Share JB SPALAH & Report/Suggest Spa buttons in AppInfoSheet, persist hasSeenWelcome in SpaDirectoryController, show 1-time welcome sheet in ExploreScreen, and add Round 9 tests."
+verify = "Run flutter analyze and flutter test including Round 9 tests at 340px @ 1.25x."
+covers = ["E09-REQ-02", "E09-REQ-03"]
+okrs = ["OKR-1"]
+invariants = ["INV-1", "INV-2"]
+context = ["docs/DESIGN.md", "AGENTS.md"]
+after = [1]
+hitl = false
+risk = "low"

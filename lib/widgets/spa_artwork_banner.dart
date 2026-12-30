@@ -116,7 +116,7 @@ class SpaArtworkBanner extends StatelessWidget {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.all(14),
+              padding: EdgeInsets.all(height <= 110 ? 10 : 14),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -126,69 +126,73 @@ class SpaArtworkBanner extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Flexible(
-                        child: Wrap(
-                          spacing: 6,
-                          runSpacing: 6,
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 10,
-                                vertical: 5,
-                              ),
-                              decoration: BoxDecoration(
-                                color: Colors.black.withValues(alpha: 0.34),
-                                borderRadius: BorderRadius.circular(999),
-                                border: Border.all(
-                                  color: Colors.white.withValues(alpha: 0.25),
-                                ),
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(
-                                    _iconForCategory(spa.category),
-                                    size: 13,
-                                    color: Colors.white,
-                                  ),
-                                  const SizedBox(width: 5),
-                                  Flexible(
-                                    child: Text(
-                                      spa.category,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(
-                                        color: Colors.white,
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w600,
-                                        letterSpacing: 0.2,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            if (showFeaturedRibbon && spa.rating >= 4.8)
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerLeft,
+                          child: Wrap(
+                            spacing: 6,
+                            runSpacing: 6,
+                            children: [
                               Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 9,
-                                  vertical: 5,
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: height <= 110 ? 8 : 10,
+                                  vertical: height <= 110 ? 3 : 5,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: AppColors.goldWarm.withValues(
-                                    alpha: 0.92,
-                                  ),
+                                  color: Colors.black.withValues(alpha: 0.34),
                                   borderRadius: BorderRadius.circular(999),
-                                ),
-                                child: const Text(
-                                  'Top Pick',
-                                  style: TextStyle(
-                                    color: AppColors.emeraldDark,
-                                    fontSize: 11.5,
-                                    fontWeight: FontWeight.w800,
+                                  border: Border.all(
+                                    color: Colors.white.withValues(alpha: 0.25),
                                   ),
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(
+                                      _iconForCategory(spa.category),
+                                      size: 13,
+                                      color: Colors.white,
+                                    ),
+                                    const SizedBox(width: 5),
+                                    Flexible(
+                                      child: Text(
+                                        spa.category,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w600,
+                                          letterSpacing: 0.2,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ),
-                          ],
+                              if (showFeaturedRibbon && spa.rating >= 4.8)
+                                Container(
+                                  padding: EdgeInsets.symmetric(
+                                    horizontal: height <= 110 ? 8 : 9,
+                                    vertical: height <= 110 ? 3 : 5,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: AppColors.goldWarm.withValues(
+                                      alpha: 0.92,
+                                    ),
+                                    borderRadius: BorderRadius.circular(999),
+                                  ),
+                                  child: const Text(
+                                    'Top Pick',
+                                    style: TextStyle(
+                                      color: AppColors.emeraldDark,
+                                      fontSize: 11.5,
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                                  ),
+                                ),
+                            ],
+                          ),
                         ),
                       ),
                       const SizedBox(width: 8),
@@ -201,9 +205,9 @@ class SpaArtworkBanner extends StatelessWidget {
                       children: [
                         Flexible(
                           child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 5,
+                            padding: EdgeInsets.symmetric(
+                              horizontal: height <= 110 ? 8 : 10,
+                              vertical: height <= 110 ? 3 : 5,
                             ),
                             decoration: BoxDecoration(
                               color: Colors.white.withValues(alpha: 0.94),
@@ -243,9 +247,9 @@ class SpaArtworkBanner extends StatelessWidget {
                         ),
                         const SizedBox(width: 6),
                         Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 5,
+                          padding: EdgeInsets.symmetric(
+                            horizontal: height <= 110 ? 8 : 10,
+                            vertical: height <= 110 ? 3 : 5,
                           ),
                           decoration: BoxDecoration(
                             color: Colors.black.withValues(alpha: 0.48),

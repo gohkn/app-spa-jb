@@ -49,6 +49,7 @@ Future<void> main() async {
       controller: controller,
       exchangeController: exchangeController,
       crossingController: crossingController,
+      enableWelcomePrompt: true,
     ),
   );
 }

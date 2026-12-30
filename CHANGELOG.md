@@ -2,6 +2,15 @@
 
 All notable changes to **JB SPALAH** (`app-spa-jb`) will be documented in this file.
 
+## [0.9.0] - 2026-12-30
+
+### Added & Improved
+- **BMAD Round 9 (`epic-round9-pre-submission-polish`)**:
+  - **Release Ad Gate & Store Assets**: `SpaAdBanner` collapses (`SizedBox.shrink()`) in `kReleaseMode` when no live ad is loaded; added `docs/app-ads.txt` template and synced `docs/PLAY_STORE_CHECKLIST.md` for AdMob, `AD_ID`, Data Safety, and 2D pixel tiger icons.
+  - **Share & Suggest in `AppInfoSheet`**: Added 44dp **Share App** and **Report / Suggest** buttons to `AppInfoSheet`.
+  - **First-Launch Welcome Sheet**: Added 1-time scrollable **Welcome to JB SPALAH!** sheet persisted on-device via `SpaDirectoryController.hasSeenWelcome` / `markWelcomeSeen()`.
+  - **Compact Banner Overflow Fix & Tests**: Fixed `SpaArtworkBanner` compact height (`<= 110`) text-scale overflow and added 2 Round 9 tests (38 tests total).
+
 ## [0.8.0] - 2026-12-30
 
 ### Added & Improved

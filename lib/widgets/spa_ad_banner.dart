@@ -120,6 +120,10 @@ class _SpaAdBannerState extends State<SpaAdBanner> {
       );
     }
 
+    if (!widget.forceDummyPreview && kReleaseMode) {
+      return const SizedBox.shrink();
+    }
+
     return const SafeArea(top: false, child: _DummyAdPreviewBanner());
   }
 }

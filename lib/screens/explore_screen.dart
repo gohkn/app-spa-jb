@@ -19,11 +19,13 @@ class ExploreScreen extends StatefulWidget {
     required this.controller,
     this.exchangeController,
     this.onOpenCrossings,
+    this.enableWelcomePrompt = false,
   });
 
   final SpaDirectoryController controller;
   final ExchangeRateController? exchangeController;
   final VoidCallback? onOpenCrossings;
+  final bool enableWelcomePrompt;
 
   @override
   State<ExploreScreen> createState() => _ExploreScreenState();
@@ -31,6 +33,7 @@ class ExploreScreen extends StatefulWidget {
 
 class _ExploreScreenState extends State<ExploreScreen> {
   late final TextEditingController _searchController;
+  bool _didShowWelcomeThisSession = false;
 
   @override
   void initState() {
@@ -39,10 +42,113 @@ class _ExploreScreenState extends State<ExploreScreen> {
       text: widget.controller.searchQuery,
     );
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) {
-        widget.exchangeController?.ensureLoaded();
+      if (!mounted) return;
+      widget.exchangeController?.ensureLoaded();
+      if (widget.enableWelcomePrompt &&
+          !widget.controller.hasSeenWelcome &&
+          !_didShowWelcomeThisSession) {
+        _didShowWelcomeThisSession = true;
+        _showWelcomeSheet();
       }
     });
+  }
+
+  Future<void> _showWelcomeSheet() async {
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      backgroundColor: AppColors.surfaceCard,
+      builder: (sheetContext) {
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(14),
+                        child: Image.asset(
+                          'assets/images/jb_spalah_logo.png',
+                          width: 48,
+                          height: 48,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, _, _) => const Icon(
+                            Icons.spa_rounded,
+                            size: 36,
+                            color: AppColors.emerald,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      const Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Welcome to JB SPALAH!',
+                              style: TextStyle(
+                                fontSize: 17,
+                                fontWeight: FontWeight.w800,
+                                color: AppColors.ink,
+                              ),
+                            ),
+                            Text(
+                              'Your SG ↔ JB spa & wellness companion',
+                              style: TextStyle(
+                                fontSize: 12.5,
+                                color: AppColors.muted,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 14),
+                  const Text(
+                    '• Check live Causeway & Tuas traffic cameras before crossing.\n'
+                    '• Convert MYR ⇄ SGD and estimate 1–4 pax spa costs.\n'
+                    '• Indicative prices & hours — confirm slots directly via WhatsApp or phone.',
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: AppColors.ink,
+                      height: 1.45,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  SizedBox(
+                    width: double.infinity,
+                    child: FilledButton(
+                      key: const ValueKey('welcome-dismiss-btn'),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: AppColors.emerald,
+                        foregroundColor: Colors.white,
+                        minimumSize: const Size(0, 44),
+                      ),
+                      onPressed: () {
+                        widget.controller.markWelcomeSeen();
+                        Navigator.of(sheetContext).pop();
+                      },
+                      child: const Text(
+                        "Got it, let's explore",
+                        style: TextStyle(fontWeight: FontWeight.w700),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+    await widget.controller.markWelcomeSeen();
   }
 
   @override

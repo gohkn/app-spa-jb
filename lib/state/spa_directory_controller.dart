@@ -53,6 +53,7 @@ class SpaDirectoryController extends ChangeNotifier {
         }
       }
     }
+    _hasSeenWelcome = _preferences.getBool(_welcomeSeenStorageKey) ?? false;
     _loadSpaNotes();
     _loadCustomPhotos();
   }
@@ -60,6 +61,7 @@ class SpaDirectoryController extends ChangeNotifier {
   static const String _favoritesStorageKey = 'jb_spa_favorite_ids';
   static const String _shortlistSortStorageKey = 'jb_spa_shortlist_sort_v1';
   static const String _notesStorageKey = 'jb_spa_notes_v1';
+  static const String _welcomeSeenStorageKey = 'jb_spa_welcome_seen_v1';
   static const String _customPhotoBytesStorageKey =
       'jb_spa_custom_photo_bytes_v1';
   static const String _customPhotoUrlsStorageKey =
@@ -91,6 +93,9 @@ class SpaDirectoryController extends ChangeNotifier {
   final Map<String, Uint8List> _customPhotoBytesBySpa = <String, Uint8List>{};
   final Map<String, String> _customPhotoUrlsBySpa = <String, String>{};
   final Map<String, String> _spaNotesById = <String, String>{};
+
+  bool _hasSeenWelcome = false;
+  bool get hasSeenWelcome => _hasSeenWelcome;
 
   bool _isLoading = true;
   String? _errorMessage;
@@ -519,6 +524,13 @@ class SpaDirectoryController extends ChangeNotifier {
     } catch (_) {
       // Ignore malformed local notes payload.
     }
+  }
+
+  Future<void> markWelcomeSeen() async {
+    if (_hasSeenWelcome) return;
+    _hasSeenWelcome = true;
+    notifyListeners();
+    await _preferences.setBool(_welcomeSeenStorageKey, true);
   }
 
   Future<void> setSpaNote(String spaId, String note) async {

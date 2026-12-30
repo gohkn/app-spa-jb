@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
@@ -83,6 +84,51 @@ Future<void> showAppInfoAndPrivacySheet(BuildContext context) async {
                       '• Listings & treatments: Confirm final pricing and slots directly with each spa.',
                 ),
                 const SizedBox(height: 16),
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        key: const ValueKey('info-share-app-btn'),
+                        style: OutlinedButton.styleFrom(
+                          minimumSize: const Size(0, 44),
+                        ),
+                        onPressed: () async {
+                          await Clipboard.setData(
+                            const ClipboardData(
+                              text: 'Check out JB SPALAH — Johor Bahru Spa Finder with Causeway/Tuas cams & MYR⇄SGD converter: https://github.com/gohkn/app-spa-jb/releases',
+                            ),
+                          );
+                          if (!sheetContext.mounted) return;
+                          ScaffoldMessenger.of(sheetContext)
+                            ..hideCurrentSnackBar()
+                            ..showSnackBar(
+                              const SnackBar(
+                                content: Text('App link copied to clipboard.'),
+                              ),
+                            );
+                        },
+                        icon: const Icon(Icons.share_rounded, size: 17),
+                        label: const Text('Share App'),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        key: const ValueKey('info-report-spa-btn'),
+                        style: OutlinedButton.styleFrom(
+                          minimumSize: const Size(0, 44),
+                        ),
+                        onPressed: () => ExternalLinks.openUrl(
+                          sheetContext,
+                          'https://github.com/gohkn/app-spa-jb/issues/new',
+                        ),
+                        icon: const Icon(Icons.flag_outlined, size: 17),
+                        label: const Text('Report / Suggest'),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
                 SizedBox(
                   width: double.infinity,
                   child: Semantics(

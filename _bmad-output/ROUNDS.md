@@ -23,4 +23,5 @@
 - Contrast re-check of muted text on `emeraldSoft`.
 - Persist shortlist sort choice (on-device only).
 - Mark stories `done` in tickets after user acceptance.
-| 8 | `epic-round8-crossing-planner-split-calendar` | v0.8.0 | pending | 36 | Best Time to Cross, Border Checklist, pinned cam + default side, per-pax S$ split, Google Calendar reminder |
+| 8 | `epic-round8-crossing-planner-split-calendar` | v0.8.0 | 45d4900 | 36 | Best Time to Cross, Border Checklist, pinned cam + default side, per-pax S$ split, Google Calendar reminder |
+| 9 | `epic-round9-pre-submission-polish` | v0.9.0 | pending | 38 | Release AdGate, app-ads.txt & checklist sync, Share/Suggest buttons, 1-time Welcome sheet, compact banner fix |

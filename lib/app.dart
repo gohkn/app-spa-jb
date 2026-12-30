@@ -18,11 +18,13 @@ class JbSpaApp extends StatefulWidget {
     required this.controller,
     this.crossingController,
     this.exchangeController,
+    this.enableWelcomePrompt = false,
   });
 
   final SpaDirectoryController controller;
   final CrossingStatusController? crossingController;
   final ExchangeRateController? exchangeController;
+  final bool enableWelcomePrompt;
 
   @override
   State<JbSpaApp> createState() => _JbSpaAppState();
@@ -68,6 +70,7 @@ class _JbSpaAppState extends State<JbSpaApp> {
         controller: widget.controller,
         crossingController: _crossingController,
         exchangeController: _exchangeController,
+        enableWelcomePrompt: widget.enableWelcomePrompt,
       ),
     );
   }
@@ -78,11 +81,13 @@ class _MainNavigationShell extends StatelessWidget {
     required this.controller,
     required this.crossingController,
     required this.exchangeController,
+    this.enableWelcomePrompt = false,
   });
 
   final SpaDirectoryController controller;
   final CrossingStatusController crossingController;
   final ExchangeRateController exchangeController;
+  final bool enableWelcomePrompt;
 
   @override
   Widget build(BuildContext context) {
@@ -125,6 +130,7 @@ class _MainNavigationShell extends StatelessWidget {
             body = ExploreScreen(
               controller: controller,
               exchangeController: exchangeController,
+              enableWelcomePrompt: enableWelcomePrompt,
               onOpenCrossings: () => controller.setTabIndex(2),
             );
         }

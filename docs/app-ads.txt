@@ -1,0 +1,3 @@
+# Replace pub-0000000000000000 with your Google AdMob Publisher ID (found in AdMob > Settings)
+# Host this file at the root of your Play Store developer website (e.g. https://your-site/app-ads.txt)
+google.com, pub-0000000000000000, DIRECT, f08c47fec0942fa0

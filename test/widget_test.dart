@@ -1756,6 +1756,80 @@ void main() {
       },
     );
   });
+
+  group('BMAD Round 9: Pre-Submission Polish', () {
+    test('SpaDirectoryController persists hasSeenWelcome', () async {
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+      final controller = SpaDirectoryController(
+        repository: _StaticSpaRepository(loadedAssetSpas),
+        preferences: prefs,
+      );
+      expect(controller.hasSeenWelcome, isFalse);
+      await controller.markWelcomeSeen();
+      expect(controller.hasSeenWelcome, isTrue);
+
+      final reloaded = SpaDirectoryController(
+        repository: _StaticSpaRepository(loadedAssetSpas),
+        preferences: prefs,
+      );
+      expect(reloaded.hasSeenWelcome, isTrue);
+    });
+
+    testWidgets(
+      'AppInfoSheet Share/Report buttons & 1-time Welcome sheet at 340px @ 1.25x',
+      (tester) async {
+        tester.view.physicalSize = const Size(340, 820);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.reset);
+
+        SharedPreferences.setMockInitialValues({});
+        final prefs = await SharedPreferences.getInstance();
+        final controller = SpaDirectoryController(
+          repository: _StaticSpaRepository(loadedAssetSpas),
+          preferences: prefs,
+        );
+        await controller.loadSpas();
+
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.build(),
+            home: MediaQuery(
+              data: const MediaQueryData(textScaler: TextScaler.linear(1.25)),
+              child: JbSpaApp(
+                controller: controller,
+                crossingController: CrossingStatusController(
+                  repository: _FakeCrossingRepository(),
+                ),
+                exchangeController: ExchangeRateController(
+                  repository: const _FakeExchangeRateRepository(),
+                ),
+                enableWelcomePrompt: true,
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('Welcome to JB SPALAH!'), findsOneWidget);
+        final dismissBtn = find.byKey(const ValueKey('welcome-dismiss-btn'));
+        await tester.tap(dismissBtn);
+        await tester.pumpAndSettle();
+        expect(controller.hasSeenWelcome, isTrue);
+
+        final infoBtn = find.byIcon(Icons.info_outline_rounded).first;
+        await tester.tap(infoBtn);
+        await tester.pumpAndSettle();
+
+        final shareBtn = find.byKey(const ValueKey('info-share-app-btn'));
+        final reportBtn = find.byKey(const ValueKey('info-report-spa-btn'));
+        await tester.ensureVisible(shareBtn);
+        expect(tester.getSize(shareBtn).height >= 44, isTrue);
+        expect(tester.getSize(reportBtn).height >= 44, isTrue);
+        expect(tester.takeException(), isNull);
+      },
+    );
+  });
 }
 
 class _FakeCrossingRepository implements CrossingRepository {
