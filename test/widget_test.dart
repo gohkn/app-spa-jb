@@ -1939,6 +1939,115 @@ void main() {
       },
     );
   });
+
+  group('BMAD Round 11: Body Intake Counter Card & Payment Readiness', () {
+    testWidgets(
+      'SpaDetailScreen payment badges + Counter Card focus/avoid chips & CrossingScreen payment guide at 340px @ 1.25x',
+      (tester) async {
+        tester.view.physicalSize = const Size(340, 820);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(() {
+          tester.view.resetPhysicalSize();
+          tester.view.resetDevicePixelRatio();
+        });
+
+        SharedPreferences.setMockInitialValues({});
+        final prefs = await SharedPreferences.getInstance();
+        final controller = SpaDirectoryController(
+          repository: _StaticSpaRepository(loadedAssetSpas),
+          preferences: prefs,
+        );
+        await controller.loadSpas();
+
+        final crossingController = CrossingStatusController(
+          repository: _FakeCrossingRepository(),
+          preferences: prefs,
+        );
+        await crossingController.refresh();
+
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.build(),
+            home: MediaQuery(
+              data: const MediaQueryData(textScaler: TextScaler.linear(1.25)),
+              child: CrossingScreen(
+                crossingController: crossingController,
+                onSelectJbArea: (_) {},
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final paymentGuide = find.byKey(
+          const ValueKey('crossing-payment-guide'),
+        );
+        await tester.scrollUntilVisible(
+          paymentGuide,
+          250,
+          scrollable: find.byType(Scrollable).first,
+        );
+        expect(paymentGuide, findsOneWidget);
+        expect(find.text('JB Payment & Tipping Guide'), findsOneWidget);
+
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.build(),
+            home: MediaQuery(
+              data: const MediaQueryData(textScaler: TextScaler.linear(1.25)),
+              child: SpaDetailScreen(
+                spa: loadedAssetSpas.first,
+                controller: controller,
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final paymentBadges = find.byKey(
+          const ValueKey('detail-payment-badges'),
+        );
+        await tester.scrollUntilVisible(
+          paymentBadges,
+          250,
+          scrollable: find.byType(Scrollable).first,
+        );
+        expect(paymentBadges, findsOneWidget);
+        expect(find.text('DuitNow / TNG QR'), findsOneWidget);
+
+        final counterBtn = find.byKey(
+          const ValueKey('detail-counter-card-btn'),
+        );
+        await tester.scrollUntilVisible(
+          counterBtn,
+          250,
+          scrollable: find.byType(Scrollable).first,
+        );
+        await tester.ensureVisible(counterBtn);
+        await tester.pumpAndSettle();
+        await tester.tap(counterBtn);
+        await tester.pumpAndSettle();
+
+        final lowerBackChip = find.byKey(
+          const ValueKey('counter-focus-Lower Back'),
+        );
+        final noOilChip = find.byKey(
+          const ValueKey('counter-pref-No Oil / Dry'),
+        );
+        await tester.ensureVisible(lowerBackChip);
+        await tester.tap(lowerBackChip);
+        await tester.ensureVisible(noOilChip);
+        await tester.tap(noOilChip);
+        await tester.pumpAndSettle();
+
+        expect(find.textContaining('Lower Back'), findsWidgets);
+        expect(find.textContaining('下背部'), findsOneWidget);
+        expect(find.textContaining('免油干按'), findsOneWidget);
+        expect(find.textContaining('tanpa minyak'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+    );
+  });
 }
 
 class _FakeCrossingRepository implements CrossingRepository {

@@ -2,6 +2,14 @@
 
 All notable changes to **JB SPALAH** (`app-spa-jb`) will be documented in this file.
 
+## [0.11.0] - 2026-12-30
+
+### Added & Improved
+- **BMAD Round 11 (`epic-round11-body-intake-payment-guide`)**:
+  - **Body Focus & Avoid-Zone Counter Card (`SpaDetailScreen`)**: Upgraded the offline **Show Receptionist (EN / 中文 / BM)** sheet with selectable Focus Areas (*Neck & Shoulders*, *Lower Back*, *Feet & Calves*) and Avoid / Oil preferences (*Gentle on Knees*, *No Oil / Dry*, *Warm Oil*) translated into English, 中文, and Bahasa Melayu.
+  - **Payment Readiness & Tipping Guide (`SpaDetailScreen`, `CrossingScreen`)**: Added **DuitNow / TNG QR**, **Card & Cash / Cash Preferred**, and **RM 30–50 Cash** readiness badges in `Getting There & Trust`, plus an offline **JB Payment & Tipping Guide** card on `CrossingScreen`.
+  - **Tests**: Added Round 11 widget test verifying payment readiness badges, Counter Card focus/avoid translations, and CrossingScreen payment guide at 340px @ 1.25x text scale (41 tests total).
+
 ## [0.10.0] - 2026-12-30
 
 ### Added & Improved

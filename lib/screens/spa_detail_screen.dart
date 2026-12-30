@@ -85,10 +85,33 @@ class _SpaDetailScreenState extends State<SpaDetailScreen> {
 
   Future<void> _showReceptionistCardSheet() async {
     var pressure = 'Medium';
+    final selectedFocus = <String>{'Neck & Shoulders'};
+    final selectedPrefs = <String>{};
     final serviceSummary = _selectedServices.isEmpty
         ? 'Spa / Massage Session'
         : _selectedServices.map((s) => s.name).join(', ');
     final mins = _estimatedMinutes > 0 ? '$_estimatedMinutes min' : '60–90 min';
+
+    const focusZhMap = {
+      'Neck & Shoulders': '肩颈',
+      'Lower Back': '下背部',
+      'Feet & Calves': '足部与小腿',
+    };
+    const focusMsMap = {
+      'Neck & Shoulders': 'leher & bahu',
+      'Lower Back': 'pinggang / belakang bawah',
+      'Feet & Calves': 'kaki & betis',
+    };
+    const prefZhMap = {
+      'Gentle on Knees': '膝盖请轻按',
+      'No Oil / Dry': '免油干按',
+      'Warm Oil': '使用温热精油',
+    };
+    const prefMsMap = {
+      'Gentle on Knees': 'elak tekan kuat di lutut',
+      'No Oil / Dry': 'tanpa minyak',
+      'Warm Oil': 'guna minyak suam',
+    };
 
     await showModalBottomSheet<void>(
       context: context,
@@ -115,6 +138,26 @@ class _SpaDetailScreenState extends State<SpaDetailScreen> {
                 ? 'Bilik peribadi berkunci'
                 : 'Bilik biasa';
 
+            final focusEn = selectedFocus.isEmpty
+                ? ''
+                : ' Focus: ${selectedFocus.join(', ')}.';
+            final focusZh = selectedFocus.isEmpty
+                ? ''
+                : ' 重点部位：${selectedFocus.map((f) => focusZhMap[f] ?? f).join('、')}。';
+            final focusMs = selectedFocus.isEmpty
+                ? ''
+                : ' Fokus: ${selectedFocus.map((f) => focusMsMap[f] ?? f).join(', ')}.';
+
+            final prefEn = selectedPrefs.isEmpty
+                ? ''
+                : ' Notes: ${selectedPrefs.join(', ')}.';
+            final prefZh = selectedPrefs.isEmpty
+                ? ''
+                : ' 备注：${selectedPrefs.map((p) => prefZhMap[p] ?? p).join('、')}。';
+            final prefMs = selectedPrefs.isEmpty
+                ? ''
+                : ' Nota: ${selectedPrefs.map((p) => prefMsMap[p] ?? p).join(', ')}.';
+
             return SafeArea(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
@@ -134,6 +177,7 @@ class _SpaDetailScreenState extends State<SpaDetailScreen> {
                       const SizedBox(height: 10),
                       Wrap(
                         spacing: 8,
+                        runSpacing: 6,
                         children: ['Light', 'Medium', 'Firm'].map((level) {
                           return ChoiceChip(
                             label: Text('$level pressure'),
@@ -143,23 +187,85 @@ class _SpaDetailScreenState extends State<SpaDetailScreen> {
                           );
                         }).toList(),
                       ),
+                      const SizedBox(height: 10),
+                      const Text(
+                        'Focus Areas',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.muted,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 6,
+                        children: focusZhMap.keys.map((area) {
+                          final active = selectedFocus.contains(area);
+                          return FilterChip(
+                            key: ValueKey('counter-focus-$area'),
+                            label: Text(area),
+                            selected: active,
+                            onSelected: (_) {
+                              setSheetState(() {
+                                if (active) {
+                                  selectedFocus.remove(area);
+                                } else {
+                                  selectedFocus.add(area);
+                                }
+                              });
+                            },
+                          );
+                        }).toList(),
+                      ),
+                      const SizedBox(height: 10),
+                      const Text(
+                        'Avoid / Oil Preference',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.muted,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 6,
+                        children: prefZhMap.keys.map((pref) {
+                          final active = selectedPrefs.contains(pref);
+                          return FilterChip(
+                            key: ValueKey('counter-pref-$pref'),
+                            label: Text(pref),
+                            selected: active,
+                            onSelected: (_) {
+                              setSheetState(() {
+                                if (active) {
+                                  selectedPrefs.remove(pref);
+                                } else {
+                                  selectedPrefs.add(pref);
+                                }
+                              });
+                            },
+                          );
+                        }).toList(),
+                      ),
                       const SizedBox(height: 14),
                       _CounterLangCard(
                         lang: 'English',
                         body:
-                            'Hi, we would like: $serviceSummary ($mins) for $_pax pax. Pressure: $pressure. Room: $_roomPref. Pay per visit, please.',
+                            'Hi, we would like: $serviceSummary ($mins) for $_pax pax. Pressure: $pressure. Room: $_roomPref.$focusEn$prefEn Pay per visit, please.',
                       ),
                       const SizedBox(height: 8),
                       _CounterLangCard(
                         lang: '中文',
                         body:
-                            '您好，我们需要 $_pax 位：$serviceSummary（$mins）。力度：$pressureZh。房间：$roomZh。单次付费，谢谢。',
+                            '您好，我们需要 $_pax 位：$serviceSummary（$mins）。力度：$pressureZh。房间：$roomZh。$focusZh$prefZh单次付费，谢谢。',
                       ),
                       const SizedBox(height: 8),
                       _CounterLangCard(
                         lang: 'Bahasa Melayu',
                         body:
-                            'Hai, kami mahu: $serviceSummary ($mins) untuk $_pax orang. $pressureMs. $roomMs. Bayar setiap sesi, terima kasih.',
+                            'Hai, kami mahu: $serviceSummary ($mins) untuk $_pax orang. $pressureMs. $roomMs.$focusMs$prefMs Bayar setiap sesi, terima kasih.',
                       ),
                     ],
                   ),
@@ -792,6 +898,34 @@ class _SpaDetailScreenState extends State<SpaDetailScreen> {
                                   ),
                               ],
                             ),
+                            const SizedBox(height: 8),
+                            Wrap(
+                              key: const ValueKey('detail-payment-badges'),
+                              spacing: 6,
+                              runSpacing: 6,
+                              children: [
+                                const _PaymentReadinessBadge(
+                                  icon: Icons.qr_code_2_rounded,
+                                  label: 'DuitNow / TNG QR',
+                                ),
+                                _PaymentReadinessBadge(
+                                  icon:
+                                      spa.isIndoorOrMall ||
+                                          spa.minPriceRm >= 100
+                                      ? Icons.credit_card_rounded
+                                      : Icons.payments_outlined,
+                                  label:
+                                      spa.isIndoorOrMall ||
+                                          spa.minPriceRm >= 100
+                                      ? 'Card & Cash'
+                                      : 'Cash Preferred',
+                                ),
+                                const _PaymentReadinessBadge(
+                                  icon: Icons.savings_outlined,
+                                  label: 'RM 30–50 Cash',
+                                ),
+                              ],
+                            ),
                             if (spa.shuttleInfo != null) ...[
                               const SizedBox(height: 8),
                               Row(
@@ -951,27 +1085,36 @@ class _SpaDetailScreenState extends State<SpaDetailScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Row(
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 8,
+                            alignment: WrapAlignment.spaceBetween,
+                            crossAxisAlignment: WrapCrossAlignment.center,
                             children: [
-                              Icon(
-                                widget.controller.isVisited(spa.id)
-                                    ? Icons.verified_rounded
-                                    : Icons.verified_outlined,
-                                size: 17,
-                                color: widget.controller.isVisited(spa.id)
-                                    ? AppColors.emerald
-                                    : AppColors.muted,
-                              ),
-                              const SizedBox(width: 6),
-                              const Expanded(
-                                child: Text(
-                                  'My Visit Log (on-device)',
-                                  style: TextStyle(
-                                    fontSize: 13.5,
-                                    fontWeight: FontWeight.w800,
-                                    color: AppColors.ink,
+                              Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    widget.controller.isVisited(spa.id)
+                                        ? Icons.verified_rounded
+                                        : Icons.verified_outlined,
+                                    size: 17,
+                                    color: widget.controller.isVisited(spa.id)
+                                        ? AppColors.emerald
+                                        : AppColors.muted,
                                   ),
-                                ),
+                                  const SizedBox(width: 6),
+                                  const Flexible(
+                                    child: Text(
+                                      'My Visit Log (on-device)',
+                                      style: TextStyle(
+                                        fontSize: 13.5,
+                                        fontWeight: FontWeight.w800,
+                                        color: AppColors.ink,
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               ),
                               FilledButton.tonalIcon(
                                 key: const ValueKey('detail-visited-btn'),
@@ -2136,6 +2279,44 @@ class _CounterLangCard extends StatelessWidget {
               fontWeight: FontWeight.w500,
               color: AppColors.ink,
               height: 1.35,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _PaymentReadinessBadge extends StatelessWidget {
+  const _PaymentReadinessBadge({required this.icon, required this.label});
+
+  final IconData icon;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+      decoration: BoxDecoration(
+        color: AppColors.sageMist,
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 13, color: AppColors.emerald),
+          const SizedBox(width: 5),
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontSize: 11.5,
+                fontWeight: FontWeight.w700,
+                color: AppColors.ink,
+              ),
             ),
           ),
         ],

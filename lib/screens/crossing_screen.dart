@@ -696,6 +696,12 @@ class _CrossingScreenState extends State<CrossingScreen> {
                       child: _UpcomingHolidaysCard(now: DateTime.now()),
                     ),
                   ),
+                  const SliverToBoxAdapter(
+                    child: Padding(
+                      padding: EdgeInsets.fromLTRB(16, 0, 16, 12),
+                      child: _JbPaymentGuideCard(),
+                    ),
+                  ),
                   SliverToBoxAdapter(
                     child: Padding(
                       padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
@@ -1220,6 +1226,79 @@ class _UpcomingHolidaysCard extends StatelessWidget {
                 ),
               );
             }),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _JbPaymentGuideCard extends StatelessWidget {
+  const _JbPaymentGuideCard();
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      container: true,
+      label: 'Johor Bahru payment and tipping guide',
+      child: Container(
+        key: const ValueKey('crossing-payment-guide'),
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: AppColors.surfaceCard,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: AppColors.border),
+        ),
+        child: const Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(
+                  Icons.qr_code_2_rounded,
+                  size: 18,
+                  color: AppColors.emerald,
+                ),
+                SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    'JB Payment & Tipping Guide',
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.ink,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            SizedBox(height: 8),
+            Text(
+              '• DuitNow / Touch \'n Go QR: Accepted at most JB malls & spas (SG PayNow-DuitNow works via supported SG bank apps).',
+              style: TextStyle(
+                fontSize: 12,
+                color: AppColors.muted,
+                height: 1.38,
+              ),
+            ),
+            SizedBox(height: 4),
+            Text(
+              '• Keep RM 30–50 cash per pax for lockers, Grab tips, or smaller neighborhood foot reflexology shops.',
+              style: TextStyle(
+                fontSize: 12,
+                color: AppColors.muted,
+                height: 1.38,
+              ),
+            ),
+            SizedBox(height: 4),
+            Text(
+              '• Tipping: Optional in JB — RM 10–20 is appreciated for great 90-min service.',
+              style: TextStyle(
+                fontSize: 12,
+                color: AppColors.muted,
+                height: 1.38,
+              ),
+            ),
           ],
         ),
       ),
