@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../data/sg_jb_holidays.dart';
 import '../models/crossing_status.dart';
 import '../state/crossing_status_controller.dart';
 import '../state/exchange_rate_controller.dart';
@@ -64,6 +65,102 @@ class _CrossingScreenState extends State<CrossingScreen> {
       if (widget.exchangeController != null)
         widget.exchangeController!.refresh(),
     ]);
+  }
+
+  Future<void> _openCameraZoomViewer(
+    BuildContext context,
+    CheckpointCamera camera,
+    String timeLabel,
+  ) async {
+    final imageUrl = camera.imageUrl;
+    if (!camera.isLive || imageUrl == null) return;
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) {
+        return Dialog(
+          key: const ValueKey('camera-zoom-dialog'),
+          insetPadding: const EdgeInsets.all(14),
+          backgroundColor: AppColors.ink,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: Semantics(
+            label: 'Zoomed camera view for ${camera.label}',
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 10, 8, 6),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              '${camera.label} • Cam ${camera.cameraId}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w800,
+                                color: Colors.white,
+                              ),
+                            ),
+                            Text(
+                              '${camera.direction} • $timeLabel • Pinch to zoom',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 11.5,
+                                color: Colors.white.withValues(alpha: 0.78),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      IconButton(
+                        key: const ValueKey('camera-zoom-close-btn'),
+                        tooltip: 'Close camera zoom',
+                        constraints: const BoxConstraints(
+                          minWidth: 44,
+                          minHeight: 44,
+                        ),
+                        onPressed: () => Navigator.of(dialogContext).pop(),
+                        icon: const Icon(
+                          Icons.close_rounded,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                ClipRRect(
+                  borderRadius: const BorderRadius.vertical(
+                    bottom: Radius.circular(20),
+                  ),
+                  child: AspectRatio(
+                    aspectRatio: 4 / 3,
+                    child: InteractiveViewer(
+                      minScale: 1.0,
+                      maxScale: 4.0,
+                      child: Image.network(
+                        imageUrl,
+                        fit: BoxFit.contain,
+                        errorBuilder: (_, _, _) => const _CameraPausedView(
+                          message: 'Unable to load camera snapshot image.',
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
   }
 
   @override
@@ -318,6 +415,11 @@ class _CrossingScreenState extends State<CrossingScreen> {
                               controller.pinnedCameraId == camera.cameraId,
                           onTogglePin: () =>
                               controller.togglePinCamera(camera.cameraId),
+                          onZoom: () => _openCameraZoomViewer(
+                            context,
+                            camera,
+                            _formatMytClock(camera.capturedAt),
+                          ),
                         );
                       },
                     ),
@@ -591,6 +693,12 @@ class _CrossingScreenState extends State<CrossingScreen> {
                   SliverToBoxAdapter(
                     child: Padding(
                       padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                      child: _UpcomingHolidaysCard(now: DateTime.now()),
+                    ),
+                  ),
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
                       child: Container(
                         key: const ValueKey('crossing-rts-preview'),
                         padding: const EdgeInsets.all(14),
@@ -788,12 +896,14 @@ class _CheckpointCameraCard extends StatelessWidget {
     required this.timeLabel,
     this.isPinned = false,
     this.onTogglePin,
+    this.onZoom,
   });
 
   final CheckpointCamera camera;
   final String timeLabel;
   final bool isPinned;
   final VoidCallback? onTogglePin;
+  final VoidCallback? onZoom;
 
   @override
   Widget build(BuildContext context) {
@@ -809,21 +919,70 @@ class _CheckpointCameraCard extends StatelessWidget {
             child: Container(
               color: AppColors.sageMist,
               child: isLive
-                  ? Image.network(
-                      camera.imageUrl!,
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, _, _) => const _CameraPausedView(
-                        message: 'Unable to load camera snapshot image.',
+                  ? Semantics(
+                      button: true,
+                      label: 'Zoom ${camera.label} traffic camera',
+                      child: InkWell(
+                        key: ValueKey('zoom-cam-${camera.cameraId}'),
+                        onTap: onZoom,
+                        child: Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            Image.network(
+                              camera.imageUrl!,
+                              fit: BoxFit.cover,
+                              errorBuilder: (_, _, _) =>
+                                  const _CameraPausedView(
+                                    message:
+                                        'Unable to load camera snapshot image.',
+                                  ),
+                              loadingBuilder:
+                                  (context, child, loadingProgress) {
+                                    if (loadingProgress == null) return child;
+                                    return const Center(
+                                      child: CircularProgressIndicator(
+                                        color: AppColors.emerald,
+                                        strokeWidth: 2.2,
+                                      ),
+                                    );
+                                  },
+                            ),
+                            Positioned(
+                              right: 10,
+                              bottom: 10,
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 9,
+                                  vertical: 5,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: Colors.black.withValues(alpha: 0.62),
+                                  borderRadius: BorderRadius.circular(999),
+                                ),
+                                child: const Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(
+                                      Icons.zoom_in_rounded,
+                                      size: 14,
+                                      color: Colors.white,
+                                    ),
+                                    SizedBox(width: 4),
+                                    Text(
+                                      'Zoom',
+                                      style: TextStyle(
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w700,
+                                        color: Colors.white,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-                      loadingBuilder: (context, child, loadingProgress) {
-                        if (loadingProgress == null) return child;
-                        return const Center(
-                          child: CircularProgressIndicator(
-                            color: AppColors.emerald,
-                            strokeWidth: 2.2,
-                          ),
-                        );
-                      },
                     )
                   : const _CameraPausedView(
                       message: 'Feed temporarily paused by LTA.',
@@ -941,6 +1100,126 @@ class _CameraPausedView extends StatelessWidget {
                 fontWeight: FontWeight.w600,
               ),
             ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _UpcomingHolidaysCard extends StatelessWidget {
+  const _UpcomingHolidaysCard({required this.now});
+
+  final DateTime now;
+
+  @override
+  Widget build(BuildContext context) {
+    final upcoming = SgJbHolidayCalendar.upcoming(now, limit: 4);
+
+    return Semantics(
+      container: true,
+      label: 'Upcoming Singapore and Johor public holidays',
+      child: Container(
+        key: const ValueKey('crossing-holidays-card'),
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: AppColors.surfaceCard,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: AppColors.border),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Row(
+              children: [
+                Icon(
+                  Icons.event_busy_rounded,
+                  size: 18,
+                  color: AppColors.terracotta,
+                ),
+                SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    'SG & Johor Public Holidays (Jam Alert)',
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.ink,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            const Text(
+              'Expect heavy Causeway & Tuas queues and higher spa demand on these dates.',
+              style: TextStyle(
+                fontSize: 12,
+                color: AppColors.muted,
+                height: 1.35,
+              ),
+            ),
+            const SizedBox(height: 10),
+            ...upcoming.map((holiday) {
+              final jamSoon = SgJbHolidayCalendar.isHighJamSoon(holiday, now);
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            holiday.name,
+                            style: const TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.ink,
+                            ),
+                          ),
+                          Text(
+                            '${holiday.formattedDate} • ${holiday.region}',
+                            style: const TextStyle(
+                              fontSize: 11.5,
+                              color: AppColors.muted,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 3,
+                      ),
+                      decoration: BoxDecoration(
+                        color: jamSoon
+                            ? AppColors.terracottaSoft
+                            : AppColors.emeraldSoft,
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                      child: Text(
+                        jamSoon
+                            ? 'High Jam Soon'
+                            : (holiday.isLongWeekend
+                                  ? 'Long Weekend'
+                                  : 'Peak Day'),
+                        style: TextStyle(
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w700,
+                          color: jamSoon
+                              ? AppColors.terracotta
+                              : AppColors.emerald,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            }),
           ],
         ),
       ),

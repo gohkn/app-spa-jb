@@ -1,0 +1,29 @@
+# Stories for BMAD Round 10
+
+[[entry]]
+id = 1
+type = "story"
+title = "SG & Johor Public Holiday Jam Alert and Pinch-to-Zoom Camera Viewer"
+description = "Display upcoming SG & Johor public holidays in CrossingScreen with High-Jam/Book-Early badges, and open an InteractiveViewer pinch-to-zoom modal when tapping any camera image."
+verify = "Run widget tests verifying holiday alert card and camera zoom viewer at 340px @ 1.25x."
+covers = ["E10-REQ-01", "E10-REQ-02"]
+okrs = ["OKR-1"]
+invariants = ["INV-1"]
+context = ["docs/DESIGN.md", "AGENTS.md"]
+after = []
+hitl = false
+risk = "low"
+
+[[entry]]
+id = 2
+type = "story"
+title = "Visited Stamp, Personal Rating, Recently Viewed, Indoor Filter & A11y Audit"
+description = "Persist visited IDs, 1-5 personal rating, and recently viewed IDs in SpaDirectoryController; add Indoor/Mall filter chip; ensure 44dp touch targets on SpaDetailScreen and MapScreen; add Semantics labels on CrossingScreen and AppInfoSheet."
+verify = "Run flutter analyze and flutter test including Round 10 unit/widget tests at 340px @ 1.25x."
+covers = ["E10-REQ-03", "E10-REQ-04", "E10-REQ-05"]
+okrs = ["OKR-1"]
+invariants = ["INV-1", "INV-2"]
+context = ["docs/DESIGN.md", "AGENTS.md"]
+after = [1]
+hitl = false
+risk = "low"

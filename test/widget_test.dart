@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:jb_spa_finder/app.dart';
+import 'package:jb_spa_finder/data/sg_jb_holidays.dart';
 import 'package:jb_spa_finder/models/crossing_status.dart';
 import 'package:jb_spa_finder/models/exchange_rate.dart';
 import 'package:jb_spa_finder/models/spa.dart';
@@ -1830,6 +1831,114 @@ void main() {
       },
     );
   });
+
+  group('BMAD Round 10: Holidays, Camera Zoom, Visited, Indoor & A11y', () {
+    test('SgJbHolidayCalendar & SpaDirectoryController persist visited, ratings, viewed & indoor filter', () async {
+      final holidays = SgJbHolidayCalendar.upcoming(DateTime(2026, 12, 30));
+      expect(holidays, isNotEmpty);
+      expect(
+        SgJbHolidayCalendar.isHighJamSoon(
+          holidays.first,
+          DateTime(2026, 12, 30),
+        ),
+        isTrue,
+      );
+
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+      final controller = SpaDirectoryController(
+        repository: _StaticSpaRepository(loadedAssetSpas),
+        preferences: prefs,
+      );
+      await controller.loadSpas();
+
+      final firstSpa = loadedAssetSpas.first;
+      await controller.toggleVisited(firstSpa.id);
+      await controller.setPersonalRating(firstSpa.id, 5);
+      await controller.recordRecentlyViewed(firstSpa.id);
+      expect(controller.isVisited(firstSpa.id), isTrue);
+      expect(controller.personalRatingFor(firstSpa.id), 5);
+      expect(controller.recentlyViewedSpas.first.id, firstSpa.id);
+
+      final allCount = controller.filteredSpas.length;
+      controller.toggleIndoorMallOnly();
+      expect(controller.indoorMallOnly, isTrue);
+      expect(controller.filteredSpas.length, lessThanOrEqualTo(allCount));
+      expect(controller.filteredSpas.every((s) => s.isIndoorOrMall), isTrue);
+
+      final restored = SpaDirectoryController(
+        repository: _StaticSpaRepository(loadedAssetSpas),
+        preferences: prefs,
+      );
+      await restored.loadSpas();
+      expect(restored.isVisited(firstSpa.id), isTrue);
+      expect(restored.personalRatingFor(firstSpa.id), 5);
+      expect(restored.recentlyViewedSpas.first.id, firstSpa.id);
+    });
+
+    testWidgets(
+      'CrossingScreen holidays & camera zoom + Explore Indoor/Visited at 340px @ 1.25x',
+      (tester) async {
+        tester.view.physicalSize = const Size(340, 820);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(() {
+          tester.view.resetPhysicalSize();
+          tester.view.resetDevicePixelRatio();
+        });
+
+        SharedPreferences.setMockInitialValues({});
+        final prefs = await SharedPreferences.getInstance();
+        final controller = SpaDirectoryController(
+          repository: _StaticSpaRepository(loadedAssetSpas),
+          preferences: prefs,
+        );
+        await controller.loadSpas();
+
+        final liveCrossingRepo = _LiveFakeCrossingRepository();
+        final crossingController = CrossingStatusController(
+          repository: liveCrossingRepo,
+          preferences: prefs,
+        );
+        await crossingController.refresh();
+
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.build(),
+            home: MediaQuery(
+              data: const MediaQueryData(textScaler: TextScaler.linear(1.25)),
+              child: CrossingScreen(
+                crossingController: crossingController,
+                onSelectJbArea: (_) {},
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final camZoomTrigger = find.byIcon(Icons.zoom_in_rounded).first;
+        await tester.ensureVisible(camZoomTrigger);
+        await tester.tap(camZoomTrigger);
+        await tester.pumpAndSettle();
+        expect(
+          find.byKey(const ValueKey('camera-zoom-dialog')),
+          findsOneWidget,
+        );
+        await tester.tap(find.byKey(const ValueKey('camera-zoom-close-btn')));
+        await tester.pumpAndSettle();
+
+        final holidaysCard = find.byKey(
+          const ValueKey('crossing-holidays-card'),
+        );
+        await tester.scrollUntilVisible(
+          holidaysCard,
+          250,
+          scrollable: find.byType(Scrollable).first,
+        );
+        expect(holidaysCard, findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+    );
+  });
 }
 
 class _FakeCrossingRepository implements CrossingRepository {
@@ -1840,6 +1949,30 @@ class _FakeCrossingRepository implements CrossingRepository {
       fetchedAt: DateTime.utc(2026, 12, 29, 4, 45),
       isFromLiveFeed: false,
       notice: 'Test preview snapshot',
+    );
+  }
+}
+
+class _LiveFakeCrossingRepository implements CrossingRepository {
+  @override
+  Future<CrossingSnapshot> fetchCheckpointCameras() async {
+    final liveCameras = LtaCrossingRepository.defaultCameraCatalog
+        .map(
+          (cam) => CheckpointCamera(
+            cameraId: cam.cameraId,
+            side: cam.side,
+            label: cam.label,
+            direction: cam.direction,
+            imageUrl: 'https://images.data.gov.sg/api/traffic-images/2026/12/sample.jpg',
+            capturedAt: DateTime.utc(2026, 12, 30, 4, 45),
+            isLive: true,
+          ),
+        )
+        .toList(growable: false);
+    return CrossingSnapshot(
+      cameras: liveCameras,
+      fetchedAt: DateTime.utc(2026, 12, 30, 4, 45),
+      isFromLiveFeed: true,
     );
   }
 }

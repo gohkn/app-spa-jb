@@ -477,6 +477,7 @@ class _MapControlButton extends StatelessWidget {
       color: AppColors.surfaceCard,
       shape: const CircleBorder(),
       child: IconButton(
+        constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
         icon: Icon(icon, color: AppColors.emerald, size: 21),
         tooltip: tooltip,
         onPressed: onTap,

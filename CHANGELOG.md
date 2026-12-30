@@ -2,6 +2,16 @@
 
 All notable changes to **JB SPALAH** (`app-spa-jb`) will be documented in this file.
 
+## [0.10.0] - 2026-12-30
+
+### Added & Improved
+- **BMAD Round 10 (`epic-round10-holidays-camzoom-visited-indoor-a11y`)**:
+  - **SG & Johor Public Holidays Jam Alert (`CrossingScreen`)**: Added `SgJbHolidayCalendar` (`lib/data/sg_jb_holidays.dart`) surfacing upcoming Singapore & Johor state public holidays with `High Jam Soon` / `Long Weekend` badges.
+  - **Pinch-to-Zoom Traffic Camera Viewer (`CrossingScreen`)**: Tapping any live Woodlands/Tuas camera image opens a full-screen `InteractiveViewer` modal (`1.0x–4.0x` zoom).
+  - **Visited Stamp, 1–5★ Personal Rating & Recently Viewed (`SpaDirectoryController`, `SpaDetailScreen`, `SpaCard`, `ExploreScreen`)**: Persisted on-device visit log, personal star rating, and up to 6 recently viewed spas.
+  - **Indoor / Mall Rainy-Day Filter (`ExploreScreen`, `Spa`)**: Added `Spa.isIndoorOrMall` and `Indoor / Mall` filter chip.
+  - **44dp Touch Targets & Semantics Audit**: Replaced `visualDensity.compact` on `SpaDetailScreen` chips with padded tap targets, enforced 44dp min size on `_MapControlButton`, and added `Semantics` labels on `CrossingScreen` and `AppInfoSheet` (40 tests total).
+
 ## [0.9.0] - 2026-12-30
 
 ### Added & Improved

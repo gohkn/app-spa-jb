@@ -234,6 +234,11 @@ class Spa {
     'hotel',
   ]);
 
+  bool get isIndoorOrMall =>
+      isWalkableFromCiq ||
+      hasMallOrEasyParking ||
+      _hasHighlightMatching(['indoor', 'ksl', 'paradigm', 'city square']);
+
   bool get hasCouplesSuite =>
       _hasHighlightMatching(['couples', 'couple', 'private room']);
 

@@ -54,6 +54,13 @@ class SpaDirectoryController extends ChangeNotifier {
       }
     }
     _hasSeenWelcome = _preferences.getBool(_welcomeSeenStorageKey) ?? false;
+    final savedVisited =
+        _preferences.getStringList(_visitedStorageKey) ?? const [];
+    _visitedIds.addAll(savedVisited);
+    final savedViewed =
+        _preferences.getStringList(_recentlyViewedStorageKey) ?? const [];
+    _recentlyViewedIds.addAll(savedViewed.take(maxRecentlyViewed));
+    _loadPersonalRatings();
     _loadSpaNotes();
     _loadCustomPhotos();
   }
@@ -62,6 +69,11 @@ class SpaDirectoryController extends ChangeNotifier {
   static const String _shortlistSortStorageKey = 'jb_spa_shortlist_sort_v1';
   static const String _notesStorageKey = 'jb_spa_notes_v1';
   static const String _welcomeSeenStorageKey = 'jb_spa_welcome_seen_v1';
+  static const String _visitedStorageKey = 'jb_spa_visited_ids_v1';
+  static const String _personalRatingsStorageKey = 'jb_spa_personal_ratings_v1';
+  static const String _recentlyViewedStorageKey =
+      'jb_spa_recently_viewed_ids_v1';
+  static const int maxRecentlyViewed = 6;
   static const String _customPhotoBytesStorageKey =
       'jb_spa_custom_photo_bytes_v1';
   static const String _customPhotoUrlsStorageKey =
@@ -88,6 +100,9 @@ class SpaDirectoryController extends ChangeNotifier {
 
   List<Spa> _allSpas = const [];
   final Set<String> _favoriteIds = <String>{};
+  final Set<String> _visitedIds = <String>{};
+  final Map<String, int> _personalRatingsById = <String, int>{};
+  final List<String> _recentlyViewedIds = <String>[];
   final Map<String, String> _sessionPhotoUrls = <String, String>{};
   final Set<String> _inFlightPhotoKeys = <String>{};
   final Map<String, Uint8List> _customPhotoBytesBySpa = <String, Uint8List>{};
@@ -105,6 +120,7 @@ class SpaDirectoryController extends ChangeNotifier {
   String _selectedCategory = allCategoriesLabel;
   bool _openNowOnly = false;
   bool _openLateOnly = false;
+  bool _indoorMallOnly = false;
   int? _maxBudgetRm;
   SpaCrossingFilter _crossingFilter = SpaCrossingFilter.all;
   SpaAccessFilter _accessFilter = SpaAccessFilter.all;
@@ -254,6 +270,7 @@ class SpaDirectoryController extends ChangeNotifier {
   String get selectedCategory => _selectedCategory;
   bool get openNowOnly => _openNowOnly;
   bool get openLateOnly => _openLateOnly;
+  bool get indoorMallOnly => _indoorMallOnly;
   int? get maxBudgetRm => _maxBudgetRm;
   SpaCrossingFilter get crossingFilter => _crossingFilter;
   SpaAccessFilter get accessFilter => _accessFilter;
@@ -266,6 +283,17 @@ class SpaDirectoryController extends ChangeNotifier {
 
   Set<String> get favoriteIds => Set.unmodifiable(_favoriteIds);
   int get favoriteCount => _favoriteIds.length;
+  Set<String> get visitedIds => Set.unmodifiable(_visitedIds);
+  int get visitedCount => _visitedIds.length;
+
+  List<Spa> get recentlyViewedSpas {
+    if (_recentlyViewedIds.isEmpty || _allSpas.isEmpty) return const [];
+    final byId = {for (final spa in _allSpas) spa.id: spa};
+    return _recentlyViewedIds
+        .map((id) => byId[id])
+        .whereType<Spa>()
+        .toList(growable: false);
+  }
 
   bool get hasActiveFilters =>
       _searchQuery.trim().isNotEmpty ||
@@ -273,6 +301,7 @@ class SpaDirectoryController extends ChangeNotifier {
       _selectedCategory != allCategoriesLabel ||
       _openNowOnly ||
       _openLateOnly ||
+      _indoorMallOnly ||
       _maxBudgetRm != null ||
       _crossingFilter != SpaCrossingFilter.all ||
       _accessFilter != SpaAccessFilter.all;
@@ -319,6 +348,9 @@ class SpaDirectoryController extends ChangeNotifier {
         return false;
       }
       if (_openLateOnly && !spa.isOpenLate) {
+        return false;
+      }
+      if (_indoorMallOnly && !spa.isIndoorOrMall) {
         return false;
       }
       switch (_accessFilter) {
@@ -453,6 +485,11 @@ class SpaDirectoryController extends ChangeNotifier {
     notifyListeners();
   }
 
+  void toggleIndoorMallOnly() {
+    _indoorMallOnly = !_indoorMallOnly;
+    notifyListeners();
+  }
+
   void setAccessFilter(SpaAccessFilter filter) {
     if (_accessFilter == filter) return;
     _accessFilter = filter;
@@ -478,6 +515,7 @@ class SpaDirectoryController extends ChangeNotifier {
     _selectedCategory = allCategoriesLabel;
     _openNowOnly = false;
     _openLateOnly = false;
+    _indoorMallOnly = false;
     _maxBudgetRm = null;
     _crossingFilter = SpaCrossingFilter.all;
     _accessFilter = SpaAccessFilter.all;
@@ -501,6 +539,76 @@ class SpaDirectoryController extends ChangeNotifier {
     _currentTabIndex = 1;
     _mapFocusVersion++;
     notifyListeners();
+  }
+
+  bool isVisited(String spaId) => _visitedIds.contains(spaId);
+
+  int? personalRatingFor(String spaId) => _personalRatingsById[spaId];
+
+  Future<bool> toggleVisited(String spaId) async {
+    final added = !_visitedIds.contains(spaId);
+    if (added) {
+      _visitedIds.add(spaId);
+    } else {
+      _visitedIds.remove(spaId);
+    }
+    notifyListeners();
+    await _preferences.setStringList(
+      _visitedStorageKey,
+      _visitedIds.toList(growable: false),
+    );
+    return added;
+  }
+
+  Future<void> setPersonalRating(String spaId, int? rating) async {
+    if (rating == null || rating < 1 || rating > 5) {
+      _personalRatingsById.remove(spaId);
+    } else {
+      _personalRatingsById[spaId] = rating;
+      _visitedIds.add(spaId);
+      await _preferences.setStringList(
+        _visitedStorageKey,
+        _visitedIds.toList(growable: false),
+      );
+    }
+    notifyListeners();
+    await _preferences.setString(
+      _personalRatingsStorageKey,
+      jsonEncode(_personalRatingsById),
+    );
+  }
+
+  Future<void> recordRecentlyViewed(String spaId) async {
+    _recentlyViewedIds.remove(spaId);
+    _recentlyViewedIds.insert(0, spaId);
+    if (_recentlyViewedIds.length > maxRecentlyViewed) {
+      _recentlyViewedIds.removeRange(
+        maxRecentlyViewed,
+        _recentlyViewedIds.length,
+      );
+    }
+    notifyListeners();
+    await _preferences.setStringList(
+      _recentlyViewedStorageKey,
+      _recentlyViewedIds,
+    );
+  }
+
+  void _loadPersonalRatings() {
+    final raw = _preferences.getString(_personalRatingsStorageKey);
+    if (raw == null || raw.isEmpty) return;
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is Map<String, dynamic>) {
+        decoded.forEach((key, value) {
+          if (value is num && value >= 1 && value <= 5) {
+            _personalRatingsById[key] = value.toInt();
+          }
+        });
+      }
+    } catch (_) {
+      // Ignore malformed local personal ratings payload.
+    }
   }
 
   String? noteFor(String spaId) {

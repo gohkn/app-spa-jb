@@ -17,6 +17,8 @@ class SpaCard extends StatelessWidget {
     this.imageUrl,
     this.imageBytes,
     this.exchangeRate,
+    this.isVisited = false,
+    this.personalRating,
   });
 
   final Spa spa;
@@ -27,6 +29,8 @@ class SpaCard extends StatelessWidget {
   final String? imageUrl;
   final Uint8List? imageBytes;
   final ExchangeRateSnapshot? exchangeRate;
+  final bool isVisited;
+  final int? personalRating;
 
   @override
   Widget build(BuildContext context) {
@@ -206,6 +210,38 @@ class SpaCard extends StatelessWidget {
                           ),
                         ),
                       ),
+                      if (isVisited)
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 9,
+                            vertical: 5,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppColors.emeraldSoft,
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(
+                                Icons.verified_rounded,
+                                size: 12.5,
+                                color: AppColors.emerald,
+                              ),
+                              const SizedBox(width: 4),
+                              Text(
+                                personalRating != null
+                                    ? 'Visited • ★ $personalRating'
+                                    : 'Visited',
+                                style: const TextStyle(
+                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.emerald,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
                       if (spa.shuttleInfo != null)
                         Container(
                           padding: const EdgeInsets.symmetric(

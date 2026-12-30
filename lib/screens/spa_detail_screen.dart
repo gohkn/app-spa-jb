@@ -938,6 +938,125 @@ class _SpaDetailScreenState extends State<SpaDetailScreen> {
                         ],
                       ),
                     ),
+                    const SizedBox(height: 12),
+                    Container(
+                      key: const ValueKey('detail-visited-card'),
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: AppColors.surfaceCard,
+                        borderRadius: BorderRadius.circular(18),
+                        border: Border.all(color: AppColors.border),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Icon(
+                                widget.controller.isVisited(spa.id)
+                                    ? Icons.verified_rounded
+                                    : Icons.verified_outlined,
+                                size: 17,
+                                color: widget.controller.isVisited(spa.id)
+                                    ? AppColors.emerald
+                                    : AppColors.muted,
+                              ),
+                              const SizedBox(width: 6),
+                              const Expanded(
+                                child: Text(
+                                  'My Visit Log (on-device)',
+                                  style: TextStyle(
+                                    fontSize: 13.5,
+                                    fontWeight: FontWeight.w800,
+                                    color: AppColors.ink,
+                                  ),
+                                ),
+                              ),
+                              FilledButton.tonalIcon(
+                                key: const ValueKey('detail-visited-btn'),
+                                style: FilledButton.styleFrom(
+                                  minimumSize: const Size(44, 44),
+                                  backgroundColor:
+                                      widget.controller.isVisited(spa.id)
+                                      ? AppColors.emeraldSoft
+                                      : AppColors.sageMist,
+                                  foregroundColor:
+                                      widget.controller.isVisited(spa.id)
+                                      ? AppColors.emerald
+                                      : AppColors.ink,
+                                ),
+                                onPressed: () =>
+                                    widget.controller.toggleVisited(spa.id),
+                                icon: Icon(
+                                  widget.controller.isVisited(spa.id)
+                                      ? Icons.check_circle_rounded
+                                      : Icons.add_task_rounded,
+                                  size: 16,
+                                ),
+                                label: Text(
+                                  widget.controller.isVisited(spa.id)
+                                      ? 'Visited'
+                                      : 'Mark Visited',
+                                  style: const TextStyle(
+                                    fontSize: 12.5,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 8),
+                          Wrap(
+                            spacing: 4,
+                            runSpacing: 4,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: [
+                              const Text(
+                                'Your rating:',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                  color: AppColors.muted,
+                                ),
+                              ),
+                              ...List.generate(5, (idx) {
+                                final star = idx + 1;
+                                final current =
+                                    widget.controller.personalRatingFor(
+                                      spa.id,
+                                    ) ??
+                                    0;
+                                final active = star <= current;
+                                return IconButton(
+                                  key: ValueKey('detail-star-$star'),
+                                  tooltip: 'Rate $star stars',
+                                  constraints: const BoxConstraints(
+                                    minWidth: 44,
+                                    minHeight: 44,
+                                  ),
+                                  padding: EdgeInsets.zero,
+                                  onPressed: () =>
+                                      widget.controller.setPersonalRating(
+                                        spa.id,
+                                        current == star ? null : star,
+                                      ),
+                                  icon: Icon(
+                                    active
+                                        ? Icons.star_rounded
+                                        : Icons.star_border_rounded,
+                                    size: 22,
+                                    color: active
+                                        ? AppColors.goldWarm
+                                        : AppColors.muted,
+                                  ),
+                                );
+                              }),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
                     if (spa.isFromGooglePlaces ||
                         spa.photoAttribution != null) ...[
                       const SizedBox(height: 16),
@@ -1295,7 +1414,8 @@ class _SpaDetailScreenState extends State<SpaDetailScreen> {
                                     label: Text('$count pax'),
                                     selected: selected,
                                     showCheckmark: false,
-                                    visualDensity: VisualDensity.compact,
+                                    materialTapTargetSize:
+                                        MaterialTapTargetSize.padded,
                                     labelStyle: TextStyle(
                                       fontSize: 12,
                                       fontWeight: FontWeight.w700,
@@ -1321,7 +1441,8 @@ class _SpaDetailScreenState extends State<SpaDetailScreen> {
                                     label: Text(timing),
                                     selected: selected,
                                     showCheckmark: false,
-                                    visualDensity: VisualDensity.compact,
+                                    materialTapTargetSize:
+                                        MaterialTapTargetSize.padded,
                                     labelStyle: TextStyle(
                                       fontSize: 12,
                                       fontWeight: FontWeight.w600,
@@ -1364,7 +1485,8 @@ class _SpaDetailScreenState extends State<SpaDetailScreen> {
                                   label: Text(label),
                                   selected: selected,
                                   showCheckmark: false,
-                                  visualDensity: VisualDensity.compact,
+                                  materialTapTargetSize:
+                                      MaterialTapTargetSize.padded,
                                   labelStyle: TextStyle(
                                     fontSize: 12,
                                     fontWeight: FontWeight.w600,
@@ -1404,7 +1526,8 @@ class _SpaDetailScreenState extends State<SpaDetailScreen> {
                                   label: Text(pref),
                                   selected: selected,
                                   showCheckmark: false,
-                                  visualDensity: VisualDensity.compact,
+                                  materialTapTargetSize:
+                                      MaterialTapTargetSize.padded,
                                   labelStyle: TextStyle(
                                     fontSize: 12,
                                     fontWeight: FontWeight.w600,
@@ -1442,7 +1565,8 @@ class _SpaDetailScreenState extends State<SpaDetailScreen> {
                                   label: Text(room),
                                   selected: selected,
                                   showCheckmark: false,
-                                  visualDensity: VisualDensity.compact,
+                                  materialTapTargetSize:
+                                      MaterialTapTargetSize.padded,
                                   labelStyle: TextStyle(
                                     fontSize: 12,
                                     fontWeight: FontWeight.w600,

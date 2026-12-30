@@ -158,6 +158,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
   }
 
   void _openSpaDetail(Spa spa) {
+    widget.controller.recordRecentlyViewed(spa.id);
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => SpaDetailScreen(
@@ -1033,6 +1034,29 @@ class _ExploreScreenState extends State<ExploreScreen> {
                               onSelected: (_) =>
                                   controller.toggleOpenLateOnly(),
                             ),
+                            FilterChip(
+                              key: const ValueKey('explore-indoor-chip'),
+                              label: const Text('Indoor / Mall'),
+                              selected: controller.indoorMallOnly,
+                              showCheckmark: false,
+                              avatar: Icon(
+                                Icons.storefront_rounded,
+                                size: 15,
+                                color: controller.indoorMallOnly
+                                    ? Colors.white
+                                    : AppColors.emerald,
+                              ),
+                              labelStyle: TextStyle(
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w600,
+                                color: controller.indoorMallOnly
+                                    ? Colors.white
+                                    : AppColors.ink,
+                              ),
+                              selectedColor: AppColors.emerald,
+                              onSelected: (_) =>
+                                  controller.toggleIndoorMallOnly(),
+                            ),
                             ActionChip(
                               avatar: Icon(
                                 Icons.directions_car_outlined,
@@ -1207,6 +1231,58 @@ class _ExploreScreenState extends State<ExploreScreen> {
                           ],
                         ),
                       ),
+                    if (controller.recentlyViewedSpas.isNotEmpty)
+                      SliverToBoxAdapter(
+                        child: Padding(
+                          key: const ValueKey('recently-viewed-strip'),
+                          padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Text(
+                                'Recently Viewed',
+                                style: TextStyle(
+                                  fontSize: 13.5,
+                                  fontWeight: FontWeight.w800,
+                                  color: AppColors.ink,
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              SizedBox(
+                                height: 44,
+                                child: ListView.separated(
+                                  scrollDirection: Axis.horizontal,
+                                  itemCount:
+                                      controller.recentlyViewedSpas.length,
+                                  separatorBuilder: (_, _) =>
+                                      const SizedBox(width: 8),
+                                  itemBuilder: (context, index) {
+                                    final recent =
+                                        controller.recentlyViewedSpas[index];
+                                    return ActionChip(
+                                      avatar: const Icon(
+                                        Icons.history_rounded,
+                                        size: 16,
+                                        color: AppColors.emerald,
+                                      ),
+                                      backgroundColor: AppColors.surfaceCard,
+                                      label: Text(
+                                        recent.name,
+                                        style: const TextStyle(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w600,
+                                          color: AppColors.ink,
+                                        ),
+                                      ),
+                                      onPressed: () => _openSpaDetail(recent),
+                                    );
+                                  },
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
                     // Results Summary Row
                     SliverToBoxAdapter(
                       child: Padding(
@@ -1333,6 +1409,9 @@ class _ExploreScreenState extends State<ExploreScreen> {
                                     ),
                                     exchangeRate: fx,
                                     isFavorite: controller.isFavorite(left.id),
+                                    isVisited: controller.isVisited(left.id),
+                                    personalRating: controller
+                                        .personalRatingFor(left.id),
                                     onTap: () => _openSpaDetail(left),
                                     onToggleFavorite: () =>
                                         controller.toggleFavorite(left.id),
@@ -1353,6 +1432,11 @@ class _ExploreScreenState extends State<ExploreScreen> {
                                           isFavorite: controller.isFavorite(
                                             right.id,
                                           ),
+                                          isVisited: controller.isVisited(
+                                            right.id,
+                                          ),
+                                          personalRating: controller
+                                              .personalRatingFor(right.id),
                                           onTap: () => _openSpaDetail(right),
                                           onToggleFavorite: () => controller
                                               .toggleFavorite(right.id),
@@ -1391,6 +1475,10 @@ class _ExploreScreenState extends State<ExploreScreen> {
                               ),
                               exchangeRate: fx,
                               isFavorite: controller.isFavorite(spa.id),
+                              isVisited: controller.isVisited(spa.id),
+                              personalRating: controller.personalRatingFor(
+                                spa.id,
+                              ),
                               onTap: () => _openSpaDetail(spa),
                               onToggleFavorite: () =>
                                   controller.toggleFavorite(spa.id),
