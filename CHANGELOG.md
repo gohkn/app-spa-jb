@@ -2,6 +2,11 @@
 
 All notable changes to **JB SPALAH** (`app-spa-jb`) will be documented in this file.
 
+## [0.7.2] - 2026-12-30
+
+### Changed
+- Updated all app icons (`mipmap-*/ic_launcher*.png`, `ic_launcher_background.xml`, `web/icons/*`, `assets/images/jb_spalah_logo.png`) and Play Store graphics (`docs/play-store/app_icon_512.png`, `docs/play-store/feature_graphic_1024x500.png`) to the new **2D Pixel Tiger Spa + `JB SPALAH`** mascot icon.
+
 ## [0.7.1] - 2026-12-30
 
 ### Fixed
