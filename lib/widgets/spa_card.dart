@@ -188,6 +188,24 @@ class SpaCard extends StatelessWidget {
                           ],
                         ),
                       ),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 9,
+                          vertical: 5,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColors.sageMist,
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        child: Text(
+                          spa.checkpointDistanceLabel,
+                          style: const TextStyle(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.ink,
+                          ),
+                        ),
+                      ),
                       if (spa.shuttleInfo != null)
                         Container(
                           padding: const EdgeInsets.symmetric(

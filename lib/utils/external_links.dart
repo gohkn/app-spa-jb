@@ -48,6 +48,8 @@ class ExternalLinks {
     String? preferredTiming,
     int? estimatedTotalRm,
     ExchangeRateSnapshot? exchangeRate,
+    String? therapistPreference,
+    String? roomPreference,
   }) {
     final clampedPax = pax.clamp(1, 4);
     final guestLabel = clampedPax == 1 ? '1 guest' : '$clampedPax guests';
@@ -64,13 +66,28 @@ class ExternalLinks {
         estimatedTotalRm ??
         selectedServices.fold<int>(0, (sum, s) => sum + s.priceRm) * clampedPax;
 
+    final prefParts = <String>[];
+    if (therapistPreference != null &&
+        therapistPreference.trim().isNotEmpty &&
+        therapistPreference != 'Any') {
+      prefParts.add('${therapistPreference.trim()} therapist');
+    }
+    if (roomPreference != null &&
+        roomPreference.trim().isNotEmpty &&
+        roomPreference != 'Standard') {
+      prefParts.add('${roomPreference.trim()} room');
+    }
+    final prefSuffix = prefParts.isEmpty
+        ? ''
+        : ' Preferences: ${prefParts.join(', ')}.';
+
     final estimateSuffix = computedTotalRm > 0
         ? exchangeRate != null
               ? ' Est. RM $computedTotalRm (≈ S\$ ${exchangeRate.formatSgdFromMyr(computedTotalRm)}).'
               : ' Est. RM $computedTotalRm.'
         : '';
 
-    return 'Hi ${spa.name}, I found you on JB SPALAH and would like to check availability for $guestLabel$timingNote for: $serviceNote.$estimateSuffix';
+    return 'Hi ${spa.name}, I found you on JB SPALAH and would like to check availability for $guestLabel$timingNote for: $serviceNote.$prefSuffix$estimateSuffix';
   }
 
   static Future<void> openWhatsApp(
@@ -81,6 +98,8 @@ class ExternalLinks {
     String? preferredTiming,
     int? estimatedTotalRm,
     ExchangeRateSnapshot? exchangeRate,
+    String? therapistPreference,
+    String? roomPreference,
   }) async {
     final cleanedWhatsapp = spa.whatsapp.replaceAll(RegExp(r'[^0-9]'), '');
     if (cleanedWhatsapp.isEmpty) {
@@ -94,6 +113,8 @@ class ExternalLinks {
       preferredTiming: preferredTiming,
       estimatedTotalRm: estimatedTotalRm,
       exchangeRate: exchangeRate,
+      therapistPreference: therapistPreference,
+      roomPreference: roomPreference,
     );
     final waUri = Uri.https('wa.me', '/$cleanedWhatsapp', {'text': message});
     await _launchOrNotify(
@@ -120,6 +141,8 @@ class ExternalLinks {
     String? preferredTiming,
     int? estimatedTotalRm,
     ExchangeRateSnapshot? exchangeRate,
+    String? therapistPreference,
+    String? roomPreference,
   }) async {
     if (spa.hasWhatsApp) {
       await openWhatsApp(
@@ -130,6 +153,8 @@ class ExternalLinks {
         preferredTiming: preferredTiming,
         estimatedTotalRm: estimatedTotalRm,
         exchangeRate: exchangeRate,
+        therapistPreference: therapistPreference,
+        roomPreference: roomPreference,
       );
       return;
     }

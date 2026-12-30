@@ -490,6 +490,87 @@ class _CrossingScreenState extends State<CrossingScreen> {
                   ),
                   SliverToBoxAdapter(
                     child: Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                      child: Container(
+                        key: const ValueKey('crossing-rts-preview'),
+                        padding: const EdgeInsets.all(14),
+                        decoration: BoxDecoration(
+                          color: AppColors.surfaceCard,
+                          borderRadius: BorderRadius.circular(18),
+                          border: Border.all(color: AppColors.border),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Wrap(
+                              spacing: 8,
+                              runSpacing: 6,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              children: [
+                                const Icon(
+                                  Icons.train_rounded,
+                                  size: 18,
+                                  color: AppColors.emerald,
+                                ),
+                                const Text(
+                                  'RTS Link (Feb 2027 Target)',
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w800,
+                                    color: AppColors.ink,
+                                  ),
+                                ),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 8,
+                                    vertical: 3,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: AppColors.emeraldSoft,
+                                    borderRadius: BorderRadius.circular(999),
+                                  ),
+                                  child: const Text(
+                                    '~5 min • S\$9 / RM 9',
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w700,
+                                      color: AppColors.emerald,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 6),
+                            const Text(
+                              'Woodlands North MRT ↔ Bukit Chagar (JB Sentral) with co-located customs at departure.',
+                              style: TextStyle(
+                                fontSize: 12.5,
+                                color: AppColors.muted,
+                                height: 1.35,
+                              ),
+                            ),
+                            if (widget.onBrowseCrossingSpas != null) ...[
+                              const SizedBox(height: 10),
+                              OutlinedButton.icon(
+                                style: OutlinedButton.styleFrom(
+                                  minimumSize: const Size(0, 44),
+                                ),
+                                onPressed: () => widget.onBrowseCrossingSpas!(
+                                  CheckpointSide.causeway,
+                                ),
+                                icon: const Icon(Icons.spa_outlined, size: 17),
+                                label: const Text(
+                                  'Spas near Bukit Chagar / CIQ',
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  SliverToBoxAdapter(
+                    child: Padding(
                       padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
                       child: Text(
                         'Live snapshots via Land Transport Authority (LTA) / data.gov.sg under Singapore Open Data Licence v1.0.',

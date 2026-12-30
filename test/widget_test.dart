@@ -16,6 +16,7 @@ import 'package:jb_spa_finder/repositories/crossing_repository.dart';
 import 'package:jb_spa_finder/repositories/exchange_rate_repository.dart';
 import 'package:jb_spa_finder/repositories/google_places_spa_repository.dart';
 import 'package:jb_spa_finder/repositories/spa_repository.dart';
+import 'package:jb_spa_finder/screens/crossing_screen.dart';
 import 'package:jb_spa_finder/screens/favorites_screen.dart';
 import 'package:jb_spa_finder/screens/spa_detail_screen.dart';
 import 'package:jb_spa_finder/state/crossing_status_controller.dart';
@@ -231,6 +232,11 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('2 spas found'), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.text('38°C Onsen Spa JB Mount Austin'),
+        150,
+        scrollable: find.byType(Scrollable).first,
+      );
       expect(find.text('38°C Onsen Spa JB Mount Austin'), findsOneWidget);
       expect(find.text('Family Thai Spa (Desa Tebrau)'), findsOneWidget);
 
@@ -1441,6 +1447,126 @@ void main() {
 
         expect(find.text('Getting There & Trust'), findsOneWidget);
         expect(find.text('Pay-per-visit'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+    );
+  });
+
+  group('BMAD Round 6: Smart Inquiry, Map Pins, RTS, Notes & Counter Card', () {
+    test('distanceKmFromCheckpoint, fitsBeforeClose, inquiry prefs & notes', () async {
+      final ciqSpa = loadedAssetSpas.firstWhere((s) => !s.prefersTuasCrossing);
+      expect(ciqSpa.distanceKmFromCheckpoint() > 0, isTrue);
+      expect(ciqSpa.checkpointDistanceLabel, contains('from CIQ'));
+
+      final tuasSpa = loadedAssetSpas.firstWhere((s) => s.prefersTuasCrossing);
+      expect(tuasSpa.checkpointDistanceLabel, contains('from Tuas'));
+
+      // Overnight spa (11:00 - 05:00) fits 90m at 02:00, does not fit at 04:30.
+      final lateSpa = loadedAssetSpas.firstWhere((s) => s.id == 'jb-07');
+      expect(lateSpa.fitsBeforeClose(90, DateTime(2026, 12, 30, 2, 0)), isTrue);
+      expect(
+        lateSpa.fitsBeforeClose(90, DateTime(2026, 12, 30, 4, 30)),
+        isFalse,
+      );
+
+      final msg = ExternalLinks.buildInquiryMessage(
+        ciqSpa,
+        selectedServices: [ciqSpa.services.first],
+        pax: 2,
+        therapistPreference: 'Female',
+        roomPreference: 'Private / Lockable',
+      );
+      expect(msg, contains('Female therapist'));
+      expect(msg, contains('Private / Lockable room'));
+
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+      final controller = SpaDirectoryController(
+        repository: _StaticSpaRepository(loadedAssetSpas),
+        preferences: prefs,
+      );
+      await controller.setSpaNote(ciqSpa.id, 'Ask for therapist #12');
+      final reloaded = SpaDirectoryController(
+        repository: _StaticSpaRepository(loadedAssetSpas),
+        preferences: prefs,
+      );
+      expect(reloaded.noteFor(ciqSpa.id), 'Ask for therapist #12');
+    });
+
+    testWidgets(
+      'CrossingScreen shows RTS Link preview & SpaDetailScreen opens Counter Card at 340px @ 1.25x',
+      (tester) async {
+        tester.view.physicalSize = const Size(340, 820);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.reset);
+
+        SharedPreferences.setMockInitialValues({});
+        final prefs = await SharedPreferences.getInstance();
+        final controller = SpaDirectoryController(
+          repository: _StaticSpaRepository(loadedAssetSpas),
+          preferences: prefs,
+        );
+        await controller.loadSpas();
+
+        final crossingController = CrossingStatusController(
+          repository: _FakeCrossingRepository(),
+        );
+        await crossingController.refresh();
+
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.build(),
+            home: MediaQuery(
+              data: const MediaQueryData(textScaler: TextScaler.linear(1.25)),
+              child: CrossingScreen(
+                crossingController: crossingController,
+                onSelectJbArea: (_) {},
+                onBrowseCrossingSpas: (_) {},
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final rtsCard = find.byKey(const ValueKey('crossing-rts-preview'));
+        await tester.scrollUntilVisible(
+          rtsCard,
+          200,
+          scrollable: find.byType(Scrollable).first,
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('RTS Link (Feb 2027 Target)'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.build(),
+            home: MediaQuery(
+              data: const MediaQueryData(textScaler: TextScaler.linear(1.25)),
+              child: SpaDetailScreen(
+                spa: loadedAssetSpas.first,
+                controller: controller,
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final counterBtn = find.byKey(
+          const ValueKey('detail-counter-card-btn'),
+        );
+        await tester.scrollUntilVisible(
+          counterBtn,
+          200,
+          scrollable: find.byType(Scrollable).last,
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(counterBtn);
+        await tester.pumpAndSettle();
+
+        expect(find.text('Show Receptionist (EN / 中文 / BM)'), findsOneWidget);
+        expect(find.text('中文'), findsOneWidget);
+        expect(find.text('Bahasa Melayu'), findsOneWidget);
         expect(tester.takeException(), isNull);
       },
     );

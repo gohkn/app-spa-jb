@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 class SpaServiceItem {
@@ -260,6 +262,52 @@ class Spa {
       return nowMinutes >= openMinutes || nowMinutes < closeMinutes;
     }
     return nowMinutes >= openMinutes && nowMinutes < closeMinutes;
+  }
+
+  /// True when a treatment of [durationMinutes] started at [now] finishes
+  /// before closing time (with a 15-minute buffer for check-in/payment).
+  bool fitsBeforeClose(int durationMinutes, [DateTime? now]) {
+    if (durationMinutes <= 0) return true;
+    final openMinutes = _parseMinutes(openTime);
+    final closeMinutes = _parseMinutes(closeTime);
+    if (openMinutes == null || closeMinutes == null) return true;
+    final current = now ?? DateTime.now();
+    final nowMinutes = current.hour * 60 + current.minute;
+    final endMinutes = nowMinutes + durationMinutes + 15;
+
+    if (closeMinutes <= openMinutes) {
+      // Overnight venue: e.g. 11:00 -> 05:00 (24*60 + 300)
+      final adjustedClose = closeMinutes + 24 * 60;
+      final adjustedNow = nowMinutes < openMinutes
+          ? nowMinutes + 24 * 60
+          : nowMinutes;
+      final adjustedEnd = adjustedNow + durationMinutes + 15;
+      return adjustedNow >= openMinutes && adjustedEnd <= adjustedClose;
+    }
+    return nowMinutes >= openMinutes && endMinutes <= closeMinutes;
+  }
+
+  /// Straight-line distance in km from JB Sentral CIQ (or Tuas 2nd Link for west JB).
+  double distanceKmFromCheckpoint() {
+    final refLat = prefersTuasCrossing ? 1.3490 : 1.4628;
+    final refLng = prefersTuasCrossing ? 103.6350 : 103.7647;
+    const earthRadiusKm = 6371.0;
+    final dLat = (latitude - refLat) * math.pi / 180.0;
+    final dLng = (longitude - refLng) * math.pi / 180.0;
+    final a =
+        math.sin(dLat / 2) * math.sin(dLat / 2) +
+        math.cos(refLat * math.pi / 180.0) *
+            math.cos(latitude * math.pi / 180.0) *
+            math.sin(dLng / 2) *
+            math.sin(dLng / 2);
+    final c = 2 * math.atan2(math.sqrt(a), math.sqrt(1 - a));
+    return earthRadiusKm * c;
+  }
+
+  String get checkpointDistanceLabel {
+    final km = distanceKmFromCheckpoint();
+    final point = prefersTuasCrossing ? 'Tuas' : 'CIQ';
+    return '~${km.toStringAsFixed(1)} km from $point';
   }
 
   static int? _parseMinutes(String hhmm) {

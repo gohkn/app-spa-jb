@@ -43,8 +43,134 @@ class _SpaDetailScreenState extends State<SpaDetailScreen> {
   int _pax = 1;
   String _preferredTiming = 'Flexible';
   int _transportAddOnRm = 0;
+  String _therapistPref = 'Any';
+  String _roomPref = 'Standard';
 
   Spa get spa => widget.spa;
+
+  Future<void> _openNoteEditor() async {
+    final controller = TextEditingController(
+      text: widget.controller.noteFor(spa.id) ?? '',
+    );
+    final saved = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          title: const Text('My Private Spa Note'),
+          content: TextField(
+            controller: controller,
+            maxLines: 3,
+            decoration: const InputDecoration(
+              hintText: 'e.g. Ask for therapist #12, quiet back room',
+              border: OutlineInputBorder(),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(dialogContext).pop(controller.text),
+              child: const Text('Save'),
+            ),
+          ],
+        );
+      },
+    );
+    if (saved != null) {
+      await widget.controller.setSpaNote(spa.id, saved);
+    }
+  }
+
+  Future<void> _showReceptionistCardSheet() async {
+    var pressure = 'Medium';
+    final serviceSummary = _selectedServices.isEmpty
+        ? 'Spa / Massage Session'
+        : _selectedServices.map((s) => s.name).join(', ');
+    final mins = _estimatedMinutes > 0 ? '$_estimatedMinutes min' : '60–90 min';
+
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      backgroundColor: AppColors.surfaceCard,
+      builder: (sheetContext) {
+        return StatefulBuilder(
+          builder: (context, setSheetState) {
+            final pressureZh = switch (pressure) {
+              'Light' => '轻力',
+              'Firm' => '大力',
+              _ => '中等力度',
+            };
+            final pressureMs = switch (pressure) {
+              'Light' => 'Tekanan ringan',
+              'Firm' => 'Tekanan kuat',
+              _ => 'Tekanan sederhana',
+            };
+            final roomZh = _roomPref == 'Private / Lockable'
+                ? '独立/可锁包厢'
+                : '标准房间';
+            final roomMs = _roomPref == 'Private / Lockable'
+                ? 'Bilik peribadi berkunci'
+                : 'Bilik biasa';
+
+            return SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+                child: SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Show Receptionist (EN / 中文 / BM)',
+                        style: TextStyle(
+                          fontSize: 17,
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.ink,
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      Wrap(
+                        spacing: 8,
+                        children: ['Light', 'Medium', 'Firm'].map((level) {
+                          return ChoiceChip(
+                            label: Text('$level pressure'),
+                            selected: pressure == level,
+                            onSelected: (_) =>
+                                setSheetState(() => pressure = level),
+                          );
+                        }).toList(),
+                      ),
+                      const SizedBox(height: 14),
+                      _CounterLangCard(
+                        lang: 'English',
+                        body:
+                            'Hi, we would like: $serviceSummary ($mins) for $_pax pax. Pressure: $pressure. Room: $_roomPref. Pay per visit, please.',
+                      ),
+                      const SizedBox(height: 8),
+                      _CounterLangCard(
+                        lang: '中文',
+                        body:
+                            '您好，我们需要 $_pax 位：$serviceSummary（$mins）。力度：$pressureZh。房间：$roomZh。单次付费，谢谢。',
+                      ),
+                      const SizedBox(height: 8),
+                      _CounterLangCard(
+                        lang: 'Bahasa Melayu',
+                        body:
+                            'Hai, kami mahu: $serviceSummary ($mins) untuk $_pax orang. $pressureMs. $roomMs. Bayar setiap sesi, terima kasih.',
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
 
   List<SpaServiceItem> get _selectedServices {
     final indices = _selectedServiceIndices.toList()..sort();
@@ -756,6 +882,62 @@ class _SpaDetailScreenState extends State<SpaDetailScreen> {
                         ),
                       ),
                     ],
+                    const SizedBox(height: 14),
+                    Container(
+                      key: const ValueKey('detail-note-card'),
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: AppColors.surfaceCard,
+                        borderRadius: BorderRadius.circular(18),
+                        border: Border.all(color: AppColors.border),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              const Icon(
+                                Icons.edit_note_rounded,
+                                size: 18,
+                                color: AppColors.emerald,
+                              ),
+                              const SizedBox(width: 6),
+                              const Expanded(
+                                child: Text(
+                                  'My Private Note (on-device)',
+                                  style: TextStyle(
+                                    fontSize: 13.5,
+                                    fontWeight: FontWeight.w800,
+                                    color: AppColors.ink,
+                                  ),
+                                ),
+                              ),
+                              TextButton(
+                                style: TextButton.styleFrom(
+                                  minimumSize: const Size(44, 44),
+                                ),
+                                onPressed: _openNoteEditor,
+                                child: Text(
+                                  widget.controller.noteFor(spa.id) == null
+                                      ? 'Add Note'
+                                      : 'Edit',
+                                ),
+                              ),
+                            ],
+                          ),
+                          Text(
+                            widget.controller.noteFor(spa.id) ?? 'Save your preferred therapist #, room, or tip reminder locally.',
+                            style: TextStyle(
+                              fontSize: 12.5,
+                              color: widget.controller.noteFor(spa.id) == null
+                                  ? AppColors.muted
+                                  : AppColors.ink,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                     if (spa.isFromGooglePlaces ||
                         spa.photoAttribution != null) ...[
                       const SizedBox(height: 16),
@@ -1201,6 +1383,118 @@ class _SpaDetailScreenState extends State<SpaDetailScreen> {
                               }),
                             ],
                           ),
+                          const SizedBox(height: 8),
+                          Wrap(
+                            spacing: 6,
+                            runSpacing: 6,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: [
+                              const Text(
+                                'Therapist:',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.muted,
+                                ),
+                              ),
+                              ...['Any', 'Female', 'Male'].map((pref) {
+                                final selected = _therapistPref == pref;
+                                return ChoiceChip(
+                                  key: ValueKey('therapist-$pref'),
+                                  label: Text(pref),
+                                  selected: selected,
+                                  showCheckmark: false,
+                                  visualDensity: VisualDensity.compact,
+                                  labelStyle: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                    color: selected
+                                        ? Colors.white
+                                        : AppColors.ink,
+                                  ),
+                                  selectedColor: AppColors.emerald,
+                                  backgroundColor: AppColors.surfaceCard,
+                                  onSelected: (_) {
+                                    setState(() => _therapistPref = pref);
+                                  },
+                                );
+                              }),
+                            ],
+                          ),
+                          const SizedBox(height: 8),
+                          Wrap(
+                            spacing: 6,
+                            runSpacing: 6,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: [
+                              const Text(
+                                'Room:',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.muted,
+                                ),
+                              ),
+                              ...['Standard', 'Private / Lockable'].map((room) {
+                                final selected = _roomPref == room;
+                                return ChoiceChip(
+                                  key: ValueKey('room-$room'),
+                                  label: Text(room),
+                                  selected: selected,
+                                  showCheckmark: false,
+                                  visualDensity: VisualDensity.compact,
+                                  labelStyle: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                    color: selected
+                                        ? Colors.white
+                                        : AppColors.ink,
+                                  ),
+                                  selectedColor: AppColors.terracottaInk,
+                                  backgroundColor: AppColors.surfaceCard,
+                                  onSelected: (_) {
+                                    setState(() => _roomPref = room);
+                                  },
+                                );
+                              }),
+                            ],
+                          ),
+                          if (_estimatedMinutes > 0 &&
+                              !spa.fitsBeforeClose(_estimatedMinutes)) ...[
+                            const SizedBox(height: 8),
+                            Container(
+                              key: const ValueKey('detail-cutoff-warning'),
+                              width: double.infinity,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 6,
+                              ),
+                              decoration: BoxDecoration(
+                                color: AppColors.terracottaSoft,
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: Text(
+                                'Check last start time — $_estimatedMinutes min session may run past ${spa.hoursLabel}.',
+                                style: const TextStyle(
+                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.w600,
+                                  color: AppColors.terracottaInk,
+                                ),
+                              ),
+                            ),
+                          ],
+                          const SizedBox(height: 8),
+                          OutlinedButton.icon(
+                            key: const ValueKey('detail-counter-card-btn'),
+                            style: OutlinedButton.styleFrom(
+                              minimumSize: const Size(0, 44),
+                            ),
+                            onPressed: _showReceptionistCardSheet,
+                            icon: const Icon(Icons.translate_rounded, size: 17),
+                            label: const Text(
+                              'Show Counter Card (EN / 中文 / BM)',
+                            ),
+                          ),
                         ],
                       ),
                     ),
@@ -1409,6 +1703,8 @@ class _SpaDetailScreenState extends State<SpaDetailScreen> {
                                   preferredTiming: _preferredTiming,
                                   estimatedTotalRm: _estimatedPriceRm,
                                   exchangeRate: fx,
+                                  therapistPreference: _therapistPref,
+                                  roomPreference: _roomPref,
                                 );
                                 await Clipboard.setData(
                                   ClipboardData(text: msg),
@@ -1454,6 +1750,8 @@ class _SpaDetailScreenState extends State<SpaDetailScreen> {
                                 preferredTiming: _preferredTiming,
                                 estimatedTotalRm: _estimatedPriceRm,
                                 exchangeRate: fx,
+                                therapistPreference: _therapistPref,
+                                roomPreference: _roomPref,
                               ),
                               style: FilledButton.styleFrom(
                                 backgroundColor: AppColors.emerald,
@@ -1646,6 +1944,49 @@ class _PhotoTile extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _CounterLangCard extends StatelessWidget {
+  const _CounterLangCard({required this.lang, required this.body});
+
+  final String lang;
+  final String body;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: AppColors.linen,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            lang,
+            style: const TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w800,
+              color: AppColors.emerald,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            body,
+            style: const TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w500,
+              color: AppColors.ink,
+              height: 1.35,
+            ),
+          ),
+        ],
       ),
     );
   }

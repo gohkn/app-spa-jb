@@ -143,6 +143,43 @@ class _MapScreenState extends State<MapScreen> {
     _mapController.move(camera.center, nextZoom);
   }
 
+  Marker _landmarkMarker(LatLng point, String label, IconData icon) {
+    return Marker(
+      point: point,
+      width: 96,
+      height: 30,
+      alignment: Alignment.center,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 4),
+        decoration: BoxDecoration(
+          color: AppColors.ink.withValues(alpha: 0.9),
+          borderRadius: BorderRadius.circular(999),
+          border: Border.all(color: Colors.white, width: 1.5),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(icon, size: 12, color: Colors.white),
+            const SizedBox(width: 4),
+            Flexible(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 10.5,
+                  fontWeight: FontWeight.w700,
+                  color: Colors.white,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final Listenable listenable = widget.exchangeController != null
@@ -198,6 +235,25 @@ class _MapScreenState extends State<MapScreen> {
                       ),
                     );
                   }).toList(),
+                ),
+                MarkerLayer(
+                  markers: [
+                    _landmarkMarker(
+                      const LatLng(1.4628, 103.7647),
+                      'JB CIQ',
+                      Icons.directions_car_filled_rounded,
+                    ),
+                    _landmarkMarker(
+                      const LatLng(1.4664, 103.7641),
+                      'RTS 2027',
+                      Icons.train_rounded,
+                    ),
+                    _landmarkMarker(
+                      const LatLng(1.3490, 103.6350),
+                      'Tuas CIQ',
+                      Icons.directions_car_filled_rounded,
+                    ),
+                  ],
                 ),
                 SafeArea(
                   child: Padding(
@@ -626,6 +682,17 @@ class _MapSpaPreviewCard extends StatelessWidget {
                     ),
                   ),
                 ],
+              ),
+              const SizedBox(height: 6),
+              Text(
+                '${spa.shortCrossingLabel} • ${spa.checkpointDistanceLabel}',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.muted,
+                ),
               ),
               const Spacer(),
               Row(

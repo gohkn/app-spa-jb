@@ -2,6 +2,17 @@
 
 All notable changes to **JB SPALAH** (`app-spa-jb`) will be documented in this file.
 
+## [0.6.0] - 2026-12-30
+
+### Added & Improved
+- **BMAD Round 6 (`epic-round6-smart-booking-map-rts-notes`)**:
+  - **Checkpoint Distance & Map Landmarks**: Computed straight-line `km` from JB Sentral CIQ / Tuas 2nd Link (`Spa.distanceKmFromCheckpoint`, `checkpointDistanceLabel`), surfaced on `SpaCard` and `MapScreen`, plus landmark pins for **JB CIQ**, **RTS 2027**, and **Tuas CIQ** on `MapScreen`.
+  - **RTS Link (Feb 2027) Preview**: Added Woodlands North ↔ Bukit Chagar RTS preview card (`~5 min • S$9 / RM 9`) with a shortcut to Causeway/CIQ spas on `CrossingScreen`.
+  - **Smart Inquiry & Last-Start Cutoff**: Added Therapist (`Any`, `Female`, `Male`) and Room (`Standard`, `Private / Lockable`) preferences in `ExternalLinks.buildInquiryMessage` & `SpaDetailScreen`, plus `Spa.fitsBeforeClose` cutoff warning.
+  - **On-Device Private Notes**: Added per-spa private note editor persisted locally in `SharedPreferences` (`SpaDirectoryController.setSpaNote`).
+  - **Offline Show Receptionist Card**: Added EN / 中文 / BM counter card sheet with Light / Medium / Firm pressure toggle on `SpaDetailScreen`.
+  - **Tests**: 2 new unit/widget tests including 340px @ 1.25x narrow-viewport checks (33 tests total).
+
 ## [0.5.0] - 2026-12-30
 
 ### Added & Improved

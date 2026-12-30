@@ -53,11 +53,13 @@ class SpaDirectoryController extends ChangeNotifier {
         }
       }
     }
+    _loadSpaNotes();
     _loadCustomPhotos();
   }
 
   static const String _favoritesStorageKey = 'jb_spa_favorite_ids';
   static const String _shortlistSortStorageKey = 'jb_spa_shortlist_sort_v1';
+  static const String _notesStorageKey = 'jb_spa_notes_v1';
   static const String _customPhotoBytesStorageKey =
       'jb_spa_custom_photo_bytes_v1';
   static const String _customPhotoUrlsStorageKey =
@@ -88,6 +90,7 @@ class SpaDirectoryController extends ChangeNotifier {
   final Set<String> _inFlightPhotoKeys = <String>{};
   final Map<String, Uint8List> _customPhotoBytesBySpa = <String, Uint8List>{};
   final Map<String, String> _customPhotoUrlsBySpa = <String, String>{};
+  final Map<String, String> _spaNotesById = <String, String>{};
 
   bool _isLoading = true;
   String? _errorMessage;
@@ -493,5 +496,39 @@ class SpaDirectoryController extends ChangeNotifier {
     _currentTabIndex = 1;
     _mapFocusVersion++;
     notifyListeners();
+  }
+
+  String? noteFor(String spaId) {
+    final note = _spaNotesById[spaId]?.trim();
+    if (note == null || note.isEmpty) return null;
+    return note;
+  }
+
+  void _loadSpaNotes() {
+    final raw = _preferences.getString(_notesStorageKey);
+    if (raw == null || raw.isEmpty) return;
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is Map<String, dynamic>) {
+        decoded.forEach((key, value) {
+          if (value is String && value.trim().isNotEmpty) {
+            _spaNotesById[key] = value.trim();
+          }
+        });
+      }
+    } catch (_) {
+      // Ignore malformed local notes payload.
+    }
+  }
+
+  Future<void> setSpaNote(String spaId, String note) async {
+    final trimmed = note.trim();
+    if (trimmed.isEmpty) {
+      _spaNotesById.remove(spaId);
+    } else {
+      _spaNotesById[spaId] = trimmed;
+    }
+    notifyListeners();
+    await _preferences.setString(_notesStorageKey, jsonEncode(_spaNotesById));
   }
 }

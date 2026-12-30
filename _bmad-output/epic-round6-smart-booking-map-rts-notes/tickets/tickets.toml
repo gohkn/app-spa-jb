@@ -1,0 +1,43 @@
+# Stories for BMAD Round 6
+
+[[entry]]
+id = 1
+type = "story"
+title = "Add CIQ/Tuas distance, Map landmark pins, and Crossing RTS Link preview"
+description = "Compute checkpoint distance on Spa, surface on SpaCard & MapScreen, add CIQ/RTS/Tuas landmark pins on MapScreen, and add RTS Link Feb 2027 preview card on CrossingScreen."
+verify = "Verify distance labels on SpaCard/MapScreen, landmark pins, and RTS Link CTA on CrossingScreen."
+covers = ["E06-REQ-01", "E06-REQ-02"]
+okrs = ["OKR-1"]
+invariants = ["INV-1"]
+context = ["docs/DESIGN.md", "AGENTS.md"]
+after = []
+hitl = false
+risk = "low"
+
+[[entry]]
+id = 2
+type = "story"
+title = "Add therapist/room inquiry options and last-start cutoff warning"
+description = "Add Spa.fitsBeforeClose, therapist & room preferences in ExternalLinks.buildInquiryMessage, and cutoff warning + chips in SpaDetailScreen."
+verify = "Select treatment, therapist, and room preference in SpaDetailScreen and verify inquiry text and cutoff check."
+covers = ["E06-REQ-03"]
+okrs = ["OKR-1"]
+invariants = ["INV-1", "INV-2"]
+context = ["docs/DESIGN.md", "AGENTS.md"]
+after = [1]
+hitl = false
+risk = "low"
+
+[[entry]]
+id = 3
+type = "story"
+title = "Add on-device My Spa Notes, EN/ZH/BM Show Receptionist card, and Round 6 tests"
+description = "Persist per-spa notes in SpaDirectoryController via SharedPreferences, add note editor and multilingual Counter Card sheet on SpaDetailScreen, and add Round 6 unit/widget tests."
+verify = "Run flutter analyze and flutter test including Round 6 tests at 340px @ 1.25x scale."
+covers = ["E06-REQ-04", "E06-REQ-05"]
+okrs = ["OKR-2"]
+invariants = ["INV-1"]
+context = ["docs/DESIGN.md", "AGENTS.md"]
+after = [2]
+hitl = false
+risk = "low"
