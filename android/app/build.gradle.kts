@@ -50,6 +50,10 @@ android {
                 // Falls back to debug keys so `flutter build apk --release` works locally before adding key.properties.
                 signingConfigs.getByName("debug")
             }
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+            )
         }
     }
 }

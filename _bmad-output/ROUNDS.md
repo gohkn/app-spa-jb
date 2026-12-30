@@ -8,7 +8,7 @@
 | 4 | `epic-round4-discovery-compare-a11y` | v0.4.0 | 56467bb | 29 | Access filter, Shortlist Compare, Grab/Bus trip cost, 44dp targets, Semantics, persisted sort |
 | 5 | `epic-round5-venue-trust-enrichment` | v0.5.0 | 9360035 | 31 | Verified WhatsApp (4/12), shuttle/parking/pairings, Pay-per-visit trust card |
 | 6 | `epic-round6-smart-booking-map-rts-notes` | v0.6.0 | 0660455 | 33 | CIQ/Tuas distance, Map pins, RTS 2027 preview, therapist/room prefs, last-start cutoff, private notes, EN/ZH/BM counter card |
-| 7 | `epic-round7-admob-banner-preview` | v0.7.0 | pending | 34 | Google AdMob SDK + test App ID + Explore bottom banner with dummy preview + Privacy disclosure |
+| 7 | `epic-round7-admob-banner-preview` | v0.7.0 / v0.7.1 | 26e3809 | 34 | Google AdMob SDK + test App ID + Explore bottom banner with dummy preview + Privacy disclosure + R8 ProGuard startup fix |
 
 ## Lessons learned (reuse next round)
 - Run tickets with `uv run _bmad/method/scripts/tickets.py --project-root . ...` (plain `python3` lacks PyYAML).

@@ -2,6 +2,11 @@
 
 All notable changes to **JB SPALAH** (`app-spa-jb`) will be documented in this file.
 
+## [0.7.1] - 2026-12-30
+
+### Fixed
+- Added `android/app/proguard-rules.pro` (keeping `androidx.work.impl.WorkDatabase_Impl` and `androidx.room.RoomDatabase` subclasses) and wired it into `android/app/build.gradle.kts` to fix the `google_mobile_ads` R8 release-mode startup crash.
+
 ## [0.7.0] - 2026-12-30
 
 ### Added & Improved
