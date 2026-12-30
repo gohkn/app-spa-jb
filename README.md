@@ -35,6 +35,8 @@ Built by **OK Lah App Studio** (`com.oklahappstudio.jbspalah`). A Flutter Androi
 ├── config/
 │   └── dart_defines.example.json # Local template for GOOGLE_PLACES_API_KEY
 ├── docs/
+│   ├── DESIGN.md               # Design system & UX guidelines
+│   ├── ONBOARDING.md           # New developer quick-start, architecture & release guide
 │   ├── PLAY_STORE_CHECKLIST.md # Play Console readiness & signing guide
 │   └── privacy-policy.html     # Public Privacy Policy HTML for Google Play
 ├── scripts/
