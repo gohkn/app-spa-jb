@@ -44,7 +44,13 @@
         "priceRm": 368,
         "description": "Private soaking experience and full-body session designed for two."
       }
-    ]
+    ],
+    "parkingInfo": "Street & Akademik Suite shoplot parking",
+    "nearbyPairings": [
+      "Mount Austin Cafes",
+      "Austin Heights Supper"
+    ],
+    "payPerVisit": true
   },
   {
     "id": "jb-02",
@@ -70,7 +76,7 @@
     ],
     "description": "Highly rated neighbourhood Thai massage haven near Mount Austin & IKEA Tebrau known for private rooms, assisted stretching, and unhurried service.",
     "phone": "+60 18-989 3569",
-    "whatsapp": "",
+    "whatsapp": "60189893569",
     "accentHex": "#C75B39",
     "services": [
       {
@@ -91,7 +97,13 @@
         "priceRm": 238,
         "description": "Extended head-to-toe muscle release plus restorative foot reflexology."
       }
-    ]
+    ],
+    "parkingInfo": "Shoplot parking along Jalan Harmonium",
+    "nearbyPairings": [
+      "AEON Tebrau City",
+      "Toppen / IKEA Tebrau"
+    ],
+    "payPerVisit": true
   },
   {
     "id": "jb-03",
@@ -99,8 +111,8 @@
     "area": "JB City Centre",
     "neighborhood": "Jalan Trus (Near CIQ)",
     "address": "Amari Johor Bahru, No. 82C, Jalan Trus, Bandar Johor Bahru, 80000 Johor Bahru, Johor",
-    "latitude": 1.4630,
-    "longitude": 103.7620,
+    "latitude": 1.463,
+    "longitude": 103.762,
     "rating": 4.8,
     "reviewCount": 178,
     "priceTier": "$$$",
@@ -139,7 +151,13 @@
         "priceRm": 390,
         "description": "Exfoliating polish paired with a 90-minute restorative aromatherapy massage."
       }
-    ]
+    ],
+    "parkingInfo": "Amari hotel basement parking; 5 min walk from JB Sentral CIQ",
+    "nearbyPairings": [
+      "Komtar JBCC",
+      "Jalan Wong Ah Fook Cafes"
+    ],
+    "payPerVisit": true
   },
   {
     "id": "jb-04",
@@ -148,7 +166,7 @@
     "neighborhood": "JB City Square Level 3",
     "address": "Lot MF-20, Innercity Level 3, Johor Bahru City Square, Jalan Wong Ah Fook, 80000 Johor Bahru, Johor",
     "latitude": 1.4617,
-    "longitude": 103.7640,
+    "longitude": 103.764,
     "rating": 4.2,
     "reviewCount": 369,
     "priceTier": "$$",
@@ -187,7 +205,13 @@
         "priceRm": 213,
         "description": "Steamed lemongrass and turmeric herbal compress combined with body massage."
       }
-    ]
+    ],
+    "parkingInfo": "JB City Square mall parking; direct link bridge from CIQ",
+    "nearbyPairings": [
+      "JB City Square",
+      "Hiap Joo Bakery"
+    ],
+    "payPerVisit": true
   },
   {
     "id": "jb-05",
@@ -195,7 +219,7 @@
     "area": "JB City Centre",
     "neighborhood": "Holiday Villa (Near KSL)",
     "address": "Shop 19, 6th Floor, Holiday Villa Johor Bahru City Centre, 260 Jalan Dato Sulaiman, Taman Abad, 80250 Johor Bahru, Johor",
-    "latitude": 1.4870,
+    "latitude": 1.487,
     "longitude": 103.7617,
     "rating": 4.5,
     "reviewCount": 227,
@@ -235,7 +259,13 @@
         "priceRm": 268,
         "description": "Full-body treatment enhanced with warm steamed Thai herbs."
       }
-    ]
+    ],
+    "parkingInfo": "Holiday Villa / Menara Landmark parking",
+    "nearbyPairings": [
+      "KSL City Mall",
+      "Taman Abad Lok Lok"
+    ],
+    "payPerVisit": true
   },
   {
     "id": "jb-06",
@@ -243,7 +273,7 @@
     "area": "Southkey & Pelangi",
     "neighborhood": "The Mall, Mid Valley Southkey",
     "address": "Third Mezzanine Floor, The Mall, Mid Valley Southkey, No. 1 Persiaran Southkey 1, 80150 Johor Bahru, Johor",
-    "latitude": 1.5010,
+    "latitude": 1.501,
     "longitude": 103.7777,
     "rating": 4.6,
     "reviewCount": 185,
@@ -283,7 +313,13 @@
         "priceRm": 248,
         "description": "Warm herbal poultices paired with slow soothing bodywork."
       }
-    ]
+    ],
+    "parkingInfo": "The Mall, Mid Valley Southkey basement parking",
+    "nearbyPairings": [
+      "Mid Valley Southkey",
+      "SOGO Department Store"
+    ],
+    "payPerVisit": true
   },
   {
     "id": "jb-07",
@@ -330,7 +366,14 @@
         "priceRm": 198,
         "description": "Two-hour unwinding oil massage available past midnight."
       }
-    ]
+    ],
+    "shuttleInfo": "Free 2-way transport from JB Sentral (CIQ), City Square & KSL (book ahead)",
+    "parkingInfo": "Reserved shoplot parking along Jalan Abiad",
+    "nearbyPairings": [
+      "Taman Pelangi Supper",
+      "Plaza Pelangi"
+    ],
+    "payPerVisit": true
   },
   {
     "id": "jb-08",
@@ -356,7 +399,7 @@
     ],
     "description": "Long-standing Balinese-style landscaped bungalow oasis minutes from KSL and Pelangi, open until 3 AM for traditional body rubs, ear candling, and scrubs.",
     "phone": "+60 7-333 3111",
-    "whatsapp": "",
+    "whatsapp": "601133111080",
     "accentHex": "#B54D5C",
     "services": [
       {
@@ -377,7 +420,13 @@
         "priceRm": 250,
         "description": "Botanical body polish followed by soothing aromatic oil massage."
       }
-    ]
+    ],
+    "parkingInfo": "Private compound & roadside parking near KSL",
+    "nearbyPairings": [
+      "KSL City Mall",
+      "Century Street Food"
+    ],
+    "payPerVisit": true
   },
   {
     "id": "jb-09",
@@ -425,7 +474,13 @@
         "priceRm": 248,
         "description": "Heated herbal compress ritual paired with restorative full-body work."
       }
-    ]
+    ],
+    "parkingInfo": "AEON Mall Bukit Indah basement & open-air parking",
+    "nearbyPairings": [
+      "AEON Bukit Indah",
+      "Bukit Indah Kopitiams"
+    ],
+    "payPerVisit": true
   },
   {
     "id": "jb-10",
@@ -473,7 +528,13 @@
         "priceRm": 218,
         "description": "Two-hour combo pairing foot reflexology and full-body massage."
       }
-    ]
+    ],
+    "parkingInfo": "Shoplot parking near Sutera Mall",
+    "nearbyPairings": [
+      "Sutera Mall",
+      "Sutera Utama Supper"
+    ],
+    "payPerVisit": true
   },
   {
     "id": "jb-11",
@@ -520,7 +581,13 @@
         "priceRm": 248,
         "description": "Balanced 120-minute top-to-toe unwind."
       }
-    ]
+    ],
+    "parkingInfo": "Eco Botanic commercial lot parking (via Tuas 2nd Link)",
+    "nearbyPairings": [
+      "Eco Botanic Cafes",
+      "LEGOLAND / Medini"
+    ],
+    "payPerVisit": true
   },
   {
     "id": "jb-12",
@@ -568,6 +635,12 @@
         "priceRm": 258,
         "description": "Rejuvenating body treatment combined with hydrating express facial."
       }
-    ]
+    ],
+    "parkingInfo": "Taman Molek shoplot parking",
+    "nearbyPairings": [
+      "Taman Molek Bakeries",
+      "Molek Cafes"
+    ],
+    "payPerVisit": true
   }
 ]

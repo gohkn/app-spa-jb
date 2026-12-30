@@ -1370,6 +1370,81 @@ void main() {
       },
     );
   });
+
+  group('BMAD Round 5: Venue Data & Trust Enrichment', () {
+    test('curated dataset includes enriched parking, pairings & WhatsApp', () {
+      expect(loadedAssetSpas.length, 12);
+      expect(loadedAssetSpas.every((s) => s.parkingInfo != null), isTrue);
+      expect(loadedAssetSpas.every((s) => s.nearbyPairings.isNotEmpty), isTrue);
+      expect(loadedAssetSpas.every((s) => s.payPerVisit), isTrue);
+      expect(loadedAssetSpas.where((s) => s.hasWhatsApp).length >= 4, isTrue);
+      final bangkokSpa = loadedAssetSpas.firstWhere((s) => s.id == 'jb-07');
+      expect(bangkokSpa.shuttleInfo, isNotNull);
+    });
+
+    testWidgets(
+      'SpaCard shows Free Shuttle and SpaDetailScreen shows Getting There & Trust at 340px @ 1.25x',
+      (tester) async {
+        tester.view.physicalSize = const Size(340, 820);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.reset);
+
+        SharedPreferences.setMockInitialValues({});
+        final prefs = await SharedPreferences.getInstance();
+        final controller = SpaDirectoryController(
+          repository: _StaticSpaRepository(loadedAssetSpas),
+          preferences: prefs,
+        );
+        await controller.loadSpas();
+        final bangkokSpa = loadedAssetSpas.firstWhere((s) => s.id == 'jb-07');
+
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.build(),
+            home: MediaQuery(
+              data: const MediaQueryData(textScaler: TextScaler.linear(1.25)),
+              child: Scaffold(
+                body: SingleChildScrollView(
+                  child: SpaCard(
+                    spa: bangkokSpa,
+                    isFavorite: false,
+                    onTap: () {},
+                    onToggleFavorite: () {},
+                    onLocateOnMap: () {},
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        expect(find.text('Free Shuttle'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.build(),
+            home: MediaQuery(
+              data: const MediaQueryData(textScaler: TextScaler.linear(1.25)),
+              child: SpaDetailScreen(spa: bangkokSpa, controller: controller),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final trustCard = find.byKey(const ValueKey('detail-trust-card'));
+        await tester.scrollUntilVisible(
+          trustCard,
+          200,
+          scrollable: find.byType(Scrollable).last,
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('Getting There & Trust'), findsOneWidget);
+        expect(find.text('Pay-per-visit'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+    );
+  });
 }
 
 class _FakeCrossingRepository implements CrossingRepository {

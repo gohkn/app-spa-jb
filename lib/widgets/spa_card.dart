@@ -188,6 +188,36 @@ class SpaCard extends StatelessWidget {
                           ],
                         ),
                       ),
+                      if (spa.shuttleInfo != null)
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 9,
+                            vertical: 5,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppColors.openGreenSoft,
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                          child: const Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.airport_shuttle_outlined,
+                                size: 12.5,
+                                color: AppColors.openGreen,
+                              ),
+                              SizedBox(width: 4),
+                              Text(
+                                'Free Shuttle',
+                                style: TextStyle(
+                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.openGreen,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
                       ...spa.highlights.take(2).map((tag) {
                         final isWarmTag =
                             tag.contains('Couples') ||

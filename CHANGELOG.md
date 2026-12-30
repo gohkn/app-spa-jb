@@ -2,6 +2,14 @@
 
 All notable changes to **JB SPALAH** (`app-spa-jb`) will be documented in this file.
 
+## [0.5.0] - 2026-12-30
+
+### Added & Improved
+- **BMAD Round 5 (`epic-round5-venue-trust-enrichment`)**:
+  - **Enriched `Spa` Schema & Data**: Added `shuttleInfo`, `parkingInfo`, `nearbyPairings`, and `payPerVisit` to `Spa` and populated all 12 venues in `assets/data/jb_spas.json`, plus verified `whatsapp` booking numbers for Family Thai Spa (`+6018-989 3569`) and SPA Manja (`+6011-3311 1080`) and complimentary 2-way shuttle info for Bangkok Spa Taman Pelangi.
+  - **Getting There & Trust UI**: Added a **Getting There & Trust** card on `SpaDetailScreen` (Pay-per-visit badge, shuttle/parking details, nearby JB day-trip pairings) and a **Free Shuttle** pill on `SpaCard`.
+  - **Tests**: 2 new unit/widget tests verifying enriched data and 340px @ 1.25x rendering (31 tests total).
+
 ## [0.4.0] - 2026-12-30
 
 ### Added & Improved

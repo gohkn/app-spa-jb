@@ -67,6 +67,10 @@ class Spa {
     this.websiteUrl,
     this.liveOpenNow,
     this.isFromGooglePlaces = false,
+    this.shuttleInfo,
+    this.parkingInfo,
+    this.nearbyPairings = const [],
+    this.payPerVisit = true,
   });
 
   final String id;
@@ -100,6 +104,10 @@ class Spa {
   final String? websiteUrl;
   final bool? liveOpenNow;
   final bool isFromGooglePlaces;
+  final String? shuttleInfo;
+  final String? parkingInfo;
+  final List<String> nearbyPairings;
+  final bool payPerVisit;
 
   bool get hasPhone => phone.replaceAll(RegExp(r'[^0-9+]'), '').isNotEmpty;
   bool get hasWhatsApp => whatsapp.replaceAll(RegExp(r'[^0-9]'), '').isNotEmpty;
@@ -325,6 +333,18 @@ class Spa {
       photoAttribution: json['photoAttribution'] as String?,
       googleMapsUri: sanitizeHttpsUrl(json['googleMapsUri'] as String?),
       websiteUrl: sanitizeHttpsUrl(json['websiteUrl'] as String?),
+      shuttleInfo: (json['shuttleInfo'] as String?)?.trim().isEmpty == true
+          ? null
+          : (json['shuttleInfo'] as String?)?.trim(),
+      parkingInfo: (json['parkingInfo'] as String?)?.trim().isEmpty == true
+          ? null
+          : (json['parkingInfo'] as String?)?.trim(),
+      nearbyPairings: (json['nearbyPairings'] as List<dynamic>? ?? [])
+          .whereType<String>()
+          .map((e) => e.trim())
+          .where((e) => e.isNotEmpty)
+          .toList(growable: false),
+      payPerVisit: json['payPerVisit'] as bool? ?? true,
     );
   }
 }
