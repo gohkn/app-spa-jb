@@ -79,6 +79,7 @@ Future<void> showAppInfoAndPrivacySheet(BuildContext context) async {
                       '• Border snapshots: Singapore LTA traffic-images (data.gov.sg, Singapore Open Data Licence).\n'
                       '• Map tiles: OpenStreetMap contributors.\n'
                       '• FX rates: Indicative mid-market SGD ⇄ MYR rates from Frankfurter / Open ExchangeRate-API; merchant rates may vary.\n'
+                      '• Ads: Banner ads may be served via Google AdMob (which can use device/advertising IDs and diagnostics); preview/test mode is shown until live AdMob IDs are configured.\n'
                       '• Listings & treatments: Confirm final pricing and slots directly with each spa.',
                 ),
                 const SizedBox(height: 16),

@@ -9,6 +9,7 @@ import 'repositories/google_places_spa_repository.dart';
 import 'repositories/spa_repository.dart';
 import 'state/exchange_rate_controller.dart';
 import 'state/spa_directory_controller.dart';
+import 'widgets/spa_ad_banner.dart';
 
 const String _googlePlacesApiKey = String.fromEnvironment(
   'GOOGLE_PLACES_API_KEY',
@@ -16,6 +17,7 @@ const String _googlePlacesApiKey = String.fromEnvironment(
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  unawaited(SpaAdMobService.initialize());
 
   final preferences = await SharedPreferences.getInstance();
   final SpaRepository repository = _googlePlacesApiKey.isNotEmpty

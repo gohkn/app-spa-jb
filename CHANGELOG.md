@@ -2,6 +2,14 @@
 
 All notable changes to **JB SPALAH** (`app-spa-jb`) will be documented in this file.
 
+## [0.7.0] - 2026-12-30
+
+### Added & Improved
+- **BMAD Round 7 (`epic-round7-admob-banner-preview`)**:
+  - **Google AdMob Banner & Dummy Preview**: Added `google_mobile_ads` with Google's official sample App ID in `AndroidManifest.xml`, safe `SpaAdMobService.initialize()` in `main.dart`, and `SpaAdBanner` (`lib/widgets/spa_ad_banner.dart`) pinned at the bottom of `ExploreScreen` (renders live Google Test Ad on mobile when loaded and a realistic `Ad Preview • 320×50 Banner Slot` card otherwise).
+  - **Privacy Disclosures**: Updated `AppInfoSheet` and `docs/privacy-policy.html` to disclose Google AdMob / Advertising ID usage.
+  - **Tests**: Added Round 7 `SpaAdBanner` dummy preview test at 340px @ 1.25x scale (34 tests total).
+
 ## [0.6.0] - 2026-12-30
 
 ### Added & Improved

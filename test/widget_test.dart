@@ -24,6 +24,7 @@ import 'package:jb_spa_finder/state/exchange_rate_controller.dart';
 import 'package:jb_spa_finder/state/spa_directory_controller.dart';
 import 'package:jb_spa_finder/theme/app_theme.dart';
 import 'package:jb_spa_finder/utils/external_links.dart';
+import 'package:jb_spa_finder/widgets/spa_ad_banner.dart';
 import 'package:jb_spa_finder/widgets/spa_card.dart';
 import 'package:jb_spa_finder/utils/shortlist.dart';
 
@@ -1074,10 +1075,19 @@ void main() {
         expect(controller.currentTabIndex, 0);
         expect(controller.crossingFilter, SpaCrossingFilter.tuas);
         expect(find.text('Tuas Side'), findsOneWidget);
+        await tester.scrollUntilVisible(
+          find.text('Via Tuas'),
+          150,
+          scrollable: find.byType(Scrollable).first,
+        );
         expect(find.text('Via Tuas'), findsWidgets);
 
         // Intersect with Open Late chip
-        await tester.ensureVisible(find.text('Open Late'));
+        await tester.scrollUntilVisible(
+          find.text('Open Late'),
+          -150,
+          scrollable: find.byType(Scrollable).first,
+        );
         await tester.pumpAndSettle();
         await tester.tap(find.text('Open Late'));
         await tester.pumpAndSettle();
@@ -1567,6 +1577,38 @@ void main() {
         expect(find.text('Show Receptionist (EN / 中文 / BM)'), findsOneWidget);
         expect(find.text('中文'), findsOneWidget);
         expect(find.text('Bahasa Melayu'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+    );
+  });
+
+  group('BMAD Round 7: AdMob Banner & Dummy Preview', () {
+    testWidgets(
+      'SpaAdBanner renders dummy preview cleanly at 340px @ 1.25x scale',
+      (tester) async {
+        tester.view.physicalSize = const Size(340, 820);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.reset);
+
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.build(),
+            home: const MediaQuery(
+              data: MediaQueryData(textScaler: TextScaler.linear(1.25)),
+              child: Scaffold(
+                body: Center(child: Text('Explore')),
+                bottomNavigationBar: SpaAdBanner(forceDummyPreview: true),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(
+          find.byKey(const ValueKey('spa-dummy-ad-banner')),
+          findsOneWidget,
+        );
+        expect(find.text('Ad Preview • 320×50 Banner Slot'), findsOneWidget);
         expect(tester.takeException(), isNull);
       },
     );

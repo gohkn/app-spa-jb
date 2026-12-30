@@ -1,0 +1,29 @@
+# Stories for BMAD Round 7
+
+[[entry]]
+id = 1
+type = "story"
+title = "Add google_mobile_ads, sample AdMob App ID, and SpaAdBanner widget"
+description = "Add google_mobile_ads to pubspec.yaml, sample APPLICATION_ID to AndroidManifest.xml, safe MobileAds init in main.dart, and SpaAdBanner with live test-ad + dummy preview fallback."
+verify = "Run flutter pub get and flutter analyze cleanly."
+covers = ["E07-REQ-01"]
+okrs = ["OKR-1"]
+invariants = ["INV-1"]
+context = ["docs/DESIGN.md", "AGENTS.md"]
+after = []
+hitl = false
+risk = "low"
+
+[[entry]]
+id = 2
+type = "story"
+title = "Place SpaAdBanner in ExploreScreen, update Privacy disclosures, and add tests"
+description = "Add SpaAdBanner to ExploreScreen bottomNavigationBar, update AppInfoSheet and docs/privacy-policy.html, and add Round 7 tests at 340px @ 1.25x."
+verify = "Run flutter analyze and flutter test including Round 7 tests."
+covers = ["E07-REQ-02"]
+okrs = ["OKR-1"]
+invariants = ["INV-1", "INV-2"]
+context = ["docs/DESIGN.md", "AGENTS.md"]
+after = [1]
+hitl = false
+risk = "low"
