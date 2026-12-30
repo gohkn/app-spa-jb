@@ -200,6 +200,39 @@ class Spa {
     return closeMinutes >= 23 * 60;
   }
 
+  bool _hasHighlightMatching(List<String> keywords) {
+    final blob = [
+      ...highlights,
+      neighborhood,
+      description,
+    ].join(' ').toLowerCase();
+    for (final k in keywords) {
+      if (blob.contains(k)) return true;
+    }
+    return false;
+  }
+
+  bool get isWalkableFromCiq =>
+      _hasHighlightMatching(['walkable from ciq', 'city square', 'ciq']);
+
+  bool get hasMallOrEasyParking => _hasHighlightMatching([
+    'mall',
+    'aeon',
+    'southkey',
+    'sutera',
+    'easy parking',
+    'hotel',
+  ]);
+
+  bool get hasCouplesSuite =>
+      _hasHighlightMatching(['couples', 'couple', 'private room']);
+
+  String get accessSummary {
+    if (isWalkableFromCiq) return 'Walkable from CIQ';
+    if (hasMallOrEasyParking) return 'Mall / Easy parking';
+    return 'Grab / Street parking';
+  }
+
   /// Checks whether the spa is open at [now] (defaults to local time).
   /// Prefers [liveOpenNow] when provided by Google Places, otherwise falls back
   /// to local schedule comparison including overnight hours (e.g., 11:00–02:00).

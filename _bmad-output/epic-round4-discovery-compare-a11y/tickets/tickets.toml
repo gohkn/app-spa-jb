@@ -1,0 +1,43 @@
+# Stories for BMAD Round 4 — Access Filters, Shortlist Compare, Trip Cost & Accessibility
+
+[[entry]]
+id = 1
+type = "story"
+title = "Add Access & Vibe filter (Walkable CIQ, Mall / Parking, Couples Suite)"
+description = "Add SpaAccessFilter to SpaDirectoryController and an ActionChip + bottom sheet in ExploreScreen."
+verify = "Filter Explore by Walkable CIQ and Couples Suite, verify matching spas, then Reset filters."
+covers = ["E04-REQ-01"]
+okrs = ["OKR-1"]
+invariants = ["INV-1"]
+context = ["docs/DESIGN.md", "AGENTS.md"]
+after = []
+hitl = false
+risk = "low"
+
+[[entry]]
+id = 2
+type = "story"
+title = "Add Shortlist Compare view, persistent sort, and All-In Trip Cost toggle"
+description = "Add side-by-side Compare mode on FavoritesScreen, persist ShortlistSort via SharedPreferences, and add + Grab / Bus (RM 0/15/30) to SpaDetailScreen & ExternalLinks."
+verify = "Save 2+ spas, toggle Compare view, change sort and reload controller, and pick + RM 15 Grab in SpaDetailScreen."
+covers = ["E04-REQ-02", "E04-REQ-03"]
+okrs = ["OKR-1"]
+invariants = ["INV-1", "INV-2"]
+context = ["docs/DESIGN.md", "AGENTS.md"]
+after = [1]
+hitl = false
+risk = "low"
+
+[[entry]]
+id = 3
+type = "story"
+title = "Enforce 44dp compact icon buttons, Crossing/Info semantics, and contrast polish"
+description = "Ensure 44x44dp touch targets on SpaDetailScreen and MapScreen compact icon buttons, add semantic labels on CrossingScreen & AppInfoSheet, improve emeraldSoft text contrast, and add Round 4 tests."
+verify = "Run flutter analyze and flutter test including Round 4 tests."
+covers = ["E04-REQ-04"]
+okrs = ["OKR-2"]
+invariants = ["INV-1"]
+context = ["docs/DESIGN.md", "AGENTS.md"]
+after = [2]
+hitl = false
+risk = "low"

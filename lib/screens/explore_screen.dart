@@ -239,6 +239,60 @@ class _ExploreScreenState extends State<ExploreScreen> {
     );
   }
 
+  Future<void> _showAccessSheet() async {
+    await showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      backgroundColor: AppColors.surfaceCard,
+      builder: (sheetContext) {
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Filter by access & room type',
+                  style: Theme.of(sheetContext).textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.ink,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                ...SpaAccessFilter.values.map((option) {
+                  final selected = widget.controller.accessFilter == option;
+                  return ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: Icon(
+                      selected
+                          ? Icons.radio_button_checked_rounded
+                          : Icons.radio_button_off_rounded,
+                      color: selected ? AppColors.emerald : AppColors.muted,
+                    ),
+                    title: Text(
+                      option.label,
+                      style: TextStyle(
+                        fontWeight: selected
+                            ? FontWeight.w700
+                            : FontWeight.w500,
+                        color: AppColors.ink,
+                      ),
+                    ),
+                    onTap: () {
+                      widget.controller.setAccessFilter(option);
+                      Navigator.of(sheetContext).pop();
+                    },
+                  );
+                }),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
   Future<void> _showBudgetSheet() async {
     final options = <int?>[null, ...SpaDirectoryController.budgetCapOptions];
     await showModalBottomSheet<void>(
@@ -885,6 +939,26 @@ class _ExploreScreenState extends State<ExploreScreen> {
                             ? AppColors.surfaceCard
                             : AppColors.terracottaSoft,
                         onPressed: _showBudgetSheet,
+                      ),
+                      ActionChip(
+                        avatar: const Icon(
+                          Icons.directions_walk_rounded,
+                          size: 16,
+                          color: AppColors.emerald,
+                        ),
+                        label: Text(
+                          controller.accessFilter.label,
+                          style: const TextStyle(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.ink,
+                          ),
+                        ),
+                        backgroundColor:
+                            controller.accessFilter == SpaAccessFilter.all
+                            ? AppColors.surfaceCard
+                            : AppColors.emeraldSoft,
+                        onPressed: _showAccessSheet,
                       ),
                       ActionChip(
                         avatar: const Icon(

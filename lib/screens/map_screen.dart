@@ -554,13 +554,19 @@ class _MapSpaPreviewCard extends StatelessWidget {
                     ),
                   ),
                   IconButton(
+                    tooltip: isFavorite
+                        ? 'Remove from saved spas'
+                        : 'Save spa to favorites',
+                    constraints: const BoxConstraints(
+                      minWidth: 44,
+                      minHeight: 44,
+                    ),
                     icon: Icon(
                       isFavorite
                           ? Icons.favorite_rounded
                           : Icons.favorite_border_rounded,
                       color: isFavorite ? AppColors.heartRose : AppColors.muted,
                     ),
-                    visualDensity: VisualDensity.compact,
                     onPressed: onToggleFavorite,
                   ),
                 ],

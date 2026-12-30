@@ -16,10 +16,12 @@ import 'package:jb_spa_finder/repositories/crossing_repository.dart';
 import 'package:jb_spa_finder/repositories/exchange_rate_repository.dart';
 import 'package:jb_spa_finder/repositories/google_places_spa_repository.dart';
 import 'package:jb_spa_finder/repositories/spa_repository.dart';
+import 'package:jb_spa_finder/screens/favorites_screen.dart';
 import 'package:jb_spa_finder/screens/spa_detail_screen.dart';
 import 'package:jb_spa_finder/state/crossing_status_controller.dart';
 import 'package:jb_spa_finder/state/exchange_rate_controller.dart';
 import 'package:jb_spa_finder/state/spa_directory_controller.dart';
+import 'package:jb_spa_finder/theme/app_theme.dart';
 import 'package:jb_spa_finder/utils/external_links.dart';
 import 'package:jb_spa_finder/widgets/spa_card.dart';
 import 'package:jb_spa_finder/utils/shortlist.dart';
@@ -340,13 +342,21 @@ void main() {
       expect(find.text('About this sanctuary'), findsOneWidget);
 
       await tester.scrollUntilVisible(
-        find.text('Private Mineral Onsen Soak'),
+        find.text('Treatment Menu'),
         200,
         scrollable: find.byType(Scrollable).last,
       );
       await tester.pumpAndSettle();
 
       expect(find.text('Treatment Menu'), findsOneWidget);
+
+      await tester.scrollUntilVisible(
+        find.text('Private Mineral Onsen Soak'),
+        200,
+        scrollable: find.byType(Scrollable).last,
+      );
+      await tester.pumpAndSettle();
+
       final serviceItem = find.text('Private Mineral Onsen Soak');
       expect(serviceItem, findsOneWidget);
 
@@ -1223,6 +1233,142 @@ void main() {
       expect(text, contains('1. ${pick.first.name}'));
       expect(text.split('\n').length, pick.length + 1);
     });
+  });
+
+  group('BMAD Round 4: Access, Compare, Trip Cost & Accessibility', () {
+    test(
+      'SpaDirectoryController filters by SpaAccessFilter and persists sort',
+      () async {
+        SharedPreferences.setMockInitialValues({});
+        final prefs = await SharedPreferences.getInstance();
+        final controller = SpaDirectoryController(
+          repository: _StaticSpaRepository(loadedAssetSpas),
+          preferences: prefs,
+        );
+        await controller.loadSpas();
+
+        controller.setAccessFilter(SpaAccessFilter.walkableCiq);
+        expect(controller.hasActiveFilters, isTrue);
+        expect(
+          controller.filteredSpas.every((s) => s.isWalkableFromCiq),
+          isTrue,
+        );
+
+        controller.setAccessFilter(SpaAccessFilter.couplesSuite);
+        expect(controller.filteredSpas.every((s) => s.hasCouplesSuite), isTrue);
+
+        controller.resetFilters();
+        expect(controller.accessFilter, SpaAccessFilter.all);
+        expect(controller.hasActiveFilters, isFalse);
+
+        await controller.setShortlistSort(ShortlistSort.cheapest);
+        final reloaded = SpaDirectoryController(
+          repository: _StaticSpaRepository(loadedAssetSpas),
+          preferences: prefs,
+        );
+        expect(reloaded.shortlistSort, ShortlistSort.cheapest);
+      },
+    );
+
+    testWidgets(
+      'FavoritesScreen toggles Compare view cleanly at 340px @ 1.25x scale',
+      (tester) async {
+        tester.view.physicalSize = const Size(340, 820);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.reset);
+
+        SharedPreferences.setMockInitialValues({});
+        final prefs = await SharedPreferences.getInstance();
+        final controller = SpaDirectoryController(
+          repository: _StaticSpaRepository(loadedAssetSpas),
+          preferences: prefs,
+        );
+        await controller.loadSpas();
+        await controller.toggleFavorite(loadedAssetSpas[0].id);
+        await controller.toggleFavorite(loadedAssetSpas[1].id);
+
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.build(),
+            home: MediaQuery(
+              data: const MediaQueryData(textScaler: TextScaler.linear(1.25)),
+              child: FavoritesScreen(controller: controller),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final compareChip = find.byKey(
+          const ValueKey('shortlist-compare-chip'),
+        );
+        expect(compareChip, findsOneWidget);
+        await tester.ensureVisible(compareChip);
+        await tester.tap(compareChip);
+        await tester.pumpAndSettle();
+
+        expect(
+          find.byKey(const ValueKey('shortlist-compare-card')),
+          findsOneWidget,
+        );
+        expect(tester.takeException(), isNull);
+      },
+    );
+
+    testWidgets(
+      'SpaDetailScreen adds +RM 15 Grab/Bus ride and keeps 44dp copy button',
+      (tester) async {
+        tester.view.physicalSize = const Size(340, 820);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.reset);
+
+        SharedPreferences.setMockInitialValues({});
+        final prefs = await SharedPreferences.getInstance();
+        final controller = SpaDirectoryController(
+          repository: _StaticSpaRepository(loadedAssetSpas),
+          preferences: prefs,
+        );
+        await controller.loadSpas();
+        final spa = loadedAssetSpas.first;
+
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.build(),
+            home: MediaQuery(
+              data: const MediaQueryData(textScaler: TextScaler.linear(1.25)),
+              child: SpaDetailScreen(spa: spa, controller: controller),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final firstServicePrice = spa.services.first.priceRm;
+        await tester.scrollUntilVisible(
+          find.text(spa.services.first.name),
+          200,
+          scrollable: find.byType(Scrollable).last,
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(spa.services.first.name));
+        await tester.pumpAndSettle();
+
+        final rideChip = find.byKey(const ValueKey('trip-ride-15'));
+        await tester.scrollUntilVisible(
+          rideChip,
+          -200,
+          scrollable: find.byType(Scrollable).last,
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(rideChip);
+        await tester.pumpAndSettle();
+
+        expect(find.text('Est. RM ${firstServicePrice + 15}'), findsOneWidget);
+
+        final copyButton = find.byTooltip('Copy booking inquiry');
+        final copySize = tester.getSize(copyButton);
+        expect(copySize.width >= 44 && copySize.height >= 44, isTrue);
+        expect(tester.takeException(), isNull);
+      },
+    );
   });
 }
 

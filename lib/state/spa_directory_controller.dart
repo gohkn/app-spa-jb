@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/spa.dart';
 import '../repositories/spa_repository.dart';
+import '../utils/shortlist.dart';
 
 enum SpaSortOption {
   topRated('Top Rated'),
@@ -25,6 +26,16 @@ enum SpaCrossingFilter {
   final String label;
 }
 
+enum SpaAccessFilter {
+  all('All Access'),
+  walkableCiq('Walkable CIQ'),
+  mallParking('Mall / Parking'),
+  couplesSuite('Couples Suite');
+
+  const SpaAccessFilter(this.label);
+  final String label;
+}
+
 class SpaDirectoryController extends ChangeNotifier {
   SpaDirectoryController({
     required this._repository,
@@ -33,10 +44,20 @@ class SpaDirectoryController extends ChangeNotifier {
   }) : _clock = clock ?? DateTime.now {
     final saved = _preferences.getStringList(_favoritesStorageKey) ?? const [];
     _favoriteIds.addAll(saved);
+    final savedSort = _preferences.getString(_shortlistSortStorageKey);
+    if (savedSort != null) {
+      for (final option in ShortlistSort.values) {
+        if (option.name == savedSort) {
+          _shortlistSort = option;
+          break;
+        }
+      }
+    }
     _loadCustomPhotos();
   }
 
   static const String _favoritesStorageKey = 'jb_spa_favorite_ids';
+  static const String _shortlistSortStorageKey = 'jb_spa_shortlist_sort_v1';
   static const String _customPhotoBytesStorageKey =
       'jb_spa_custom_photo_bytes_v1';
   static const String _customPhotoUrlsStorageKey =
@@ -78,7 +99,9 @@ class SpaDirectoryController extends ChangeNotifier {
   bool _openLateOnly = false;
   int? _maxBudgetRm;
   SpaCrossingFilter _crossingFilter = SpaCrossingFilter.all;
+  SpaAccessFilter _accessFilter = SpaAccessFilter.all;
   SpaSortOption _sortOption = SpaSortOption.topRated;
+  ShortlistSort _shortlistSort = ShortlistSort.saved;
 
   int _currentTabIndex = 0;
   String? _selectedMapSpaId;
@@ -225,7 +248,9 @@ class SpaDirectoryController extends ChangeNotifier {
   bool get openLateOnly => _openLateOnly;
   int? get maxBudgetRm => _maxBudgetRm;
   SpaCrossingFilter get crossingFilter => _crossingFilter;
+  SpaAccessFilter get accessFilter => _accessFilter;
   SpaSortOption get sortOption => _sortOption;
+  ShortlistSort get shortlistSort => _shortlistSort;
 
   int get currentTabIndex => _currentTabIndex;
   String? get selectedMapSpaId => _selectedMapSpaId;
@@ -241,7 +266,8 @@ class SpaDirectoryController extends ChangeNotifier {
       _openNowOnly ||
       _openLateOnly ||
       _maxBudgetRm != null ||
-      _crossingFilter != SpaCrossingFilter.all;
+      _crossingFilter != SpaCrossingFilter.all ||
+      _accessFilter != SpaAccessFilter.all;
 
   List<String> get availableAreas {
     final present = _allSpas.map((s) => s.area).toSet();
@@ -286,6 +312,16 @@ class SpaDirectoryController extends ChangeNotifier {
       }
       if (_openLateOnly && !spa.isOpenLate) {
         return false;
+      }
+      switch (_accessFilter) {
+        case SpaAccessFilter.all:
+          break;
+        case SpaAccessFilter.walkableCiq:
+          if (!spa.isWalkableFromCiq) return false;
+        case SpaAccessFilter.mallParking:
+          if (!spa.hasMallOrEasyParking) return false;
+        case SpaAccessFilter.couplesSuite:
+          if (!spa.hasCouplesSuite) return false;
       }
       if (!spa.matchesSearch(_searchQuery)) {
         return false;
@@ -409,6 +445,19 @@ class SpaDirectoryController extends ChangeNotifier {
     notifyListeners();
   }
 
+  void setAccessFilter(SpaAccessFilter filter) {
+    if (_accessFilter == filter) return;
+    _accessFilter = filter;
+    notifyListeners();
+  }
+
+  Future<void> setShortlistSort(ShortlistSort sort) async {
+    if (_shortlistSort == sort) return;
+    _shortlistSort = sort;
+    notifyListeners();
+    await _preferences.setString(_shortlistSortStorageKey, sort.name);
+  }
+
   void setSortOption(SpaSortOption option) {
     if (_sortOption == option) return;
     _sortOption = option;
@@ -423,6 +472,7 @@ class SpaDirectoryController extends ChangeNotifier {
     _openLateOnly = false;
     _maxBudgetRm = null;
     _crossingFilter = SpaCrossingFilter.all;
+    _accessFilter = SpaAccessFilter.all;
     notifyListeners();
   }
 

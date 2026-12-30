@@ -84,13 +84,20 @@ Future<void> showAppInfoAndPrivacySheet(BuildContext context) async {
                 const SizedBox(height: 16),
                 SizedBox(
                   width: double.infinity,
-                  child: OutlinedButton.icon(
-                    onPressed: () => ExternalLinks.openUrl(
-                      sheetContext,
-                      'https://github.com/gohkn/app-spa-jb/blob/main/docs/privacy-policy.html',
+                  child: Semantics(
+                    button: true,
+                    label: 'Read full privacy policy online',
+                    child: OutlinedButton.icon(
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size(0, 44),
+                      ),
+                      onPressed: () => ExternalLinks.openUrl(
+                        sheetContext,
+                        'https://github.com/gohkn/app-spa-jb/blob/main/docs/privacy-policy.html',
+                      ),
+                      icon: const Icon(Icons.privacy_tip_outlined, size: 18),
+                      label: const Text('Read Full Privacy Policy Online'),
                     ),
-                    icon: const Icon(Icons.privacy_tip_outlined, size: 18),
-                    label: const Text('Read Full Privacy Policy Online'),
                   ),
                 ),
               ],

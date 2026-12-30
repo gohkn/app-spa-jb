@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../models/exchange_rate.dart';
 import '../models/spa.dart';
 import '../state/exchange_rate_controller.dart';
 import '../state/spa_directory_controller.dart';
@@ -24,7 +25,7 @@ class FavoritesScreen extends StatefulWidget {
 }
 
 class _FavoritesScreenState extends State<FavoritesScreen> {
-  ShortlistSort _sort = ShortlistSort.saved;
+  bool _compareMode = false;
 
   SpaDirectoryController get controller => widget.controller;
   ExchangeRateController? get exchangeController => widget.exchangeController;
@@ -76,10 +77,14 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
     return ListenableBuilder(
       listenable: listenable,
       builder: (context, _) {
-        final favorites = sortShortlist(controller.favoriteSpas, _sort);
+        final favorites = sortShortlist(
+          controller.favoriteSpas,
+          controller.shortlistSort,
+        );
         final budget = shortlistBudget(favorites);
         final rate = exchangeController?.snapshot;
         final areasCount = favorites.map((s) => s.area).toSet().length;
+        final showCompare = _compareMode && favorites.length >= 2;
 
         return Scaffold(
           appBar: AppBar(
@@ -216,7 +221,8 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
                                     key: const ValueKey('shortlist-budget'),
                                     style: const TextStyle(
                                       fontSize: 12,
-                                      color: AppColors.muted,
+                                      fontWeight: FontWeight.w500,
+                                      color: AppColors.ink,
                                     ),
                                   ),
                                 ],
@@ -231,12 +237,33 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
                               for (final option in ShortlistSort.values)
                                 ChoiceChip(
                                   label: Text(option.label),
-                                  selected: _sort == option,
+                                  selected: controller.shortlistSort == option,
                                   onSelected: (_) =>
-                                      setState(() => _sort = option),
+                                      controller.setShortlistSort(option),
+                                ),
+                              if (favorites.length >= 2)
+                                FilterChip(
+                                  key: const ValueKey('shortlist-compare-chip'),
+                                  avatar: const Icon(
+                                    Icons.compare_arrows_rounded,
+                                    size: 16,
+                                    color: AppColors.emerald,
+                                  ),
+                                  label: const Text('Compare'),
+                                  selected: _compareMode,
+                                  onSelected: (value) =>
+                                      setState(() => _compareMode = value),
                                 ),
                             ],
                           ),
+                          if (showCompare) ...[
+                            const SizedBox(height: 12),
+                            _ShortlistCompareCard(
+                              spas: favorites.take(3).toList(growable: false),
+                              rate: rate,
+                              onOpenDetail: (spa) => _openDetail(context, spa),
+                            ),
+                          ],
                         ],
                       );
                     }
@@ -262,6 +289,160 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
                 ),
         );
       },
+    );
+  }
+}
+
+class _ShortlistCompareCard extends StatelessWidget {
+  const _ShortlistCompareCard({
+    required this.spas,
+    required this.rate,
+    required this.onOpenDetail,
+  });
+
+  final List<Spa> spas;
+  final ExchangeRateSnapshot? rate;
+  final void Function(Spa spa) onOpenDetail;
+
+  @override
+  Widget build(BuildContext context) {
+    final fx =
+        rate ??
+        const ExchangeRateSnapshot(
+          sgdToMyr: ExchangeRateSnapshot.defaultSgdToMyr,
+        );
+
+    return Container(
+      key: const ValueKey('shortlist-compare-card'),
+      width: double.infinity,
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppColors.surfaceCard,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(
+                Icons.compare_arrows_rounded,
+                size: 18,
+                color: AppColors.emerald,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'Side-by-side compare (top ${spas.length})',
+                  style: const TextStyle(
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.ink,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: spas
+                  .map((spa) {
+                    final sgdMin = fx.formatSgdFromMyr(
+                      spa.minPriceRm,
+                      decimals: 0,
+                    );
+                    return Container(
+                      width: 175,
+                      margin: const EdgeInsets.only(right: 10),
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: AppColors.linen,
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(color: AppColors.border),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          InkWell(
+                            onTap: () => onOpenDetail(spa),
+                            child: Text(
+                              spa.name,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w800,
+                                color: AppColors.emerald,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          _CompareRow(
+                            label: 'From',
+                            value: spa.minPriceRm > 0
+                                ? 'RM ${spa.minPriceRm} ($sgdMin)'
+                                : spa.priceTier,
+                          ),
+                          _CompareRow(
+                            label: 'Route',
+                            value: spa.shortCrossingLabel,
+                          ),
+                          _CompareRow(label: 'Hours', value: spa.hoursLabel),
+                          _CompareRow(
+                            label: 'Couples',
+                            value: spa.hasCouplesSuite ? 'Yes' : 'Standard',
+                          ),
+                          _CompareRow(
+                            label: 'Access',
+                            value: spa.accessSummary,
+                          ),
+                        ],
+                      ),
+                    );
+                  })
+                  .toList(growable: false),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _CompareRow extends StatelessWidget {
+  const _CompareRow({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 4),
+      child: RichText(
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
+        text: TextSpan(
+          style: const TextStyle(fontSize: 11.5, color: AppColors.ink),
+          children: [
+            TextSpan(
+              text: '$label: ',
+              style: const TextStyle(
+                fontWeight: FontWeight.w700,
+                color: AppColors.muted,
+              ),
+            ),
+            TextSpan(
+              text: value,
+              style: const TextStyle(fontWeight: FontWeight.w600),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

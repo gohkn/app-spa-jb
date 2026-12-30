@@ -42,6 +42,7 @@ class _SpaDetailScreenState extends State<SpaDetailScreen> {
   final ImagePicker _imagePicker = ImagePicker();
   int _pax = 1;
   String _preferredTiming = 'Flexible';
+  int _transportAddOnRm = 0;
 
   Spa get spa => widget.spa;
 
@@ -57,6 +58,8 @@ class _SpaDetailScreenState extends State<SpaDetailScreen> {
       _selectedServices.fold(0, (sum, item) => sum + item.durationMinutes);
 
   int get _estimatedPriceRm => _perGuestPriceRm * _pax;
+
+  int get _allInEstimatedPriceRm => _estimatedPriceRm + _transportAddOnRm;
 
   void _setPax(int value) {
     final next = value.clamp(1, 4);
@@ -1014,6 +1017,49 @@ class _SpaDetailScreenState extends State<SpaDetailScreen> {
                                 })
                                 .toList(growable: false),
                           ),
+                          const SizedBox(height: 8),
+                          Wrap(
+                            spacing: 6,
+                            runSpacing: 6,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: [
+                              const Text(
+                                'Ride:',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.muted,
+                                ),
+                              ),
+                              ...[0, 15, 30].map((fareRm) {
+                                final selected = _transportAddOnRm == fareRm;
+                                final label = fareRm == 0
+                                    ? 'No ride'
+                                    : '+RM $fareRm Grab/Bus';
+                                return ChoiceChip(
+                                  key: ValueKey('trip-ride-$fareRm'),
+                                  label: Text(label),
+                                  selected: selected,
+                                  showCheckmark: false,
+                                  visualDensity: VisualDensity.compact,
+                                  labelStyle: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                    color: selected
+                                        ? Colors.white
+                                        : AppColors.ink,
+                                  ),
+                                  selectedColor: AppColors.emerald,
+                                  backgroundColor: AppColors.surfaceCard,
+                                  onSelected: (_) {
+                                    setState(() {
+                                      _transportAddOnRm = fareRm;
+                                    });
+                                  },
+                                );
+                              }),
+                            ],
+                          ),
                         ],
                       ),
                     ),
@@ -1156,7 +1202,8 @@ class _SpaDetailScreenState extends State<SpaDetailScreen> {
                               ? () => showExchangeRateConverterSheet(
                                   context,
                                   widget.exchangeController!,
-                                  initialAmount: _estimatedPriceRm.toDouble(),
+                                  initialAmount: _allInEstimatedPriceRm
+                                      .toDouble(),
                                   startMyrToSgd: true,
                                 )
                               : null,
@@ -1177,7 +1224,8 @@ class _SpaDetailScreenState extends State<SpaDetailScreen> {
                                   ),
                                 ),
                                 Text(
-                                  'Est. RM $_estimatedPriceRm',
+                                  'Est. RM $_allInEstimatedPriceRm',
+                                  key: const ValueKey('detail-est-rm'),
                                   style: const TextStyle(
                                     fontSize: 17,
                                     fontWeight: FontWeight.w800,
@@ -1185,9 +1233,11 @@ class _SpaDetailScreenState extends State<SpaDetailScreen> {
                                   ),
                                 ),
                                 Text(
-                                  _pax > 1
-                                      ? '≈ S\$ ${fx.formatSgdFromMyr(_estimatedPriceRm)} (RM $_perGuestPriceRm/pax)'
-                                      : '≈ S\$ ${fx.formatSgdFromMyr(_estimatedPriceRm)} (1 SGD = RM ${fx.sgdToMyr.toStringAsFixed(2)})',
+                                  _transportAddOnRm > 0
+                                      ? '≈ S\$ ${fx.formatSgdFromMyr(_allInEstimatedPriceRm)} (incl. RM $_transportAddOnRm ride)'
+                                      : _pax > 1
+                                      ? '≈ S\$ ${fx.formatSgdFromMyr(_allInEstimatedPriceRm)} (RM $_perGuestPriceRm/pax)'
+                                      : '≈ S\$ ${fx.formatSgdFromMyr(_allInEstimatedPriceRm)} (1 SGD = RM ${fx.sgdToMyr.toStringAsFixed(2)})',
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: const TextStyle(
@@ -1205,7 +1255,11 @@ class _SpaDetailScreenState extends State<SpaDetailScreen> {
                           children: [
                             IconButton(
                               tooltip: 'Copy booking inquiry',
-                              visualDensity: VisualDensity.compact,
+                              constraints: const BoxConstraints(
+                                minWidth: 44,
+                                minHeight: 44,
+                              ),
+                              padding: EdgeInsets.zero,
                               onPressed: () async {
                                 final msg = ExternalLinks.buildInquiryMessage(
                                   spa,

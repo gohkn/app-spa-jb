@@ -2,6 +2,16 @@
 
 All notable changes to **JB SPALAH** (`app-spa-jb`) will be documented in this file.
 
+## [0.4.0] - 2026-12-30
+
+### Added & Improved
+- **BMAD Round 4 (`epic-round4-discovery-compare-a11y`)**:
+  - **Access & Vibe Filter (Explore)**: Filter spas by `Walkable CIQ`, `Mall / Parking`, or `Couples Suite` (`SpaAccessFilter`).
+  - **Side-by-Side Shortlist Compare (`Saved Spas`)**: Compare up to 3 shortlisted spas on entry price (`RM` + `S$`), crossing route, hours, couples suite, and access.
+  - **All-In Trip Cost Toggle (`SpaDetailScreen`)**: Optional `+RM 15` / `+RM 30 Grab/Bus` ride add-on reflected in the estimator bar (`RM` + `S$`).
+  - **Accessibility & Persistence**: Persisted shortlist sort order in `SharedPreferences`, 44dp minimum touch targets on compact icon buttons (`SpaDetailScreen` & `MapScreen`), `Semantics` labels on `CrossingScreen` & `AppInfoSheet`, and improved `emeraldSoft` text contrast.
+  - **Tests**: 3 new unit/widget tests including 340px @ 1.25x narrow-viewport checks (29 tests total).
+
 ## [0.3.2] - 2026-12-29
 
 ### Improved

@@ -427,37 +427,56 @@ class _CrossingScreenState extends State<CrossingScreen> {
                               Row(
                                 children: [
                                   Expanded(
-                                    child: OutlinedButton.icon(
-                                      onPressed: () => ExternalLinks.openUrl(
-                                        context,
-                                        'https://onemotoring.lta.gov.sg/content/onemotoring/home/driving/traffic_information/traffic-cameras.html',
-                                      ),
-                                      icon: const Icon(
-                                        Icons.videocam_outlined,
-                                        size: 17,
-                                      ),
-                                      label: const Text(
-                                        'OneMotoring',
-                                        overflow: TextOverflow.ellipsis,
+                                    child: Semantics(
+                                      button: true,
+                                      label: 'Open LTA OneMotoring traffic cameras',
+                                      child: OutlinedButton.icon(
+                                        style: OutlinedButton.styleFrom(
+                                          minimumSize: const Size(0, 44),
+                                        ),
+                                        onPressed: () => ExternalLinks.openUrl(
+                                          context,
+                                          'https://onemotoring.lta.gov.sg/content/onemotoring/home/driving/traffic_information/traffic-cameras.html',
+                                        ),
+                                        icon: const Icon(
+                                          Icons.videocam_outlined,
+                                          size: 17,
+                                        ),
+                                        label: const Text(
+                                          'OneMotoring',
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
                                       ),
                                     ),
                                   ),
                                   const SizedBox(width: 8),
                                   Expanded(
-                                    child: OutlinedButton.icon(
-                                      onPressed: () => ExternalLinks.openUrl(
-                                        context,
-                                        selectedSide == CheckpointSide.causeway
-                                            ? 'https://www.google.com/maps/@1.4455,103.7689,14z/data=!5m1!1e1'
-                                            : 'https://www.google.com/maps/@1.3490,103.6350,14z/data=!5m1!1e1',
-                                      ),
-                                      icon: const Icon(
-                                        Icons.traffic_outlined,
-                                        size: 17,
-                                      ),
-                                      label: const Text(
-                                        'Live Map',
-                                        overflow: TextOverflow.ellipsis,
+                                    child: Semantics(
+                                      button: true,
+                                      label:
+                                          selectedSide ==
+                                              CheckpointSide.causeway
+                                          ? 'Open Causeway live traffic map'
+                                          : 'Open Tuas live traffic map',
+                                      child: OutlinedButton.icon(
+                                        style: OutlinedButton.styleFrom(
+                                          minimumSize: const Size(0, 44),
+                                        ),
+                                        onPressed: () => ExternalLinks.openUrl(
+                                          context,
+                                          selectedSide ==
+                                                  CheckpointSide.causeway
+                                              ? 'https://www.google.com/maps/@1.4455,103.7689,14z/data=!5m1!1e1'
+                                              : 'https://www.google.com/maps/@1.3490,103.6350,14z/data=!5m1!1e1',
+                                        ),
+                                        icon: const Icon(
+                                          Icons.traffic_outlined,
+                                          size: 17,
+                                        ),
+                                        label: const Text(
+                                          'Live Map',
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
                                       ),
                                     ),
                                   ),
