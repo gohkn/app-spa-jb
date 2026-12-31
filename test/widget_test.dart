@@ -78,7 +78,7 @@ void main() {
 
   group('Spa model & LocalSpaRepository', () {
     test('loads verified Johor Bahru spas without placeholder 555 phones', () {
-      expect(loadedAssetSpas.length, 12);
+      expect(loadedAssetSpas.length, 18);
       expect(loadedAssetSpas.any((s) => s.area == 'Mount Austin'), isTrue);
       expect(loadedAssetSpas.any((s) => s.area == 'Bukit Indah'), isTrue);
       expect(loadedAssetSpas.every((s) => s.services.isNotEmpty), isTrue);
@@ -218,11 +218,11 @@ void main() {
 
       expect(find.text('JB SPALAH'), findsOneWidget);
       await tester.scrollUntilVisible(
-        find.text('12 spas found'),
+        find.text('18 spas found'),
         150,
         scrollable: find.byType(Scrollable).first,
       );
-      expect(find.text('12 spas found'), findsOneWidget);
+      expect(find.text('18 spas found'), findsOneWidget);
 
       // Scroll back up to tap Mount Austin area chip
       await tester.scrollUntilVisible(
@@ -233,7 +233,7 @@ void main() {
       await tester.tap(find.text('Mount Austin').first);
       await tester.pumpAndSettle();
 
-      expect(find.text('2 spas found'), findsOneWidget);
+      expect(find.text('3 spas found'), findsOneWidget);
       await tester.scrollUntilVisible(
         find.text('38°C Onsen Spa JB Mount Austin'),
         150,
@@ -264,11 +264,11 @@ void main() {
       await tester.pumpAndSettle();
 
       await tester.scrollUntilVisible(
-        find.text('12 spas found'),
+        find.text('18 spas found'),
         150,
         scrollable: find.byType(Scrollable).first,
       );
-      expect(find.text('12 spas found'), findsOneWidget);
+      expect(find.text('18 spas found'), findsOneWidget);
     });
 
     testWidgets('toggles and persists saved favorites across Saved tab', (
@@ -1002,7 +1002,7 @@ void main() {
         expect(controller.crossingFilter, SpaCrossingFilter.all);
         expect(controller.maxBudgetRm, isNull);
         expect(controller.openLateOnly, isFalse);
-        expect(controller.filteredSpas.length, 12);
+        expect(controller.filteredSpas.length, 18);
       },
     );
 
@@ -1390,7 +1390,7 @@ void main() {
 
   group('BMAD Round 5: Venue Data & Trust Enrichment', () {
     test('curated dataset includes enriched parking, pairings & WhatsApp', () {
-      expect(loadedAssetSpas.length, 12);
+      expect(loadedAssetSpas.length, 18);
       expect(loadedAssetSpas.every((s) => s.parkingInfo != null), isTrue);
       expect(loadedAssetSpas.every((s) => s.nearbyPairings.isNotEmpty), isTrue);
       expect(loadedAssetSpas.every((s) => s.payPerVisit), isTrue);
@@ -2048,6 +2048,126 @@ void main() {
       },
     );
   });
+
+  group(
+    'BMAD Round 12: 18 Spas, Quick Match, New-to-Me & Explored Progress',
+    () {
+      test('SpaDirectoryController filters by SpaQuickGoal and unvisitedOnly across 18 spas', () async {
+        SharedPreferences.setMockInitialValues({});
+        final prefs = await SharedPreferences.getInstance();
+        final controller = SpaDirectoryController(
+          repository: _StaticSpaRepository(loadedAssetSpas),
+          preferences: prefs,
+        );
+        await controller.loadSpas();
+
+        expect(controller.allSpas.length, 18);
+
+        controller.applyQuickGoal(SpaQuickGoal.footReflex);
+        expect(
+          controller.filteredSpas.every(
+            (s) => s.category == 'Reflexology & Lounge',
+          ),
+          isTrue,
+        );
+        expect(controller.filteredSpas, isNotEmpty);
+
+        controller.applyQuickGoal(SpaQuickGoal.couples);
+        expect(controller.filteredSpas.every((s) => s.hasCouplesSuite), isTrue);
+
+        controller.applyQuickGoal(SpaQuickGoal.couples); // toggles off
+        expect(controller.quickGoal, isNull);
+
+        await controller.toggleVisited(loadedAssetSpas.first.id);
+        controller.toggleUnvisitedOnly();
+        expect(controller.unvisitedOnly, isTrue);
+        expect(controller.filteredSpas.length, 17);
+        expect(
+          controller.filteredSpas.any((s) => s.id == loadedAssetSpas.first.id),
+          isFalse,
+        );
+      });
+
+      testWidgets(
+        'ExploreScreen Quick Match, New-to-Me chip & Explored progress at 340px @ 1.25x',
+        (tester) async {
+          tester.view.physicalSize = const Size(340, 820);
+          tester.view.devicePixelRatio = 1.0;
+          addTearDown(() {
+            tester.view.resetPhysicalSize();
+            tester.view.resetDevicePixelRatio();
+          });
+
+          SharedPreferences.setMockInitialValues({});
+          final prefs = await SharedPreferences.getInstance();
+          final controller = SpaDirectoryController(
+            repository: _StaticSpaRepository(loadedAssetSpas),
+            preferences: prefs,
+          );
+          await controller.loadSpas();
+          await controller.toggleVisited(loadedAssetSpas.first.id);
+
+          await tester.pumpWidget(
+            MediaQuery(
+              data: const MediaQueryData(textScaler: TextScaler.linear(1.25)),
+              child: JbSpaApp(
+                controller: controller,
+                crossingController: CrossingStatusController(
+                  repository: _FakeCrossingRepository(),
+                ),
+                exchangeController: ExchangeRateController(
+                  repository: const _FakeExchangeRateRepository(),
+                ),
+              ),
+            ),
+          );
+          await tester.pumpAndSettle();
+
+          final goalStrip = find.byKey(
+            const ValueKey('explore-quick-goal-strip'),
+          );
+          await tester.scrollUntilVisible(
+            goalStrip,
+            200,
+            scrollable: find.byType(Scrollable).first,
+          );
+          await tester.ensureVisible(goalStrip);
+          await tester.pumpAndSettle();
+          expect(goalStrip, findsOneWidget);
+
+          await tester.tap(find.byKey(const ValueKey('quick-goal-deepMuscle')));
+          await tester.pumpAndSettle();
+          expect(controller.quickGoal, SpaQuickGoal.deepMuscle);
+
+          final unvisitedChip = find.byKey(
+            const ValueKey('explore-unvisited-chip'),
+          );
+          await tester.scrollUntilVisible(
+            unvisitedChip,
+            200,
+            scrollable: find.byType(Scrollable).first,
+          );
+          await tester.ensureVisible(unvisitedChip);
+          await tester.pumpAndSettle();
+          await tester.tap(unvisitedChip);
+          await tester.pumpAndSettle();
+          expect(controller.unvisitedOnly, isTrue);
+
+          final progressPill = find.byKey(
+            const ValueKey('explore-progress-pill'),
+          );
+          await tester.scrollUntilVisible(
+            progressPill,
+            200,
+            scrollable: find.byType(Scrollable).first,
+          );
+          expect(progressPill, findsOneWidget);
+          expect(find.text('1/18 Explored'), findsOneWidget);
+          expect(tester.takeException(), isNull);
+        },
+      );
+    },
+  );
 }
 
 class _FakeCrossingRepository implements CrossingRepository {

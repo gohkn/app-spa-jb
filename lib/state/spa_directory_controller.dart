@@ -36,6 +36,17 @@ enum SpaAccessFilter {
   final String label;
 }
 
+enum SpaQuickGoal {
+  deepMuscle('Deep Muscle'),
+  footReflex('Foot Reflexology'),
+  couples('Couples Suite'),
+  lateNight('Late Night'),
+  rainyMall('Rainy-Day Mall');
+
+  const SpaQuickGoal(this.label);
+  final String label;
+}
+
 class SpaDirectoryController extends ChangeNotifier {
   SpaDirectoryController({
     required this._repository,
@@ -121,6 +132,8 @@ class SpaDirectoryController extends ChangeNotifier {
   bool _openNowOnly = false;
   bool _openLateOnly = false;
   bool _indoorMallOnly = false;
+  bool _unvisitedOnly = false;
+  SpaQuickGoal? _quickGoal;
   int? _maxBudgetRm;
   SpaCrossingFilter _crossingFilter = SpaCrossingFilter.all;
   SpaAccessFilter _accessFilter = SpaAccessFilter.all;
@@ -271,6 +284,8 @@ class SpaDirectoryController extends ChangeNotifier {
   bool get openNowOnly => _openNowOnly;
   bool get openLateOnly => _openLateOnly;
   bool get indoorMallOnly => _indoorMallOnly;
+  bool get unvisitedOnly => _unvisitedOnly;
+  SpaQuickGoal? get quickGoal => _quickGoal;
   int? get maxBudgetRm => _maxBudgetRm;
   SpaCrossingFilter get crossingFilter => _crossingFilter;
   SpaAccessFilter get accessFilter => _accessFilter;
@@ -302,6 +317,8 @@ class SpaDirectoryController extends ChangeNotifier {
       _openNowOnly ||
       _openLateOnly ||
       _indoorMallOnly ||
+      _unvisitedOnly ||
+      _quickGoal != null ||
       _maxBudgetRm != null ||
       _crossingFilter != SpaCrossingFilter.all ||
       _accessFilter != SpaAccessFilter.all;
@@ -352,6 +369,27 @@ class SpaDirectoryController extends ChangeNotifier {
       }
       if (_indoorMallOnly && !spa.isIndoorOrMall) {
         return false;
+      }
+      if (_unvisitedOnly && _visitedIds.contains(spa.id)) {
+        return false;
+      }
+      switch (_quickGoal) {
+        case null:
+          break;
+        case SpaQuickGoal.deepMuscle:
+          final isDeep =
+              spa.category == 'Thai & Herbal' ||
+              spa.category == 'Traditional Urut' ||
+              spa.highlights.any((h) => h.toLowerCase().contains('deep'));
+          if (!isDeep) return false;
+        case SpaQuickGoal.footReflex:
+          if (spa.category != 'Reflexology & Lounge') return false;
+        case SpaQuickGoal.couples:
+          if (!spa.hasCouplesSuite) return false;
+        case SpaQuickGoal.lateNight:
+          if (!spa.isOpenLate) return false;
+        case SpaQuickGoal.rainyMall:
+          if (!spa.isIndoorOrMall) return false;
       }
       switch (_accessFilter) {
         case SpaAccessFilter.all:
@@ -490,6 +528,16 @@ class SpaDirectoryController extends ChangeNotifier {
     notifyListeners();
   }
 
+  void toggleUnvisitedOnly() {
+    _unvisitedOnly = !_unvisitedOnly;
+    notifyListeners();
+  }
+
+  void applyQuickGoal(SpaQuickGoal? goal) {
+    _quickGoal = (_quickGoal == goal) ? null : goal;
+    notifyListeners();
+  }
+
   void setAccessFilter(SpaAccessFilter filter) {
     if (_accessFilter == filter) return;
     _accessFilter = filter;
@@ -516,6 +564,8 @@ class SpaDirectoryController extends ChangeNotifier {
     _openNowOnly = false;
     _openLateOnly = false;
     _indoorMallOnly = false;
+    _unvisitedOnly = false;
+    _quickGoal = null;
     _maxBudgetRm = null;
     _crossingFilter = SpaCrossingFilter.all;
     _accessFilter = SpaAccessFilter.all;

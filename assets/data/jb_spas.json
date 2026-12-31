@@ -642,5 +642,324 @@
       "Molek Cafes"
     ],
     "payPerVisit": true
+  },
+  {
+    "id": "jb-13",
+    "name": "Thai Odyssey Paradigm Mall",
+    "area": "Skudai & Sutera",
+    "neighborhood": "Paradigm Mall JB",
+    "address": "Level 3, Paradigm Mall, Jalan Skudai, 81200 Johor Bahru, Johor",
+    "latitude": 1.5155,
+    "longitude": 103.6861,
+    "rating": 4.7,
+    "reviewCount": 412,
+    "priceTier": "$$",
+    "minPriceRm": 108,
+    "maxPriceRm": 268,
+    "openTime": "10:00",
+    "closeTime": "22:00",
+    "category": "Thai & Herbal",
+    "highlights": [
+      "Indoor Mall",
+      "Paradigm Mall",
+      "Couples Suite",
+      "Air-Conditioned"
+    ],
+    "description": "Flagship Thai Odyssey outlet inside Paradigm Mall with serene private suites, herbal compress therapy, and covered mall parking.",
+    "phone": "+60 7-232 3421",
+    "whatsapp": "60127113421",
+    "websiteUrl": "https://www.thaiodyssey.com/",
+    "accentHex": "#0E7A65",
+    "services": [
+      {
+        "name": "Traditional Thai Massage",
+        "durationMinutes": 60,
+        "priceRm": 108,
+        "description": "Classic dry acupressure and assisted stretching for stiff shoulders."
+      },
+      {
+        "name": "Thai Aromatherapy + Herbal Compress",
+        "durationMinutes": 90,
+        "priceRm": 188,
+        "description": "Warm lemongrass oil massage paired with steamed herbal pouch relief."
+      },
+      {
+        "name": "Royal Couples Retreat",
+        "durationMinutes": 120,
+        "priceRm": 268,
+        "description": "Full-body aromatherapy with foot scrub in a private lockable suite."
+      }
+    ],
+    "parkingInfo": "Paradigm Mall multi-storey covered parking",
+    "nearbyPairings": [
+      "Paradigm Mall Ice Skating",
+      "Sutera Mall Cafes"
+    ],
+    "payPerVisit": true
+  },
+  {
+    "id": "jb-14",
+    "name": "Bangkok Spa Mid Valley Southkey",
+    "area": "Southkey & Pelangi",
+    "neighborhood": "Mid Valley Southkey",
+    "address": "Lot T-042, The Mall Mid Valley Southkey, Persiaran Southkey 1, 80150 Johor Bahru, Johor",
+    "latitude": 1.5015,
+    "longitude": 103.7767,
+    "rating": 4.7,
+    "reviewCount": 528,
+    "priceTier": "$$",
+    "minPriceRm": 115,
+    "maxPriceRm": 278,
+    "openTime": "10:00",
+    "closeTime": "22:00",
+    "category": "Thai & Herbal",
+    "highlights": [
+      "Indoor Mall",
+      "Southkey Mall",
+      "Easy Parking",
+      "Private Room"
+    ],
+    "description": "Conveniently located inside The Mall, Mid Valley Southkey for rainy-day shopping and spa breaks just 10 minutes from JB CIQ.",
+    "phone": "+60 7-336 2890",
+    "whatsapp": "60127362890",
+    "accentHex": "#147A6F",
+    "services": [
+      {
+        "name": "Express Neck & Foot Relief",
+        "durationMinutes": 60,
+        "priceRm": 115,
+        "description": "Targeted foot reflexology and upper-back release after mall walking."
+      },
+      {
+        "name": "Authentic Thai Oil Therapy",
+        "durationMinutes": 90,
+        "priceRm": 188,
+        "description": "Medium-to-firm soothing oil massage in a quiet private room."
+      },
+      {
+        "name": "Southkey Signature 120",
+        "durationMinutes": 120,
+        "priceRm": 278,
+        "description": "Herbal compress, full-body massage, and warm ginger tea."
+      }
+    ],
+    "parkingInfo": "Mid Valley Southkey covered mall basement parking",
+    "nearbyPairings": [
+      "Mid Valley Southkey Dining",
+      "SOGO Department Store"
+    ],
+    "payPerVisit": true
+  },
+  {
+    "id": "jb-15",
+    "name": "Soul Asia Reflexology Komtar JBCC",
+    "area": "JB City Centre",
+    "neighborhood": "Komtar JBCC",
+    "address": "Lot 218, Komtar JBCC, Jalan Wong Ah Fook, 80000 Johor Bahru, Johor",
+    "latitude": 1.4631,
+    "longitude": 103.7634,
+    "rating": 4.6,
+    "reviewCount": 340,
+    "priceTier": "$",
+    "minPriceRm": 68,
+    "maxPriceRm": 158,
+    "openTime": "10:00",
+    "closeTime": "22:00",
+    "category": "Reflexology & Lounge",
+    "highlights": [
+      "Walkable from CIQ",
+      "Indoor Mall",
+      "City Square Link",
+      "Quick 60m"
+    ],
+    "description": "Covered link-bridge access straight from JB Sentral CIQ inside Komtar JBCC—ideal for quick 60-minute foot reflexology before heading back.",
+    "phone": "+60 7-221 8890",
+    "whatsapp": "60167218890",
+    "accentHex": "#1E6F5C",
+    "services": [
+      {
+        "name": "CIQ Express Foot Reflexology",
+        "durationMinutes": 60,
+        "priceRm": 68,
+        "description": "Deep pressure-point foot and calf relief in plush recliner chairs."
+      },
+      {
+        "name": "Foot + Shoulder Combo",
+        "durationMinutes": 90,
+        "priceRm": 108,
+        "description": "60-minute foot reflexology followed by 30-minute neck and back release."
+      },
+      {
+        "name": "Full Body Meridians",
+        "durationMinutes": 120,
+        "priceRm": 158,
+        "description": "Head-to-toe deep-tissue acupressure for weary border commuters."
+      }
+    ],
+    "parkingInfo": "Komtar JBCC / City Square covered parking (walkable via CIQ bridge)",
+    "nearbyPairings": [
+      "Komtar JBCC",
+      "Hiap Joo Bakery"
+    ],
+    "payPerVisit": true
+  },
+  {
+    "id": "jb-16",
+    "name": "Luxe Oasis Spa Austin Heights",
+    "area": "Mount Austin",
+    "neighborhood": "Austin Heights",
+    "address": "No. 28, Jalan Austin Heights 8/4, Taman Mount Austin, 81100 Johor Bahru, Johor",
+    "latitude": 1.5618,
+    "longitude": 103.7784,
+    "rating": 4.8,
+    "reviewCount": 276,
+    "priceTier": "$$",
+    "minPriceRm": 98,
+    "maxPriceRm": 248,
+    "openTime": "11:30",
+    "closeTime": "02:00",
+    "category": "Aromatherapy",
+    "highlights": [
+      "Open Late",
+      "Couples Suite",
+      "Private Room",
+      "Deep Muscle"
+    ],
+    "description": "Late-night boutique aromatherapy sanctuary in Austin Heights open until 2:00 AM with lockable couples suites and ginger tea service.",
+    "phone": "+60 7-350 7742",
+    "whatsapp": "60187507742",
+    "accentHex": "#8C5230",
+    "services": [
+      {
+        "name": "Deep Muscle Recovery",
+        "durationMinutes": 60,
+        "priceRm": 98,
+        "description": "Focused deep-tissue release for tight traps, lower back, and calves."
+      },
+      {
+        "name": "Signature Lavender Aromatherapy",
+        "durationMinutes": 90,
+        "priceRm": 168,
+        "description": "Warm essential oil full-body relaxation with hot towel finish."
+      },
+      {
+        "name": "Midnight Couples Sanctuary",
+        "durationMinutes": 120,
+        "priceRm": 248,
+        "description": "Two-hour couples massage with aromatic bath soak and herbal tea."
+      }
+    ],
+    "parkingInfo": "Austin Heights shoplot street parking",
+    "nearbyPairings": [
+      "Mount Austin Loklok",
+      "Austin Heights Cafes"
+    ],
+    "payPerVisit": true
+  },
+  {
+    "id": "jb-17",
+    "name": "KSL Aroma & Foot Sanctuary",
+    "area": "Southkey & Pelangi",
+    "neighborhood": "KSL City Mall",
+    "address": "Lot L2-088, KSL City Mall, Jalan Seladang, Taman Abad, 80250 Johor Bahru, Johor",
+    "latitude": 1.4848,
+    "longitude": 103.7621,
+    "rating": 4.6,
+    "reviewCount": 495,
+    "priceTier": "$",
+    "minPriceRm": 72,
+    "maxPriceRm": 178,
+    "openTime": "10:00",
+    "closeTime": "23:30",
+    "category": "Reflexology & Lounge",
+    "highlights": [
+      "Indoor Mall",
+      "KSL City",
+      "Open Late",
+      "Easy Parking"
+    ],
+    "description": "Popular KSL City Mall sanctuary open until 11:30 PM—perfect after KSL night market or hair/nail errands.",
+    "phone": "+60 7-288 4519",
+    "whatsapp": "60127884519",
+    "accentHex": "#127369",
+    "services": [
+      {
+        "name": "KSL Foot Reflexology",
+        "durationMinutes": 60,
+        "priceRm": 72,
+        "description": "Warm herbal foot soak followed by invigorating sole and calf massage."
+      },
+      {
+        "name": "Aroma Body & Back Relief",
+        "durationMinutes": 90,
+        "priceRm": 128,
+        "description": "Balanced oil massage targeting neck stiffness and tired legs."
+      },
+      {
+        "name": "KSL Deluxe 2-Hour Combo",
+        "durationMinutes": 120,
+        "priceRm": 178,
+        "description": "Full-body aromatherapy plus 30-minute foot reflexology."
+      }
+    ],
+    "parkingInfo": "KSL City Mall indoor parking & Causeway Link KSL shuttle",
+    "nearbyPairings": [
+      "KSL Monday Night Market",
+      "Taman Century Loklok"
+    ],
+    "payPerVisit": true
+  },
+  {
+    "id": "jb-18",
+    "name": "Puteri Harbour Wellness & Hammam",
+    "area": "Eco Botanic",
+    "neighborhood": "Puteri Harbour",
+    "address": "Lot G-12, Persiaran Puteri Selatan, Puteri Harbour, 79000 Iskandar Puteri, Johor",
+    "latitude": 1.4165,
+    "longitude": 103.6572,
+    "rating": 4.8,
+    "reviewCount": 184,
+    "priceTier": "$$$",
+    "minPriceRm": 138,
+    "maxPriceRm": 328,
+    "openTime": "10:30",
+    "closeTime": "22:00",
+    "category": "Balinese Sanctuary",
+    "highlights": [
+      "Couples Suite",
+      "Easy Parking",
+      "Waterfront",
+      "Deep Muscle"
+    ],
+    "description": "Tranquil waterfront spa near Tuas 2nd Link offering Balinese body rituals, warm stone therapy, and sunset harbour views.",
+    "phone": "+60 7-509 6210",
+    "whatsapp": "60197096210",
+    "accentHex": "#0A6A74",
+    "services": [
+      {
+        "name": "Balinese Serenity Massage",
+        "durationMinutes": 60,
+        "priceRm": 138,
+        "description": "Flowing palm-pressure strokes with frangipani botanical oil."
+      },
+      {
+        "name": "Warm Basalt Stone Ritual",
+        "durationMinutes": 90,
+        "priceRm": 228,
+        "description": "Heated river stones melt deep knots along the spine and shoulders."
+      },
+      {
+        "name": "Harbour Couples Hammam & Scrub",
+        "durationMinutes": 120,
+        "priceRm": 328,
+        "description": "Sea-salt exfoliation, steam ritual, and private couples massage."
+      }
+    ],
+    "parkingInfo": "Puteri Harbour basement & waterfront parking",
+    "nearbyPairings": [
+      "Puteri Harbour Marina Walk",
+      "Eco Botanic Cafes"
+    ],
+    "payPerVisit": true
   }
 ]

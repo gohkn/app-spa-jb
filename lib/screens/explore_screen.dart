@@ -953,6 +953,57 @@ class _ExploreScreenState extends State<ExploreScreen> {
                         ),
                       ),
                     ),
+                    // Goal-Based Quick Match Strip
+                    SliverToBoxAdapter(
+                      child: Padding(
+                        key: const ValueKey('explore-quick-goal-strip'),
+                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text(
+                              'What do you need today?',
+                              style: TextStyle(
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w800,
+                                color: AppColors.muted,
+                              ),
+                            ),
+                            const SizedBox(height: 6),
+                            SizedBox(
+                              height: 44,
+                              child: ListView.separated(
+                                scrollDirection: Axis.horizontal,
+                                itemCount: SpaQuickGoal.values.length,
+                                separatorBuilder: (_, _) =>
+                                    const SizedBox(width: 8),
+                                itemBuilder: (context, index) {
+                                  final goal = SpaQuickGoal.values[index];
+                                  final active = controller.quickGoal == goal;
+                                  return ChoiceChip(
+                                    key: ValueKey('quick-goal-${goal.name}'),
+                                    label: Text(goal.label),
+                                    selected: active,
+                                    showCheckmark: false,
+                                    labelStyle: TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w700,
+                                      color: active
+                                          ? Colors.white
+                                          : AppColors.ink,
+                                    ),
+                                    selectedColor: AppColors.emeraldDark,
+                                    backgroundColor: AppColors.surfaceCard,
+                                    onSelected: (_) =>
+                                        controller.applyQuickGoal(goal),
+                                  );
+                                },
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
                     // Area Filter Chips
                     SliverToBoxAdapter(
                       child: SizedBox(
@@ -1056,6 +1107,29 @@ class _ExploreScreenState extends State<ExploreScreen> {
                               selectedColor: AppColors.emerald,
                               onSelected: (_) =>
                                   controller.toggleIndoorMallOnly(),
+                            ),
+                            FilterChip(
+                              key: const ValueKey('explore-unvisited-chip'),
+                              label: const Text('New to Me'),
+                              selected: controller.unvisitedOnly,
+                              showCheckmark: false,
+                              avatar: Icon(
+                                Icons.explore_outlined,
+                                size: 15,
+                                color: controller.unvisitedOnly
+                                    ? Colors.white
+                                    : AppColors.emerald,
+                              ),
+                              labelStyle: TextStyle(
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w600,
+                                color: controller.unvisitedOnly
+                                    ? Colors.white
+                                    : AppColors.ink,
+                              ),
+                              selectedColor: AppColors.emerald,
+                              onSelected: (_) =>
+                                  controller.toggleUnvisitedOnly(),
                             ),
                             ActionChip(
                               avatar: Icon(
@@ -1287,8 +1361,11 @@ class _ExploreScreenState extends State<ExploreScreen> {
                     SliverToBoxAdapter(
                       child: Padding(
                         padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        child: Wrap(
+                          spacing: 8,
+                          runSpacing: 6,
+                          alignment: WrapAlignment.spaceBetween,
+                          crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
                             Text(
                               '${spas.length} ${spas.length == 1 ? 'spa' : 'spas'} found',
@@ -1298,6 +1375,26 @@ class _ExploreScreenState extends State<ExploreScreen> {
                                 color: AppColors.muted,
                               ),
                             ),
+                            if (controller.allSpas.isNotEmpty)
+                              Container(
+                                key: const ValueKey('explore-progress-pill'),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 3,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: AppColors.emeraldSoft,
+                                  borderRadius: BorderRadius.circular(999),
+                                ),
+                                child: Text(
+                                  '${controller.visitedCount}/${controller.allSpas.length} Explored',
+                                  style: const TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w700,
+                                    color: AppColors.emeraldDark,
+                                  ),
+                                ),
+                              ),
                             if (controller.hasActiveFilters)
                               TextButton(
                                 onPressed: () {

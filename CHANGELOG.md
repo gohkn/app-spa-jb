@@ -2,6 +2,15 @@
 
 All notable changes to **JB SPALAH** (`app-spa-jb`) will be documented in this file.
 
+## [0.12.0] - 2026-12-31
+
+### Added & Improved
+- **BMAD Round 12 (`epic-round12-expand-directory-mood-unvisited`)**:
+  - **Expanded Curated Directory (`12` → `18` Venues)**: Added 6 verified Johor Bahru spas (`jb-13`–`jb-18` across Paradigm Mall, Mid Valley Southkey, Komtar JBCC, Austin Heights, KSL City Mall, and Puteri Harbour) in `assets/data/jb_spas.json`.
+  - **Goal-Based Quick Match (`ExploreScreen`, `SpaDirectoryController`)**: Added 1-tap **What do you need today?** presets (*Deep Muscle*, *Foot Reflexology*, *Couples Suite*, *Late Night*, *Rainy-Day Mall*).
+  - **New to Me Filter & Exploration Progress (`ExploreScreen`, `SpaDirectoryController`)**: Added `unvisitedOnly` (**New to Me**) filter chip and **`X/18 Explored`** progress pill in the Explore results header.
+  - **Tests**: Updated dataset assertions and added Round 12 unit/widget tests at 340px @ 1.25x text scale (43 tests total).
+
 ## [0.11.0] - 2026-12-30
 
 ### Added & Improved

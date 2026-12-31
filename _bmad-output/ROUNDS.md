@@ -27,3 +27,4 @@
 | 9 | `epic-round9-pre-submission-polish` | v0.9.0 | 84310a2 | 38 | Release AdGate, app-ads.txt & checklist sync, Share/Suggest buttons, 1-time Welcome sheet, compact banner fix |
 | 10 | `epic-round10-holidays-camzoom-visited-indoor-a11y` | v0.10.0 | v0.10.0 | 40 | SG/Johor holidays jam alert, pinch-to-zoom camera viewer, Visited + 1-5 rating + Recently Viewed, Indoor/Mall filter, 44dp & Semantics audit |
 | 11 | `epic-round11-body-intake-payment-guide` | v0.11.0 | v0.11.0 | 41 | Body Focus & Avoid-Zone Counter Card (EN/ZH/BM), DuitNow/Card/Cash readiness badges, JB Payment & Tipping Guide |
+| 12 | `epic-round12-expand-directory-mood-unvisited` | v0.12.0 | v0.12.0 | 43 | 18 verified JB spas, Goal-Based Quick Match presets, New-to-Me unvisited filter, X/18 Explored progress pill |
