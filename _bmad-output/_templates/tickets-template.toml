@@ -1,0 +1,15 @@
+# Stories for BMAD Round XX
+
+[[entry]]
+id = 1
+type = "story"
+title = "<Story Title>"
+description = "<What is built and where.>"
+verify = "Run flutter analyze and flutter test including Round XX tests at 340px @ 1.25x."
+covers = ["EXX-REQ-01"]
+okrs = ["OKR-1"]
+invariants = ["INV-1", "INV-2"]
+context = ["docs/DESIGN.md", "AGENTS.md"]
+after = []
+hitl = false
+risk = "low"

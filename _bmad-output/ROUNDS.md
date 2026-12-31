@@ -17,13 +17,13 @@
 - Dart strings: write `S\$` for a literal dollar before text; avoid extra backslashes.
 - Never `pkill -f` with a pattern that matches your own command line.
 - Always check 340px @ 1.25x text scale; use `Wrap`/`Flexible`.
+- Start new epics from `_bmad-output/_templates/` and run `bash scripts/bmad_check.sh` to verify all epics trace `clean: true`.
 
 ## Backlog for next round
-- Semantic labels on Crossing and Info sheets; audit `visualDensity.compact` icon buttons (detail and map screens).
 - Contrast re-check of muted text on `emeraldSoft`.
 - Persist shortlist sort choice (on-device only).
 - Mark stories `done` in tickets after user acceptance.
 | 8 | `epic-round8-crossing-planner-split-calendar` | v0.8.0 | 45d4900 | 36 | Best Time to Cross, Border Checklist, pinned cam + default side, per-pax S$ split, Google Calendar reminder |
 | 9 | `epic-round9-pre-submission-polish` | v0.9.0 | 84310a2 | 38 | Release AdGate, app-ads.txt & checklist sync, Share/Suggest buttons, 1-time Welcome sheet, compact banner fix |
 | 10 | `epic-round10-holidays-camzoom-visited-indoor-a11y` | v0.10.0 | v0.10.0 | 40 | SG/Johor holidays jam alert, pinch-to-zoom camera viewer, Visited + 1-5 rating + Recently Viewed, Indoor/Mall filter, 44dp & Semantics audit |
-| 11 | `epic-round11-body-intake-payment-guide` | v0.11.0 | pending | 41 | Body Focus & Avoid-Zone Counter Card (EN/ZH/BM), DuitNow/Card/Cash readiness badges, JB Payment & Tipping Guide |
+| 11 | `epic-round11-body-intake-payment-guide` | v0.11.0 | v0.11.0 | 41 | Body Focus & Avoid-Zone Counter Card (EN/ZH/BM), DuitNow/Card/Cash readiness badges, JB Payment & Tipping Guide |
